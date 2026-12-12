@@ -1,981 +1,2860 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ĐIỆN THOẠI NGON - Quản Lý Kho, Dòng Tiền & Hợp Đồng</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 10px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-        @media print {
-            body * {
-                visibility: hidden;
-            }
-            #print-contract-area, #print-contract-area * {
-                visibility: visible;
-            }
-            #print-contract-area {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-            }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>NGON PHONE — Hệ Thống Quản Lý Cửa Hàng (Light Pro v4 (Chuẩn Sổ T12))</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-outer: #E2E8F0;
+      --bg-app: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --border-subtle: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --brand-red: #E11D48;
+      --brand-orange: #EA580C;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-outer);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    /* Giữ dáng App Điện Thoại chuẩn 430px trên cả màn hình ngang / tablet / desktop */
+    .phone-viewport-wrapper {
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      background: radial-gradient(circle at top, #F1F5F9 0%, #CBD5E1 100%);
+    }
+
+    .mobile-app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      background: var(--bg-app);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(148, 163, 184, 0.35);
+    }
+
+    @media (min-width: 500px) {
+      .phone-viewport-wrapper {
+        padding: 14px 0;
+      }
+      .mobile-app-shell {
+        min-height: calc(100dvh - 28px);
+        max-height: calc(100dvh - 28px);
+        border-radius: 34px;
+        overflow: hidden;
+        border: 4px solid #FFFFFF;
+      }
+      .app-scroll-body {
+        overflow-y: auto;
+        flex: 1;
+      }
+    }
+
+    @media (max-width: 499px) {
+      .mobile-app-shell {
+        max-width: 100%;
+        border-radius: 0;
+      }
+      .app-scroll-body {
+        flex: 1;
+        padding-bottom: calc(88px + env(safe-area-inset-bottom));
+      }
+    }
+
+    .mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom Scrollbar tinh gọn */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 99px;
+    }
+
+    .glass-header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    .bottom-nav-bar {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid #E2E8F0;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+
+    .card-light {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+
+    .brand-gradient {
+      background: linear-gradient(135deg, #E11D48 0%, #EA580C 100%);
+    }
+
+    .brand-hero-card {
+      background: linear-gradient(135deg, #FFF1F2 0%, #FFF7ED 55%, #FFFFFF 100%);
+      border: 1.5px solid #FECDD3;
+      box-shadow: 0 10px 25px -5px rgba(225, 29, 72, 0.12);
+    }
+
+    /* Nguồn khách badges chuẩn nhận diện */
+    .badge-tuan { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+    .badge-ha { background: #FDF2F8; color: #BE185D; border: 1px solid #FBCFE8; }
+    .badge-khang { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+    .badge-shop { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }
+    .badge-cod { background: #FFF7ED; color: #C2410C; border: 1px solid #FED7AA; }
+    .badge-pos { background: #ECFEFF; color: #0E7490; border: 1px solid #A5F3FC; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .pulse-soft {
+      animation: pulseSoft 2.6s infinite ease-in-out;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
+      #receiptPrintArea {
+        position: fixed;
+        left: 0; top: 0; width: 100%;
+        background: #FFF; padding: 20px;
+      }
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
-<div id="store-info" style="display:none">Pháp nhân: Điện Thoại Ngon | MST: 079303000643 | Địa chỉ: Quận 12, TP.HCM | SĐT: 0906638230</div>
+<body>
 
-    <div id="toast" class="fixed top-5 right-5 z-50 flex items-center p-4 rounded-2xl shadow-2xl transition-all transform duration-300 translate-y-[-100px] opacity-0 pointer-events-none">
-        <div id="toast-icon-container" class="mr-3 p-1.5 bg-white/20 rounded-xl"></div>
-        <span id="toast-message" class="font-bold text-sm tracking-wide">Thông báo</span>
+<div class="phone-viewport-wrapper">
+  <div class="mobile-app-shell" id="appRoot">
+
+    <!-- ==================== LOGIN OVERLAY ==================== -->
+    <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+      <div class="w-full max-w-[390px] bg-white rounded-3xl p-6 shadow-2xl border border-slate-200">
+        <!-- Logo NGON PHONE -->
+        <div class="flex flex-col items-center text-center mb-6">
+          <div class="w-16 h-16 rounded-full brand-gradient flex flex-col items-center justify-center text-white shadow-lg shadow-rose-500/30 mb-3 relative">
+            <span class="text-2xl font-extrabold tracking-tighter leading-none">N</span>
+            <div class="flex gap-0.5 text-[7px] text-amber-300 mt-0.5">★★★★★</div>
+          </div>
+          <div class="inline-block px-3 py-0.5 rounded-full bg-rose-600 text-white text-xs font-extrabold tracking-wider uppercase mb-1">
+            NGON PHONE
+          </div>
+          <p class="text-xs text-slate-500 font-medium">965/88 Quang Trung, P. Hạnh Thông, Gò Vấp</p>
+        </div>
+
+        <form id="authLoginForm" onsubmit="handleCredentialLogin(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tài khoản / Số điện thoại</label>
+            <input id="loginIdInput" type="text" required autocomplete="username" placeholder="Nhập ID hoặc SĐT..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:border-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Mật khẩu</label>
+            <input id="loginPassInput" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:border-rose-500" />
+          </div>
+          <p id="loginErr" class="text-xs text-rose-600 font-semibold hidden">Tài khoản hoặc mật khẩu không chính xác.</p>
+          <button type="submit" class="w-full py-3 rounded-xl brand-gradient text-white text-sm font-extrabold shadow-md shadow-rose-500/25 hover:opacity-95 transition">
+            Đăng nhập
+          </button>
+        </form>
+      </div>
     </div>
 
-    <div id="custom-confirm-modal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 space-y-4 transform transition-all">
-            <div class="flex items-center gap-3 text-amber-500">
-                <div class="bg-amber-50 p-2 rounded-2xl">
-                    <i data-lucide="help-circle" class="w-6 h-6"></i>
-                </div>
-                <h4 class="font-extrabold text-slate-900 text-lg">Xác nhận yêu cầu</h4>
-            </div>
-            <p id="confirm-message" class="text-sm text-slate-600 leading-relaxed font-medium">Bạn có chắc chắn muốn thực hiện hành động này không?</p>
-            <div class="flex justify-end gap-3 pt-2">
-                <button onclick="handleConfirmResponse(false)" class="px-5 py-2.5 text-xs font-bold text-slate-500 hover:bg-slate-100 rounded-xl transition-colors">HỦY BỎ</button>
-                <button onclick="handleConfirmResponse(true)" id="btn-confirm-action" class="px-5 py-2.5 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-md shadow-indigo-200 transition-colors">ĐỒNG Ý</button>
-            </div>
+    <!-- ==================== STICKY TOP HEADER ==================== -->
+    <header class="glass-header sticky top-0 z-30 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-full brand-gradient flex flex-col items-center justify-center text-white shadow-sm shrink-0">
+          <span class="text-sm font-extrabold leading-none">N</span>
+          <span class="text-[5px] text-amber-300 leading-none mt-0.5">★★★★★</span>
         </div>
-    </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold tracking-wide">NGON PHONE</span>
+            <span id="roleBadge" class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">ADMIN</span>
+          </div>
+          <div class="text-[11px] text-slate-500 font-medium mt-0.5">Sổ Quỹ & Kho Tháng 12/2026</div>
+        </div>
+      </div>
 
-    <header class="sticky top-0 z-40 bg-gradient-to-r from-indigo-950 via-indigo-900 to-indigo-950 text-white shadow-xl border-b border-indigo-800/40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
-            <div class="flex items-center gap-3.5">
-                <div class="bg-gradient-to-br from-indigo-500 to-indigo-600 text-white p-3 rounded-2xl shadow-lg border border-indigo-400/30">
-                    <i data-lucide="smartphone" class="w-7 h-7"></i>
-                </div>
-                <div>
-                    <h1 class="text-2xl font-black tracking-wide flex items-center gap-2">
-                        ĐIỆN THOẠI NGON
-                        <span class="text-[10px] bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-extrabold px-2.5 py-0.5 rounded-md uppercase tracking-wider shadow-sm">Realtime Pro v2.5</span>
-                    </h1>
-                    <p class="text-xs text-indigo-200/80 font-medium mt-0.5">Bán hàng & Thu cũ • Đối soát két tiền mặt • Lưu trữ hồ sơ chữ ký cam kết</p>
-                </div>
-            </div>
-            
-            <div class="flex bg-indigo-950/80 p-1.5 rounded-2xl gap-1.5 w-full md:w-auto overflow-x-auto border border-indigo-800/50">
-                <button onclick="switchTab('inventory')" id="tab-inventory" class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all whitespace-nowrap bg-white text-indigo-950 shadow-md">
-                    <i data-lucide="shopping-bag" class="w-4 h-4"></i> Lên đơn bán hàng
-                </button>
-                <button onclick="switchTab('report')" id="tab-report" class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all whitespace-nowrap text-indigo-200 hover:text-white hover:bg-white/5">
-                    <i data-lucide="line-chart" class="w-4 h-4"></i> Đối soát két tiền
-                </button>
-                <button onclick="switchTab('products')" id="tab-products" class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all whitespace-nowrap text-indigo-200 hover:text-white hover:bg-white/5">
-                    <i data-lucide="package" class="w-4 h-4"></i> Quản trị kho máy
-                </button>
-            </div>
-        </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openAiModal()" class="px-3 py-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-xs font-bold shadow-sm shadow-indigo-500/25 flex items-center gap-1 active:scale-95 transition">
+          <span>✨</span>
+          <span>Hỏi AI</span>
+        </button>
+        <button onclick="logoutApp()" title="Đổi tài khoản" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold">
+          ⇄
+        </button>
+      </div>
     </header>
 
-<main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
-    
-    <section id="sec-inventory" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            
-            <div class="lg:col-span-2 space-y-6">
-                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/60">
-                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
-                        <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                            <i data-lucide="sliders-horizontal" class="w-4.5 h-4.5 text-indigo-600"></i> Tra cứu thiết bị nhanh
-                        </h2>
-                        <button onclick="openDirectBuybackModal()" class="flex items-center gap-2 px-4 py-2.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-xl text-xs font-black transition-all border border-emerald-200 shadow-sm shadow-emerald-100/50">
-                            <i data-lucide="file-signature" class="w-4 h-4"></i> Thu mua máy lẻ độc lập (Chi tiền bách)
-                        </button>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                        <div class="relative sm:col-span-2">
-                            <input type="text" id="search-input" oninput="applyFilters()" placeholder="Tìm tên máy, hãng, màu, tình trạng..." class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 text-sm font-medium">
-                            <i data-lucide="search" class="absolute left-3 top-3 w-4.5 h-4.5 text-slate-400"></i>
-                        </div>
-                        <div>
-                            <select id="filter-brand" onchange="applyFilters()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm bg-white font-semibold text-slate-700">
-                                <option value="All">Tất cả hãng</option>
-                            </select>
-                        </div>
-                        <div>
-                            <select id="filter-condition" onchange="applyFilters()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm bg-white font-semibold text-slate-700">
-                                <option value="All">Mọi tình trạng</option>
-                                <option value="Mới 100%">Mới 100%</option>
-                                <option value="99% Keng">99% Keng</option>
-                                <option value="98% Phẩy">98% Phẩy</option>
-                                <option value="Cũ / Trầy xước">Cũ / Trầy xước</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
+    <!-- ==================== MAIN SCROLLABLE CONTENT ==================== -->
+    <main class="app-scroll-body px-4 pt-3 pb-24 space-y-4" id="mainContainer">
 
-                <div class="bg-white rounded-3xl shadow-sm border border-slate-200/60 overflow-hidden">
-                    <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                        <h3 class="font-extrabold text-slate-900 flex items-center gap-2 text-sm sm:text-base">
-                            <i data-lucide="layers" class="w-4.5 h-4.5 text-indigo-600"></i> Danh mục thiết bị hiện có (<span id="count-filtered-phones" class="text-indigo-600 font-black">0</span>)
-                        </h3>
-                    </div>
-                    <div id="phone-list-container" class="divide-y divide-slate-100 max-h-[62vh] overflow-y-auto"></div>
-                </div>
+      <!-- ==================== TAB 1: TỔNG QUAN ==================== -->
+      <section id="tab-overview" class="space-y-4">
+        <!-- Hero Card: Tiền Tồn Mặt & CK Thực Tế -->
+        <div class="brand-hero-card rounded-3xl p-4 relative overflow-hidden">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 text-xs font-bold text-rose-700 uppercase tracking-wide">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                <span>Tiền Tồn Thực Tế Hiện Tại</span>
+              </div>
+              <div id="heroRealCash" class="mono-num text-3xl font-extrabold text-slate-900 mt-1 tracking-tight">
+                0 ₫
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">
+                Đã tự động trừ tiền <b>treo CoD</b> & tiền <b>chờ máy POS</b>
+              </p>
             </div>
+            <button onclick="triggerQuickCashAudit()" class="pulse-soft shrink-0 px-3 py-2 rounded-2xl brand-gradient text-white text-xs font-bold shadow-md shadow-rose-500/25 active:scale-95 transition">
+              Kiểm Tra<br/>Tiền Tồn
+            </button>
+          </div>
 
-            <div class="bg-white rounded-3xl p-5 shadow-lg border border-slate-200/80 h-fit space-y-4">
-                <div class="border-b border-slate-100 pb-3 flex justify-between items-center">
-                    <h3 class="font-extrabold text-slate-900 text-sm uppercase tracking-wider flex items-center gap-2">
-                        <i data-lucide="shopping-cart" class="w-5 h-5 text-indigo-600"></i> Giỏ hàng xuất bản
-                    </h3>
-                    <span id="cart-count-badge" class="bg-indigo-50 text-indigo-700 text-xs font-black px-3 py-1 rounded-xl">0 máy</span>
-                </div>
-
-                <div class="space-y-3.5 bg-slate-50 p-4 rounded-2xl border border-slate-200/60">
-                    <h4 class="text-xs font-black text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                        <i data-lucide="user-check" class="w-4 h-4 text-indigo-600"></i> Khách hàng & Vận chuyển
-                    </h4>
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Họ và tên khách hàng *</label>
-                        <input type="text" id="customer-name" placeholder="Nhập tên khách..." class="w-full px-3 py-2 rounded-xl border text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
-                    </div>
-
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Hình thức thanh toán / Giao hàng *</label>
-                        <select id="sale-delivery-type" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-extrabold text-slate-700">
-                            <option value="Tiền mặt">Giao nhận tại quầy (Thu tiền mặt ngay)</option>
-                            <option value="Ship COD">Gửi dịch vụ Ship COD (Giao xong mới thu tiền)</option>
-                        </select>
-                    </div>
-                    
-                    <div class="flex items-center gap-2 pt-1">
-                        <input type="checkbox" id="sale-contract-toggle" onchange="toggleSaleContractForm()" class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500 accent-indigo-600">
-                        <label for="sale-contract-toggle" class="text-xs font-bold text-indigo-950 cursor-pointer select-none">Lập văn bản hợp đồng cam kết</label>
-                    </div>
-
-                    <div id="sale-contract-fields" class="space-y-2.5 pt-2 border-t border-slate-200 hidden">
-                        <div>
-                            <label class="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Số CCCD / CMND khách *</label>
-                            <input type="text" id="contract-cccd" placeholder="Nhập số CCCD..." class="w-full px-3 py-1.5 rounded-lg border text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white font-semibold">
-                        </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <label class="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Số điện thoại *</label>
-                                <input type="text" id="contract-phone" placeholder="SĐT liên hệ..." class="w-full px-3 py-1.5 rounded-lg border text-xs bg-white font-semibold">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wide">Mã IMEI thiết bị *</label>
-                                <input type="text" id="contract-imei" placeholder="IMEi/Serial..." class="w-full px-3 py-1.5 rounded-lg border text-xs font-mono bg-white font-bold">
-                            </div>
-                        </div>
-                        
-                        <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-inner">
-                            <label class="block text-[10px] font-bold text-indigo-700 mb-1 uppercase flex justify-between items-center">
-                                <span>Khách vẽ chữ ký điện tử *</span>
-                                <button type="button" onclick="clearCanvas('sale-canvas')" class="text-rose-500 font-extrabold hover:text-rose-600 underline text-[10px]">XÓA KÝ LẠI</button>
-                            </label>
-                            <canvas id="sale-canvas" width="300" height="120" class="border border-dashed border-slate-300 rounded-lg bg-slate-50/50 w-full touch-none cursor-crosshair shadow-inner"></canvas>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="cart-items-container" class="space-y-3 max-h-[25vh] overflow-y-auto pr-1"></div>
-
-                <div class="pt-1">
-                    <label class="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wide">Chiết khấu / Giảm giá trực tiếp (VND)</label>
-                    <input type="number" id="cart-discount" oninput="calculateCartTotals()" placeholder="Nhập số tiền bớt cho khách..." class="w-full px-3 py-2 rounded-xl border text-sm font-bold text-rose-600 focus:ring-2 focus:ring-indigo-500">
-                </div>
-
-                <div class="bg-slate-50 rounded-2xl p-4 space-y-2 border border-slate-200/60">
-                    <div class="flex justify-between text-xs font-medium text-slate-500"><span>Tổng giá trị gốc:</span><span id="summary-subtotal" class="font-bold text-slate-800">0đ</span></div>
-                    <div class="flex justify-between text-xs font-medium text-rose-500"><span>Giảm trừ chiết khấu:</span><span id="summary-discount" class="font-bold">-0đ</span></div>
-                    <div class="flex justify-between text-sm text-slate-900 border-t border-dashed border-slate-300 pt-2.5 font-extrabold">
-                        <span id="summary-action-label">Thực thu tại quầy:</span><span id="summary-total" class="text-lg text-indigo-600 font-black">0đ</span>
-                    </div>
-                </div>
-
-                <button onclick="checkoutCart()" id="btn-checkout" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-extrabold text-sm shadow-md transition-all active:scale-98">
-                    XUẤT KHO & PHÁT HÀNH ĐƠN
-                </button>
+          <!-- 3 Chỉ số phụ nhanh -->
+          <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-rose-200/70">
+            <div onclick="switchTab('cod')" class="bg-white/85 rounded-xl p-2 border border-amber-200/80 cursor-pointer active:scale-95 transition">
+              <div class="text-[10px] font-semibold text-amber-700">🚚 Treo CoD</div>
+              <div id="heroCodTotal" class="mono-num text-xs font-extrabold text-slate-900 mt-0.5">0 ₫</div>
+              <div id="heroCodCount" class="text-[10px] text-slate-500">0 đơn đang đi</div>
             </div>
-        </section>
-
-        <section id="sec-report" class="space-y-6 hidden">
-            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/60 flex flex-col sm:flex-row justify-between items-center gap-4">
-                <div class="flex items-center gap-3">
-                    <div class="p-2.5 bg-indigo-50 text-indigo-600 rounded-2xl"><i data-lucide="line-chart" class="w-5 h-5"></i></div>
-                    <div>
-                        <h3 class="font-extrabold text-slate-900 text-base">Thống kê Két tiền & Đối soát tài chính (<span id="rep-selected-date-title" class="text-indigo-600 font-black">...</span>)</h3>
-                        <p class="text-xs text-slate-500">Tự động đối trừ chi phí nhập kho và số tiền bưu tá đang cầm đi Ship COD</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2 w-full sm:w-auto">
-                    <input type="date" id="report-date-picker" onchange="localStorage.setItem('lastReportDate', this.value); renderReport()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <button onclick="setToToday()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition-colors whitespace-nowrap">Hôm nay</button>
-                </div>
+            <div onclick="switchTab('cod')" class="bg-white/85 rounded-xl p-2 border border-cyan-200/80 cursor-pointer active:scale-95 transition">
+              <div class="text-[10px] font-semibold text-cyan-700">💳 Chờ POS</div>
+              <div id="heroPosTotal" class="mono-num text-xs font-extrabold text-slate-900 mt-0.5">0 ₫</div>
+              <div id="heroPosCount" class="text-[10px] text-slate-500">0 giao dịch</div>
             </div>
-
-            <div class="bg-gradient-to-br from-indigo-950 via-indigo-900 to-slate-900 text-white rounded-3xl p-6 shadow-xl border border-indigo-900">
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-indigo-800/40">
-                    <div>
-                        <span class="text-xs text-indigo-300 uppercase tracking-widest font-black">Quản trị dòng tiền mặt</span>
-                        <h2 class="text-2xl font-black mt-1 tracking-wide">ĐỐI SOÁT KÉT TIỀN TẠI QUẦY</h2>
-                    </div>
-                    <div class="bg-white/10 p-3 rounded-2xl flex items-center gap-2 border border-white/5">
-                        <span class="text-xs text-indigo-200 font-semibold">Quỹ tiền mặt đầu ngày:</span>
-                        <input type="text" id="input-starting-cash" oninput="updateStartingCash(); formatInputCurrency(this)" placeholder="20.000.000" class="w-32 bg-indigo-950/80 border border-indigo-500/40 text-white rounded-lg px-2 py-1 text-sm font-black focus:outline-none focus:ring-1 focus:ring-indigo-400 text-center">
-                        <span class="text-xs text-indigo-200">đ</span>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 pt-6">
-                    <div class="space-y-1"><span class="text-xs text-indigo-300 font-medium">1. Khởi tạo đầu ngày (+)</span><p id="cash-start-display" class="text-lg font-black text-slate-200">0đ</p></div>
-                    <div class="space-y-1 text-emerald-400"><span class="text-xs text-indigo-300 font-medium">2. Thu tiền mặt tại quầy (+)</span><p id="cash-in-display" class="text-lg font-black">+0đ</p></div>
-                    <div class="space-y-1 text-rose-400"><span class="text-xs text-indigo-300 font-medium">3. Chi tiền nhập kho & thu mua (-)</span><p id="cash-out-display" class="text-lg font-black">-0đ</p></div>
-                    <div class="bg-indigo-600/40 p-4 rounded-2xl border border-indigo-400/20 shadow-inner">
-                        <span class="text-xs text-indigo-100 uppercase font-black tracking-wide block">4. Tổng tiền mặt thực tế trong két (=)</span>
-                        <p id="cash-current-display" class="text-2xl font-black text-amber-300 mt-1">0đ</p>
-                    </div>
-                </div>
+            <div onclick="switchTab('inventory')" class="bg-white/85 rounded-xl p-2 border border-slate-200 cursor-pointer active:scale-95 transition">
+              <div class="text-[10px] font-semibold text-slate-600">📱 Kho Máy</div>
+              <div id="heroStockCount" class="mono-num text-xs font-extrabold text-slate-900 mt-0.5">0 máy</div>
+              <div id="heroStockValue" class="text-[10px] text-slate-500">Vốn 0tr</div>
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/60">
-                    <span class="text-xs text-slate-400 font-extrabold uppercase block tracking-wider">Tổng doanh số phát sinh</span>
-                    <span id="rep-total-revenue" class="text-xl font-black text-indigo-600 mt-1 block">0đ</span>
-                    <p class="text-[10px] text-amber-600 font-bold mt-1.5 p-1.5 bg-amber-50 rounded-lg" id="rep-pending-cash">Chờ thu COD (Máy đang ship): 0đ</p>
-                </div>
-                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/60">
-                    <span class="text-xs text-slate-400 font-extrabold uppercase block tracking-wider">Tổng giá vốn xuất kho</span>
-                    <span id="rep-total-cost" class="text-xl font-black text-slate-700 mt-1 block">0đ</span>
-                    <p class="text-[10px] text-slate-400 font-medium mt-2" id="rep-total-qty">Số máy đã bán: 0 chiếc</p>
-                </div>
-                <div class="bg-emerald-600 text-white rounded-2xl p-5 shadow-md">
-                    <span class="text-xs text-emerald-100 font-black uppercase block tracking-wider">Lợi nhuận gộp trong ngày</span>
-                    <span id="rep-total-profit" class="text-2xl font-black mt-1 block">0đ</span>
-                    <p class="text-[10px] text-emerald-100/90 mt-2 font-medium">Bao gồm lợi nhuận của đơn hàng tiền mặt và đơn COD</p>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/60 overflow-hidden">
-                <div class="p-4 bg-amber-500/5 border-b border-amber-100 flex justify-between items-center">
-                    <h4 class="font-extrabold text-amber-950 text-xs uppercase tracking-wider flex items-center gap-1.5">
-                        <i data-lucide="truck" class="w-4 h-4 text-amber-600"></i> Theo dõi đơn hàng đang đi Ship COD (Tiền chưa về két)
-                    </h4>
-                    <span id="pending-badge-count" class="text-xs font-black text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-lg">0 đơn chờ</span>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs border-collapse">
-                        <thead class="bg-slate-50 text-slate-400 font-bold border-b border-slate-100 uppercase text-[10px] tracking-wider">
-                            <tr>
-                                <th class="p-3.5">Mã đơn / Thời gian</th>
-                                <th class="p-3.5">Khách nhận</th>
-                                <th class="p-3.5">Thiết bị đang gửi ship</th>
-                                <th class="p-3.5 text-right">Giá trị tiền thu hộ (COD)</th>
-                                <th class="p-3.5 text-center">Trạng thái vận đơn</th>
-                                <th class="p-3.5 text-center">Thao tác đối soát</th>
-                            </tr>
-                        </thead>
-                        <tbody id="report-pending-body" class="divide-y divide-slate-100 font-semibold text-slate-700"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="bg-white rounded-3xl shadow-sm border border-slate-200/60 overflow-hidden">
-                    <div class="p-4 bg-slate-50/50 border-b flex justify-between items-center">
-                        <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5"><i data-lucide="arrow-up-right" class="w-4 h-4 text-indigo-600"></i> Nhật ký hóa đơn đã thu tiền thành công</h4>
-                        <span id="sales-badge-count" class="text-xs font-black text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-lg">0 đơn</span>
-                    </div>
-                    <div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-slate-50 text-slate-400 uppercase text-[10px] font-bold border-b"><tr><th class="p-3">Mã/Giờ</th><th class="p-3">Khách mua</th><th class="p-3">Sản phẩm</th><th class="p-3 text-right">Tổng thu</th><th class="p-3 text-center">Hợp đồng</th></tr></thead><tbody id="report-sales-body" class="divide-y font-medium text-slate-700"></tbody></table></div>
-                </div>
-                <div class="bg-white rounded-3xl shadow-sm border border-slate-200/60 overflow-hidden">
-                    <div class="p-4 bg-slate-50/50 border-b flex justify-between items-center">
-                        <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5"><i data-lucide="arrow-down-left" class="w-4 h-4 text-rose-600"></i> Nhật ký CHI QUỸ TIỀN MẶT (Thu mua & Nhập kho)</h4>
-                        <span id="buybacks-badge-count" class="text-xs font-black text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-lg">0 giao dịch</span>
-                    </div>
-                    <div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-slate-50 text-slate-400 uppercase text-[10px] font-bold border-b"><tr><th class="p-3">Giờ phát sinh</th><th class="p-3">Loại chi quỹ</th><th class="p-3">Nội dung chi chi tiết</th><th class="p-3 text-right">Tiền chi ra</th><th class="p-3 text-center">Hồ sơ</th></tr></thead><tbody id="report-buybacks-body" class="divide-y font-medium text-slate-700"></tbody></table></div>
-                </div>
-            </div>
-        </section>
-
-        <section id="sec-products" class="space-y-6 hidden">
-            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/60 flex flex-col sm:flex-row justify-between items-center gap-4">
-                <div>
-                    <h3 class="font-extrabold text-slate-900 text-lg">Quản trị kho hàng chi tiết</h3>
-                    <p class="text-xs text-slate-500">Chỉnh sửa giá bán lẻ, giá nhập, màu sắc, tình trạng hoặc xóa thiết bị vĩnh viễn</p>
-                </div>
-                <button onclick="openProductModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-5 py-3 rounded-xl text-sm border border-indigo-500/20 shadow-md shadow-indigo-100 flex items-center gap-2">
-                    <i data-lucide="plus" class="w-4 h-4"></i> NHẬP MÁY MỚI VÀO KHO
-                </button>
-            </div>
-            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/60 overflow-hidden">
-                <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead class="bg-slate-900 text-slate-300 uppercase text-[10px] font-bold tracking-wider"><tr><th class="px-6 py-4">Mô tả thiết bị</th><th class="px-6 py-4">Hãng</th><th class="px-6 py-4 text-center">Tình trạng</th><th class="px-6 py-4 text-center">Tồn kho</th><th class="px-6 py-4 text-right">Giá gốc</th><th class="px-6 py-4 text-right">Giá đề xuất</th><th class="px-6 py-4 text-center">Thao tác</th></tr></thead><tbody id="products-table-body" class="divide-y text-sm font-medium text-slate-700"></tbody></table></div>
-            </div>
-        </section>
-</main>
-
-    <footer class="bg-white border-t border-slate-200 mt-12 py-6">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-slate-400 text-xs space-y-1">
-            <p class="font-bold text-slate-500">ĐIỆN THOẠI NGON MANAGER © 2026</p>
-            <p>Đơn vị cung cấp giải pháp bán hàng, thu mua lẻ, đối soát dòng tiền và đóng dấu chữ ký điện tử thông minh.</p>
+          </div>
         </div>
-    </footer>
 
-    <div id="product-modal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden transform transition-all border border-slate-100">
-            <div class="bg-indigo-700 text-white px-6 py-4 flex justify-between items-center">
-                <div class="flex items-center gap-2"><i data-lucide="smartphone" class="w-5 h-5"></i><h3 id="modal-title" class="font-bold text-lg">Cấu hình kho máy</h3></div>
-                <button onclick="closeProductModal()" class="text-white/80 p-1 bg-white/10 rounded-full"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <!-- Gợi ý hỏi nhanh Trợ lý AI ngay trên màn chính -->
+        <div class="card-light p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+              <span>🤖</span>
+              <span>Hỏi Nhanh Trợ Lý Số Liệu AI</span>
             </div>
-            <form id="product-form" onsubmit="saveProduct(event)" class="p-6 space-y-4 text-sm">
-                <input type="hidden" id="form-phone-id">
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Tên máy *</label>
-                    <input type="text" id="form-name" required class="w-full px-4 py-2.5 border rounded-xl font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                </div>
-                <div class="grid grid-cols-3 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Hãng</label>
-                        <select id="form-brand" class="w-full px-3 py-2.5 border rounded-xl bg-white font-semibold focus:outline-none">
-                            <option value="Apple">Apple</option><option value="Samsung">Samsung</option><option value="Xiaomi">Xiaomi</option><option value="Oppo">Oppo</option><option value="Khác">Khác</option>
-                        </select>
-                    </div>
-                    <div><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Bộ nhớ</label><input type="text" id="form-storage" class="w-full px-4 py-2.5 border rounded-xl font-semibold focus:outline-none"></div>
-                    <div><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Màu sắc</label><input type="text" id="form-color" class="w-full px-4 py-2.5 border rounded-xl font-semibold focus:outline-none"></div>
-                </div>
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Tình trạng *</label>
-                        <select id="form-condition" class="w-full px-3 py-2.5 border rounded-xl bg-white font-semibold focus:outline-none"><option value="Mới 100%">Mới 100%</option><option value="99% Keng">99% Zin Keng</option><option value="98% Phẩy">98% Phẩy</option><option value="Cũ / Trầy xước">Cũ / Trầy xước</option></select>
-                    </div>
-                    <div><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Số lượng *</label><input type="number" id="form-stock" required class="w-full px-4 py-2.5 border rounded-xl font-bold focus:outline-none"></div>
-                </div>
-                <div class="grid grid-cols-2 gap-4">
-                    <div><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Giá nhập *</label><input type="text" id="form-original-price" required oninput="formatInputCurrency(this)" class="w-full px-4 py-2.5 border rounded-xl font-bold focus:outline-none"></div>
-                    <div><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Giá bán *</label><input type="text" id="form-selling-price" required oninput="formatInputCurrency(this)" class="w-full px-4 py-2.5 border rounded-xl font-bold text-indigo-600 focus:outline-none"></div>
-                </div>
-                <div class="flex justify-end gap-3 pt-2">
-                    <button type="button" onclick="closeProductModal()" class="px-5 py-2.5 rounded-xl text-slate-500 font-bold text-xs">HỦY</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs shadow-md">LƯU LẠI</button>
-                </div>
-            </form>
+            <button onclick="openAiModal()" class="text-[11px] font-bold text-indigo-600">Mở khung chat →</button>
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <button onclick="askAiPreset('kiểm tra tiền ngày 6/12 có đúng không ?')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-semibold border border-indigo-200/70">
+              ✓ Kiểm tra tiền 6/12
+            </button>
+            <button onclick="askAiPreset('kho bao nhiêu máy ?')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">
+              📱 Kho bao nhiêu máy?
+            </button>
+            <button onclick="askAiPreset('tiền cod hiện tại bao nhiêu ?')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-semibold border border-amber-200/70">
+              🚚 Tiền CoD hiện tại?
+            </button>
+            <button onclick="askAiPreset('máy nào hôm nay bán rồi ?')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-semibold border border-emerald-200/70">
+              🔥 Máy hôm nay bán rồi?
+            </button>
+          </div>
         </div>
+
+        <!-- Doanh số & Lợi nhuận theo nguồn khách -->
+        <div class="card-light p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Phân Bổ Nguồn Khách Tháng 12</h3>
+            <span id="totalProfitBadge" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200">Lãi ròng: 0 ₫</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5" id="staffAttributionGrid">
+            <!-- Render JS -->
+          </div>
+        </div>
+
+        <!-- Bảng Lũy Kế Quỹ Từng Ngày (01/12 -> Hiện tại) -->
+        <div class="card-light p-4">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Lũy Kế Tồn Quỹ Từng Ngày</h3>
+              <p class="text-[11px] text-slate-400">Bấm vào ngày bất kỳ để kiểm tra chi tiết</p>
+            </div>
+            <button onclick="openAiModal('kiểm tra toàn bộ các ngày có bị lệch tiền không ?')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">
+              Đối soát tất cả
+            </button>
+          </div>
+          <div class="space-y-2" id="dailyAuditList">
+            <!-- Render JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: SỔ THU CHI ==================== -->
+      <section id="tab-ledger" class="space-y-3 hidden">
+        <!-- Thanh chọn ngày + tạo ngày mới -->
+        <div class="card-light p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-extrabold text-slate-700 uppercase">Chọn Ngày Làm Việc</div>
+            <button onclick="openAddDateModal()" class="admin-only px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold">
+              + Thêm Ngày Mới
+            </button>
+          </div>
+
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" id="dateChipsRow">
+            <!-- Render JS -->
+          </div>
+
+          <!-- Tồn đầu ngày & Tóm tắt ngày đang chọn -->
+          <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-600">Tồn đầu ngày <b id="lblSelectedDate" class="text-slate-900">11/12</b>:</span>
+              <div class="flex items-center gap-1.5">
+                <input id="openingBalanceInput" type="number" step="1000" onchange="updateOpeningBalance(this.value)"
+                  class="mono-num w-32 text-right px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-900 focus:outline-none focus:border-rose-500" />
+                <span class="text-xs font-bold text-slate-500">₫</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200 text-center">
+              <div>
+                <div class="text-[10px] text-slate-500">Thu Thực Tế</div>
+                <div id="dayInTotal" class="mono-num text-xs font-extrabold text-emerald-600">+0</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-500">Chi Trong Ngày</div>
+                <div id="dayOutTotal" class="mono-num text-xs font-extrabold text-rose-600">-0</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-500">Tồn Cuối Quỹ</div>
+                <div id="dayClosingTotal" class="mono-num text-xs font-extrabold text-slate-900">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lọc theo nguồn khách -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex gap-1 overflow-x-auto no-scrollbar" id="staffFilterRow">
+              <button onclick="setStaffFilter('ALL')" data-filter="ALL" class="staff-filter-btn px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold">Tất cả</button>
+              <button onclick="setStaffFilter('Khách Tuấn')" data-filter="Khách Tuấn" class="staff-filter-btn px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-bold">Khách Tuấn</button>
+              <button onclick="setStaffFilter('Khách C Hà')" data-filter="Khách C Hà" class="staff-filter-btn px-2.5 py-1 rounded-lg bg-pink-50 text-pink-700 text-[11px] font-bold">Khách C Hà</button>
+              <button onclick="setStaffFilter('Khách Khang')" data-filter="Khách Khang" class="staff-filter-btn px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-[11px] font-bold">Khách Khang</button>
+            </div>
+            <button onclick="openTxModal()" class="admin-only shrink-0 px-3 py-1.5 rounded-xl brand-gradient text-white text-xs font-bold shadow-sm">
+              + Thu / Chi
+            </button>
+          </div>
+        </div>
+
+        <!-- Danh sách giao dịch trong ngày -->
+        <div class="space-y-2" id="ledgerTxList">
+          <!-- Render JS -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: KHO IMEI ==================== -->
+      <section id="tab-inventory" class="space-y-3 hidden">
+        <div class="card-light p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-xs font-extrabold uppercase text-slate-800">Kho Máy & Quản Lý IMEI</h3>
+              <p id="invSummaryLine" class="text-[11px] text-slate-500 mt-0.5">Đang tải tồn kho...</p>
+            </div>
+            <button onclick="openStockModal()" class="admin-only px-3 py-1.5 rounded-xl brand-gradient text-white text-xs font-bold shadow-sm">
+              + Nhập Máy
+            </button>
+          </div>
+
+          <div class="flex gap-2">
+            <input id="invSearchInput" type="text" oninput="renderInventory()" placeholder="Tìm tên máy, IMEI, nguồn nhập..."
+              class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium focus:outline-none focus:border-rose-500" />
+            <select id="invStatusFilter" onchange="renderInventory()" class="px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700">
+              <option value="IN_STOCK">Còn kho</option>
+              <option value="SOLD">Đã bán</option>
+              <option value="ALL">Tất cả</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="space-y-2" id="inventoryList">
+          <!-- Render JS -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: COD & POS ==================== -->
+      <section id="tab-cod" class="space-y-3 hidden">
+        <div class="card-light p-4 bg-gradient-to-br from-amber-50/70 to-white border-amber-200">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs font-extrabold text-amber-800 uppercase">Đơn Treo CoD & Chờ Quẹt POS</div>
+              <p class="text-[11px] text-slate-500 mt-0.5">Tiền chưa về quỹ thực tế cho đến khi bấm Tất Toán</p>
+            </div>
+            <button onclick="openTxModal('COD')" class="admin-only px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold shadow-sm">
+              + Tạo Đơn CoD
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 mt-3">
+            <div class="bg-white rounded-xl p-2.5 border border-amber-200">
+              <div class="text-[11px] font-semibold text-amber-700">Tổng Tiền Treo CoD</div>
+              <div id="tabCodTotal" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">0 ₫</div>
+            </div>
+            <div class="bg-white rounded-xl p-2.5 border border-cyan-200">
+              <div class="text-[11px] font-semibold text-cyan-700">Tổng Tiền Chờ POS</div>
+              <div id="tabPosTotal" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">0 ₫</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2" id="codPosList">
+          <!-- Render JS -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: THUẾ & EXCEL ==================== -->
+      <section id="tab-tools" class="space-y-3 hidden">
+        <!-- Xuất Excel chuẩn mẫu -->
+        <div class="card-light p-4 space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center text-xl font-bold">
+              📊
+            </div>
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Xuất Sổ Kế Toán Excel (.xlsx)</h3>
+              <p class="text-[11px] text-slate-500">Đầy đủ sheet Sổ Thu Chi, Kho IMEI, CoD/POS & Báo Cáo Thuế</p>
+            </div>
+          </div>
+          <button onclick="exportFullExcel()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md shadow-emerald-600/20 active:scale-98 transition">
+            ⬇️ Tải File Excel Tháng 12/2026 Ngay
+          </button>
+        </div>
+
+        <!-- Tính Thuế Hộ Kinh Doanh 2026 -->
+        <div class="card-light p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase text-slate-800">Dự Tính Thuế Hộ Kinh Doanh (2026)</h3>
+            <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-bold">Bán lẻ ĐT: 1.5%</span>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-2 text-xs">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Doanh thu ghi nhận tháng 12:</span>
+              <span id="taxRevenue" class="mono-num font-bold text-slate-900">0 ₫</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Thuế GTGT (1%) + TNCN (0.5%):</span>
+              <span id="taxStandard" class="mono-num font-bold text-slate-700">0 ₫</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Mức ưu đãi NQ 43/2026 (giảm 30%):</span>
+              <span id="taxReduced" class="mono-num font-extrabold text-rose-600">0 ₫</span>
+            </div>
+            <p class="text-[10px] text-slate-400 pt-1 border-t border-slate-200">
+              * Hộ kinh doanh doanh thu dưới 1 tỷ/năm được miễn thuế; từ 1–10 tỷ áp dụng kế toán đơn giản & giảm 30% thuế phải nộp.
+            </p>
+          </div>
+        </div>
+
+        <!-- Sao lưu / Khôi phục dữ liệu JSON -->
+        <div class="card-light p-4 space-y-2.5">
+          <h3 class="text-xs font-extrabold uppercase text-slate-800">Sao Lưu & Đồng Bộ Dữ Liệu</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="downloadBackupJson()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">
+              💾 Lưu File Backup
+            </button>
+            <button onclick="resetDemoData()" class="admin-only py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">
+              ↺ Nạp Lại Dữ Liệu Gốc
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ==================== FIXED BOTTOM NAVIGATION (5 TABS) ==================== -->
+    <nav class="bottom-nav-bar sticky bottom-0 z-30 px-2 pt-2 flex items-center justify-around">
+      <button onclick="switchTab('overview')" id="nav-overview" class="nav-item flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl text-rose-600 font-bold">
+        <span class="text-lg leading-none">🏠</span>
+        <span class="text-[10px]">Tổng quan</span>
+      </button>
+      <button onclick="switchTab('ledger')" id="nav-ledger" class="nav-item flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl text-slate-400 font-semibold">
+        <span class="text-lg leading-none">📒</span>
+        <span class="text-[10px]">Sổ Thu Chi</span>
+      </button>
+      <button onclick="switchTab('inventory')" id="nav-inventory" class="nav-item flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl text-slate-400 font-semibold">
+        <span class="text-lg leading-none">📱</span>
+        <span class="text-[10px]">Kho IMEI</span>
+      </button>
+      <button onclick="switchTab('cod')" id="nav-cod" class="nav-item flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl text-slate-400 font-semibold relative">
+        <span class="text-lg leading-none">🚚</span>
+        <span class="text-[10px]">CoD & POS</span>
+        <span id="navCodBadge" class="hidden absolute top-0.5 right-1.5 w-4 h-4 rounded-full bg-amber-500 text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
+      </button>
+      <button onclick="switchTab('tools')" id="nav-tools" class="nav-item flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl text-slate-400 font-semibold">
+        <span class="text-lg leading-none">📊</span>
+        <span class="text-[10px]">Thuế & Excel</span>
+      </button>
+    </nav>
+
+    <!-- ==================== MODAL: TRỢ LÝ AI THÔNG MINH ==================== -->
+    <div id="aiModal" class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs hidden flex items-end sm:items-center justify-center">
+      <div class="w-full max-w-[430px] h-[86dvh] bg-white rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+        <!-- Header AI -->
+        <div class="px-4 py-3.5 bg-gradient-to-r from-indigo-600 to-blue-600 text-white flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center text-lg">🤖</div>
+            <div>
+              <div class="font-extrabold text-sm">Trợ Lý Số Liệu NGON PHONE</div>
+              <div class="text-[11px] text-indigo-100">Đối soát quỹ, kho IMEI, CoD/POS theo thời gian thực</div>
+            </div>
+          </div>
+          <button onclick="closeAiModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+
+        <!-- Gợi ý câu hỏi nhanh -->
+        <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+          <button onclick="sendAiQuestion('kiểm tra tiền ngày 6/12 có đúng không ?')" class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:border-indigo-400">
+            Kiểm tra tiền 6/12?
+          </button>
+          <button onclick="sendAiQuestion('kho bao nhiêu máy ?')" class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:border-indigo-400">
+            Kho bao nhiêu máy?
+          </button>
+          <button onclick="sendAiQuestion('tiền cod hiện tại bao nhiêu ?')" class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:border-indigo-400">
+            Tiền CoD hiện tại?
+          </button>
+          <button onclick="sendAiQuestion('máy nào hôm nay bán rồi ?')" class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:border-indigo-400">
+            Máy hôm nay bán rồi?
+          </button>
+          <button onclick="sendAiQuestion('doanh số từng nhân viên ?')" class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:border-indigo-400">
+            Doanh số Tuấn / C Hà / Khang
+          </button>
+        </div>
+
+        <!-- Khung chat -->
+        <div id="aiChatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/60">
+          <!-- Messages render JS -->
+        </div>
+
+        <!-- Ô nhập câu hỏi -->
+        <div class="p-3 bg-white border-t border-slate-200 flex gap-2 shrink-0">
+          <input id="aiInput" type="text" placeholder="Ví dụ: kiểm tra tiền 7/12, tìm máy Vivo, tiền POS..."
+            class="flex-1 px-3.5 py-2.5 rounded-2xl bg-slate-100 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            onkeydown="if(event.key==='Enter') handleAiSubmit()" />
+          <button onclick="handleAiSubmit()" class="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">
+            Gửi
+          </button>
+        </div>
+      </div>
     </div>
 
-    <div id="buyback-modal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden border border-slate-100">
-            <div class="bg-emerald-700 text-white px-6 py-4 flex justify-between items-center">
-                <div class="flex items-center gap-2"><i data-lucide="file-signature" class="w-5 h-5"></i><h3 class="font-bold text-lg">Phiếu thu mua & Hợp đồng máy lẻ</h3></div>
-                <button onclick="closeDirectBuybackModal()" class="text-white/80 p-1 bg-white/10 rounded-full"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
-            <form id="buyback-form" onsubmit="saveDirectBuyback(event)" class="p-6 space-y-3.5 text-sm">
-                <div class="grid grid-cols-2 gap-3">
-                    <input type="text" id="bb-customer" required placeholder="Họ tên khách hàng *" class="w-full px-3 py-2 rounded-xl border text-sm focus:outline-none">
-                    <input type="text" id="bb-cccd" required placeholder="Số CCCD / CMND *" class="w-full px-3 py-2 rounded-xl border text-sm focus:outline-none">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <input type="text" id="bb-phone" required placeholder="Số điện thoại liên hệ *" class="w-full px-3 py-2 rounded-xl border text-sm focus:outline-none">
-                    <input type="text" id="bb-brand" required placeholder="Hãng sản xuất *" class="w-full px-3 py-2 rounded-xl border text-sm focus:outline-none">
-                </div>
-                <input type="text" id="bb-name" required placeholder="Tên dòng máy thu vào *" class="w-full px-3 py-2 rounded-xl border text-sm focus:outline-none">
-                <div class="grid grid-cols-2 gap-4">
-                    <select id="bb-condition" class="w-full px-3 py-2 rounded-xl border text-sm bg-white focus:outline-none"><option value="99% Keng">99% Zin Keng</option><option value="98% Phẩy">98% Phẩy nhẹ</option><option value="Cũ / Trầy xước">Cũ / Trầy xước</option></select>
-                    <input type="text" id="bb-price" required oninput="formatInputCurrency(this)" placeholder="Giá chi trả (VND) *" class="w-full px-3 py-2 rounded-xl border text-sm font-bold text-emerald-800 focus:outline-none">
-                </div>
-                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-                    <label class="block text-xs font-bold text-emerald-800 mb-1 uppercase flex justify-between items-center">
-                        <span>Khách hàng ký tên cam kết into canvas *</span>
-                        <button type="button" onclick="clearCanvas('buyback-canvas')" class="text-rose-500 font-bold underline text-[10px]">XÓA KÝ LẠI</button>
-                    </label>
-                    <canvas id="buyback-canvas" width="400" height="120" class="border border-dashed border-slate-300 rounded-lg bg-white w-full touch-none cursor-crosshair"></canvas>
-                </div>
-                <div class="pt-4 border-t flex justify-end gap-3">
-                    <button type="button" onclick="closeDirectBuybackModal()" class="px-5 py-2.5 rounded-xl text-slate-500 font-bold text-xs">HỦY BỎ</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow-md">XÁC NHẬN CHI TIỀN</button>
-                </div>
-            </form>
+    <!-- ==================== MODAL: THÊM / SỬA GIAO DỊCH ==================== -->
+    <div id="txModal" class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs hidden flex items-end sm:items-center justify-center">
+      <div class="w-full max-w-[430px] bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 max-h-[90dvh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-4">
+          <h3 id="txModalTitle" class="text-base font-extrabold text-slate-900">Ghi Nhận Thu / Chi Mới</h3>
+          <button onclick="closeTxModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
         </div>
+
+        <form id="txForm" onsubmit="saveTransaction(event)" class="space-y-3">
+          <input type="hidden" id="txEditId" />
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Ngày ghi sổ</label>
+              <select id="txDate" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Loại giao dịch</label>
+              <select id="txType" onchange="onTxTypeChange()" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold">
+                <option value="IN">Thu Tiền (Bán máy / Thu nợ)</option>
+                <option value="OUT">Chi Tiền (Nhập máy / Chi phí)</option>
+                <option value="COD">Gửi CoD (Treo chưa thu tiền)</option>
+                <option value="POS">Quẹt Thẻ POS (Chờ tiền về)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="stockPickerBox">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Chọn máy từ Kho IMEI (Tự động trừ kho)</label>
+            <select id="txStockSelect" onchange="onSelectStockForSale()" class="w-full px-3 py-2 rounded-xl bg-rose-50/60 border border-rose-200 text-xs font-semibold text-slate-800">
+              <option value="">-- Nhập tay / Không chọn từ kho --</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Nội dung / Tên máy & Ghi chú</label>
+            <input id="txDesc" type="text" required placeholder="VD: Bán iPhone 15 Pro Max 256GB Titan..."
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Số tiền giao dịch (₫)</label>
+              <input id="txAmount" type="number" required step="1000" placeholder="18000000"
+                class="mono-num w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Giá vốn / Lãi gộp (₫)</label>
+              <input id="txCost" type="number" step="1000" placeholder="Giá nhập để tính lãi"
+                class="mono-num w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Nguồn khách / Phụ trách</label>
+              <select id="txStaff" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold">
+                <option value="Cửa hàng">Cửa hàng (Chung)</option>
+                <option value="Khách Tuấn">Khách Tuấn</option>
+                <option value="Khách C Hà">Khách C Hà</option>
+                <option value="Khách Khang">Khách Khang</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Hình thức thanh toán</label>
+              <select id="txMethod" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold">
+                <option value="CK / Tiền mặt">CK / Tiền mặt</option>
+                <option value="Treo CoD">Treo CoD (Đang đi)</option>
+                <option value="Chờ POS">Chờ POS</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-2 flex gap-2">
+            <button type="button" onclick="closeTxModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Hủy</button>
+            <button type="submit" class="flex-2 w-2/3 py-2.5 rounded-xl brand-gradient text-white text-xs font-extrabold shadow-md">Lưu Giao Dịch</button>
+          </div>
+        </form>
+      </div>
     </div>
 
-    <div id="contract-view-modal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
-        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden border border-slate-100 transform transition-all flex flex-col max-h-[90vh]">
-            <div class="bg-slate-800 text-white px-6 py-4 flex justify-between items-center flex-shrink-0">
-                <div class="flex items-center gap-2"><i data-lucide="file-text" class="w-5 h-5 text-indigo-400"></i><h3 class="font-bold text-base">Hồ sơ Hợp đồng điện tử</h3></div>
-                <div class="flex items-center gap-2">
-                    <button onclick="window.print()" class="flex items-center gap-1 px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold"><i data-lucide="printer" class="w-3.5 h-3.5"></i> In hợp đồng A4</button>
-                    <button onclick="closeContractViewModal()" class="text-white/85 p-1 bg-white/10 rounded-full"><i data-lucide="x" class="w-5 h-5"></i></button>
-                </div>
-            </div>
-            <div class="p-8 overflow-y-auto flex-grow bg-white text-slate-900" id="print-contract-area">
-                <div class="space-y-6 text-xs leading-relaxed font-sans">
-                    <div class="text-center space-y-1">
-                        <h4 class="font-extrabold text-sm tracking-wide uppercase">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</h4>
-                        <p class="font-semibold underline">Độc lập - Tự do - Hạnh phúc</p>
-                        <p class="text-[10px] text-slate-400 pt-2 font-mono">Mã số hồ sơ: <span id="view-contract-id">...</span></p>
-                    </div>
-                    <div class="text-center"><h2 class="text-base font-black uppercase tracking-wider">HỢP ĐỒNG MUA BÁN VÀ CAM KẾT CHUYỂN NHƯỢNG THIẾT BỊ</h2></div>
-                    <div class="space-y-1.5 border-t pt-2">
-                        <h4 class="font-bold text-slate-900 uppercase">Đại diện bên giao dịch:</h4>
-                        <p><b>Đơn vị quản lý:</b> ĐIỆN THOẠI NGON | MST: 079303000643</p>
-                        <p><b>Khách hàng đối tác:</b> <span id="view-customer-name" class="font-bold">...</span></p>
-                        <p><b>Số CCCD/CMND:</b> <span id="view-customer-cccd" class="font-mono font-bold text-indigo-700">...</span> | <b>SĐT:</b> <span id="view-customer-phone">...</span></p>
-                    </div>
-                    <div class="space-y-1.5 border-t pt-2">
-                        <h4 class="font-bold text-slate-900 uppercase">Thông tin thiết bị di động:</h4>
-                        <p><b>Tên thiết bị:</b> <span id="view-phone-name" class="font-bold text-slate-800">...</span></p>
-                        <p><b>Mã IMEI / Serial cấu hình:</b> <span id="view-phone-imei" class="font-mono font-bold text-emerald-700">...</span></p>
-                        <p><b>Trị giá thanh toán đối soát két:</b> <span id="view-contract-price" class="text-sm font-extrabold text-indigo-700">0đ</span></p>
-                    </div>
-                    <div class="grid grid-cols-2 text-center pt-8 border-t border-dashed font-bold">
-                        <div><p>ĐẠI DIỆN CỬA HÀNG</p><p class="text-[9px] font-normal italic text-slate-400 pt-12">(Đã đối soát quỹ két)</p></div>
-                        <div>
-                            <p>ĐẠI DIỆN KHÁCH HÀNG</p>
-                            <div class="mt-2 flex justify-center items-center h-16 bg-slate-50 border border-dashed rounded p-1 w-44 mx-auto">
-                                <img id="view-signature-img" src="" class="max-h-full max-w-full object-contain" alt="Chữ ký đối tác">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-slate-100 px-6 py-4 flex justify-end border-t"><button onclick="closeContractViewModal()" class="px-5 py-2.5 bg-slate-800 text-white rounded-xl text-xs font-bold">ĐÓNG HỒ SƠ</button></div>
+    <!-- ==================== MODAL: NHẬP MÁY KHO IMEI ==================== -->
+    <div id="stockModal" class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs hidden flex items-end sm:items-center justify-center">
+      <div class="w-full max-w-[430px] bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-extrabold text-slate-900">Nhập Máy Mới Vào Kho</h3>
+          <button onclick="closeStockModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
         </div>
+        <form onsubmit="saveNewStock(event)" class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Tên máy & Dung lượng / Màu</label>
+            <input id="stName" type="text" required placeholder="VD: Xiaomi 15 Ultra 16/512GB Đen" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Số IMEI / Serial</label>
+              <input id="stImei" type="text" required placeholder="86942006..." class="mono-num w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Giá nhập vốn (₫)</label>
+              <input id="stCost" type="number" required step="1000" placeholder="16500000" class="mono-num w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Nguồn máy / Ký gửi</label>
+              <input id="stSource" type="text" placeholder="VD: C Hà / C Dung / Thu khách" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Tình trạng</label>
+              <input id="stNote" type="text" placeholder="Fullbox 99%" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl brand-gradient text-white text-xs font-extrabold mt-2">Lưu Vào Kho IMEI</button>
+        </form>
+      </div>
     </div>
 
-    <script>
-        let initialPhones = [
-            {"id": "1", "name": "Mi Mix4 8/256", "brand": "Xiaomi", "originalPrice": 3000000, "sellingPrice": 3500000, "stock": 1, "color": "Xám", "storage": "256GB", "condition": "99% Keng", "accessories": [], "image": "📱", "dateAdded": "2026-07-01"},
-            {"id": "2", "name": "Note 13 5G", "brand": "Xiaomi", "originalPrice": 1800000, "sellingPrice": 2200000, "stock": 1, "color": "Đen", "storage": "128GB", "condition": "99% Keng", "accessories": [], "image": "📱", "dateAdded": "2026-07-01"},
-            {"id": "3", "name": "Note 13 chính hãng 8/128", "brand": "Xiaomi", "originalPrice": 1500000, "sellingPrice": 1800000, "stock": 1, "color": "Xanh", "storage": "128GB", "condition": "99% Keng", "accessories": [], "image": "📱", "dateAdded": "2026-07-01"},
-            {"id": "11", "name": "Find X9 Pro 12/256 Fullbox", "brand": "Oppo", "originalPrice": 14900000, "sellingPrice": 16500000, "stock": 1, "color": "Đen Vàng", "storage": "256GB", "condition": "99% Keng", "accessories": [], "image": "📱", "dateAdded": "2026-07-01"}
-        ];
+    <!-- ==================== MODAL: PHIẾU BÁN HÀNG A5 / ZALO ==================== -->
+    <div id="receiptModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden flex items-center justify-center p-4">
+      <div class="w-full max-w-[390px] bg-white rounded-3xl p-5 shadow-2xl border border-slate-200">
+        <div id="receiptPrintArea" class="border-2 border-slate-900 rounded-2xl p-4 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+            <div>
+              <div class="font-black text-base text-rose-600 tracking-tight">NGON PHONE</div>
+              <div class="text-[10px] text-slate-600">965/88 Quang Trung, P. Hạnh Thông, Gò Vấp</div>
+              <div class="text-[10px] text-slate-600">Hotline: <b>0703.39.4444</b> • Zalo: <b>0906.638.230</b></div>
+            </div>
+            <div class="text-right">
+              <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold">PHIẾU BÁN HÀNG</span>
+              <div id="rcpDate" class="text-[10px] text-slate-500 mt-1">11/12/2026</div>
+            </div>
+          </div>
+          <div class="space-y-1.5 py-1">
+            <div class="flex justify-between"><span class="text-slate-500">Sản phẩm:</span><b id="rcpItem" class="text-right text-slate-900"></b></div>
+            <div class="flex justify-between"><span class="text-slate-500">IMEI / SN:</span><span id="rcpImei" class="mono-num font-bold"></span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Thanh toán:</span><b id="rcpAmount" class="mono-num text-rose-600 text-sm"></b></div>
+            <div class="flex justify-between"><span class="text-slate-500">Phụ trách:</span><span id="rcpStaff" class="font-semibold"></span></div>
+          </div>
+          <div class="bg-slate-50 p-2 rounded-xl text-[10px] text-slate-600 leading-relaxed border border-slate-200">
+            <b>Chính sách NGON PHONE:</b> Bao test 05 ngày lỗi đổi trả; bảo hành phần cứng theo gói cam kết. Hỗ trợ thu cũ đổi mới & lên đời trợ giá tốt nhất.
+          </div>
+        </div>
+        <div class="flex gap-2 mt-4">
+          <button onclick="closeReceiptModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Đóng</button>
+          <button onclick="copyReceiptText()" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Copy gửi Zalo</button>
+          <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">In Phiếu</button>
+        </div>
+      </div>
+    </div>
 
-        let phones = JSON.parse(localStorage.getItem('dn_phones')) || initialPhones;
-        let sales = JSON.parse(localStorage.getItem('dn_sales')) || [];
-        let buybacks = JSON.parse(localStorage.getItem('dn_buybacks')) || [];
-        let startingCash = Number(localStorage.getItem('dn_startingCash')) || 20000000;
-        
-        // Mảng theo dõi lịch sử bỏ vốn tiền mặt nhập kho máy mới
-        let stockProcurements = JSON.parse(localStorage.getItem('dn_procurements')) || [];
-
-        let cart = [];
-        let currentTab = 'inventory';
-
-        function saveStorage() {
-            localStorage.setItem('dn_phones', JSON.stringify(phones));
-            localStorage.setItem('dn_sales', JSON.stringify(sales));
-            localStorage.setItem('dn_buybacks', JSON.stringify(buybacks));
-            localStorage.setItem('dn_startingCash', startingCash.toString());
-            localStorage.setItem('dn_procurements', JSON.stringify(stockProcurements));
-        }
-
-        function formatInputCurrency(input) {
-            let value = input.value.replace(/\./g, '');
-            if (!isNaN(value) && value !== "") {
-                input.value = Number(value).toLocaleString('vi-VN');
-            }
-        }
-        function getRawNumber(id) {
-            return Number(document.getElementById(id).value.replace(/\./g, '')) || 0;
-        }
-
-        let canvasEngines = {};
-        function initCanvas(canvasId) {
-            const canvas = document.getElementById(canvasId);
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-            let isDrawing = false;
-            ctx.strokeStyle = "#1e3a8a"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round";
-
-            function getPos(e) {
-                const rect = canvas.getBoundingClientRect();
-                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-                return { x: clientX - rect.left, y: clientY - rect.top };
-            }
-            canvas.onmousedown = canvas.ontouchstart = function(e) {
-                isDrawing = true; ctx.beginPath(); const pos = getPos(e); ctx.moveTo(pos.x, pos.y);
-                if(e.touches) e.preventDefault();
-            };
-            canvas.onmousemove = canvas.ontouchmove = function(e) {
-                if (!isDrawing) return; const pos = getPos(e); ctx.lineTo(pos.x, pos.y); ctx.stroke();
-                if(e.touches) e.preventDefault();
-            };
-            canvas.onmouseup = canvas.onmouseleave = canvas.ontouchend = function() { isDrawing = false; };
-            canvasEngines[canvasId] = {
-                clear: () => ctx.clearRect(0, 0, canvas.width, canvas.height),
-                isEmpty: () => {
-                    const buffer = new Uint32Array(ctx.getImageData(0, 0, canvas.width, canvas.height).data.buffer);
-                    return !buffer.some(color => color !== 0);
-                },
-                getDataURL: () => canvas.toDataURL()
-            };
-        }
-
-        function clearCanvas(canvasId) { if (canvasEngines[canvasId]) canvasEngines[canvasId].clear(); }
-
-        let currentConfirmResolve = null;
-        function customConfirm(message) {
-            return new Promise((resolve) => {
-                document.getElementById('confirm-message').textContent = message;
-                document.getElementById('custom-confirm-modal').classList.remove('hidden');
-                currentConfirmResolve = resolve;
-            });
-        }
-        function handleConfirmResponse(choice) {
-            document.getElementById('custom-confirm-modal').classList.add('hidden');
-            if (currentConfirmResolve) currentConfirmResolve(choice);
-        }
-
-        function formatVND(amount) {
-            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount).replace('₫', 'đ');
-        }
-
-        function setToToday() {
-            document.getElementById('report-date-picker').value = new Date().toISOString().split('T')[0];
-            renderReport();
-        }
-
-        function setSafeText(id, text) {
-            const el = document.getElementById(id); if (el) el.textContent = text;
-        }
-
-        function showNotification(message, type = 'success') {
-            const toast = document.getElementById('toast');
-            document.getElementById('toast-message').textContent = message;
-            const iconContainer = document.getElementById('toast-icon-container');
-            if (type === 'success') {
-                toast.className = "fixed top-5 right-5 z-50 flex items-center p-4 rounded-xl shadow-xl bg-emerald-500 text-white font-bold";
-                iconContainer.innerHTML = '<i data-lucide="check-circle-2" class="w-5 h-5"></i>';
-            } else {
-                toast.className = "fixed top-5 right-5 z-50 flex items-center p-4 rounded-xl shadow-xl bg-rose-500 text-white font-bold";
-                iconContainer.innerHTML = '<i data-lucide="alert-triangle" class="w-5 h-5"></i>';
-            }
-            lucide.createIcons();
-            setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-[-100px]'); }, 3000);
-        }
-
-        function switchTab(tabId) {
-            currentTab = tabId;
-            document.querySelectorAll('header button').forEach(btn => {
-                btn.className = "flex items-center gap-1.5 px-4 py-2 rounded-lg font-medium text-sm transition-all whitespace-nowrap text-indigo-200 hover:text-white hover:bg-white/10";
-            });
-            const activeBtn = document.getElementById(`tab-${tabId}`);
-            if (activeBtn) activeBtn.className = "flex items-center gap-1.5 px-4 py-2 rounded-lg font-medium text-sm transition-all whitespace-nowrap bg-white text-indigo-700 shadow-sm";
-            
-            document.getElementById('sec-inventory').classList.add('hidden');
-            document.getElementById('sec-report').classList.add('hidden');
-            document.getElementById('sec-products').classList.add('hidden');
-            document.getElementById(`sec-${tabId}`).classList.remove('hidden');
-
-            if (tabId === 'inventory') {
-                renderInventory(); setTimeout(() => initCanvas('sale-canvas'), 100);
-            }
-            if (tabId === 'report') setToToday();
-            if (tabId === 'products') renderProductsTable();
-        }
-
-        function applyFilters() { renderInventory(); }
-
-        function renderInventory() {
-            const searchVal = document.getElementById('search-input').value.toLowerCase();
-            const brandVal = document.getElementById('filter-brand').value;
-            const conditionVal = document.getElementById('filter-condition').value;
-
-            const filtered = phones.filter(phone => {
-                const matchSearch = phone.name.toLowerCase().includes(searchVal) || phone.brand.toLowerCase().includes(searchVal);
-                const matchBrand = (brandVal === 'All' || phone.brand === brandVal);
-                const matchCondition = (conditionVal === 'All' || phone.condition === conditionVal);
-                return matchSearch && matchBrand && matchCondition;
-            });
-
-            document.getElementById('count-filtered-phones').textContent = filtered.length;
-            const container = document.getElementById('phone-list-container'); container.innerHTML = '';
-
-            filtered.forEach(phone => {
-                const phoneRow = document.createElement('div');
-                phoneRow.className = "p-4 hover:bg-indigo-50/30 transition-colors flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4";
-                phoneRow.innerHTML = `
-                    <div class="flex items-start gap-3">
-                        <span class="text-3xl bg-slate-100 p-2 rounded-xl flex-shrink-0">${phone.image || '📱'}</span>
-                        <div class="space-y-1">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-md text-[10px] font-bold uppercase">${phone.brand}</span>
-                                <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-md text-[10px] font-bold">${phone.condition}</span>
-                                <h4 class="font-bold text-slate-900 text-sm sm:text-base">${phone.name}</h4>
-                            </div>
-                            <p class="text-xs text-slate-500 mt-1">Giá bán: <strong class="text-indigo-600">${formatVND(phone.sellingPrice)}</strong> | Tồn: ${phone.stock} chiếc</p>
-                        </div>
-                    </div>
-                    <button onclick="addToCart('${phone.id}')" ${phone.stock <= 0 ? 'disabled' : ''} class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md transition-all">Bán máy</button>
-                `;
-                container.appendChild(phoneRow);
-            });
-            lucide.createIcons();
-        }
-
-        function addToCart(phoneId) {
-            const phone = phones.find(p => p.id === phoneId); if (!phone) return;
-            const existing = cart.find(item => item.id === phoneId);
-            if (existing) {
-                if (existing.quantity >= phone.stock) { showNotification('Vượt quá tồn kho!', 'error'); return; }
-                existing.quantity += 1;
-            } else { cart.push({ ...phone, quantity: 1 }); }
-            renderCart();
-        }
-
-        function renderCart() {
-            const container = document.getElementById('cart-items-container'); container.innerHTML = '';
-            cart.forEach(item => {
-                const div = document.createElement('div');
-                div.className = "bg-slate-100 p-2.5 rounded-xl flex justify-between text-xs font-bold border border-slate-200";
-                div.innerHTML = `<span>${item.name} (x${item.quantity})</span><span class="text-indigo-600">${formatVND(item.sellingPrice * item.quantity)}</span>`;
-                container.appendChild(div);
-            });
-            calculateCartTotals();
-        }
-
-        function calculateCartTotals() {
-            const subtotal = cart.reduce((sum, item) => sum + (item.sellingPrice * item.quantity), 0);
-            const discountInp = Number(document.getElementById('cart-discount').value) || 0;
-            const finalTotal = subtotal - discountInp;
-            document.getElementById('summary-subtotal').textContent = formatVND(subtotal);
-            document.getElementById('summary-discount').textContent = `-${formatVND(discountInp)}`;
-            document.getElementById('summary-total').textContent = formatVND(finalTotal);
-            return { subtotal, discountInp, finalTotal };
-        }
-
-        function toggleSaleContractForm() {
-            const isChecked = document.getElementById('sale-contract-toggle').checked;
-            document.getElementById('sale-contract-fields').classList.toggle('hidden', !isChecked);
-        }
-
-        function checkoutCart() {
-            if (cart.length === 0) return;
-            const customer = document.getElementById('customer-name').value.trim() || 'Khách vãng lai';
-            const deliveryType = document.getElementById('sale-delivery-type').value; 
-            const { subtotal, discountInp } = calculateCartTotals();
-            const now = new Date();
-            const dateStr = now.toISOString().split('T')[0];
-            const timeStr = now.toTimeString().split(' ')[0].substring(0, 5);
-
-            const hasContract = document.getElementById('sale-contract-toggle').checked;
-            let signatureData = "";
-            if (hasContract) {
-                if (canvasEngines['sale-canvas'] && canvasEngines['sale-canvas'].isEmpty()) {
-                    showNotification('Vui lòng yêu cầu khách hàng vẽ chữ ký cam kết!', 'error'); return;
-                }
-                signatureData = canvasEngines['sale-canvas'].getDataURL();
-            }
-
-            cart.forEach(item => {
-                sales.push({
-                    id: `S-${Date.now()}-${Math.floor(Math.random()*900+100)}`,
-                    date: dateStr, time: timeStr, phoneName: item.name, quantity: item.quantity,
-                    originalPrice: item.originalPrice, sellingPrice: item.sellingPrice,
-                    total: (item.sellingPrice * item.quantity) - discountInp,
-                    profit: ((item.sellingPrice * item.quantity) - discountInp) - (item.originalPrice * item.quantity),
-                    customer: customer, status: deliveryType === 'Ship COD' ? 'Đang ship COD' : 'Hoàn thành',
-                    contract: { hasContract, cccd: document.getElementById('contract-cccd').value || 'N/A', phone: document.getElementById('contract-phone').value || 'N/A', imei: document.getElementById('contract-imei').value || 'N/A', signature: signatureData }
-                });
-                const idx = phones.findIndex(p => p.id === item.id);
-                if (idx > -1) phones[idx].stock -= item.quantity;
-            });
-
-            cart = []; document.getElementById('customer-name').value = ''; document.getElementById('cart-discount').value = '';
-            document.getElementById('sale-contract-toggle').checked = false; document.getElementById('sale-delivery-type').value = 'Tiền mặt';
-            toggleSaleContractForm(); if(canvasEngines['sale-canvas']) canvasEngines['sale-canvas'].clear();
-
-            renderCart(); saveStorage(); 
-            showNotification(deliveryType === 'Ship COD' ? 'Đơn hàng Ship COD đã được ghi nhận trạng thái!' : 'Xuất hóa đơn tiền mặt thành công!');
-            switchTab('report');
-        }
-
-        async function completeCodOrder(saleId) {
-            const accept = await customConfirm("Xác nhận tiền thu hộ COD từ bưu tá đã về két mặt?"); if (!accept) return;
-            const idx = sales.findIndex(s => s.id === saleId);
-            if (idx > -1) {
-                sales[idx].status = 'Hoàn thành';
-                showNotification(`Đơn COD ${saleId} đã hoàn thành, tiền đã vào két!`);
-                saveStorage(); renderReport();
-            }
-        }
-
-        function openDirectBuybackModal() {
-            document.getElementById('buyback-modal').classList.remove('hidden');
-            setTimeout(() => initCanvas('buyback-canvas'), 200);
-        }
-        function closeDirectBuybackModal() { document.getElementById('buyback-modal').classList.add('hidden'); }
-
-        function saveDirectBuyback(e) {
-            e.preventDefault();
-            if (canvasEngines['buyback-canvas'] && canvasEngines['buyback-canvas'].isEmpty()) {
-                showNotification('Bắt buộc phải ký tên xác thực!', 'error'); return;
-            }
-            const name = document.getElementById('bb-name').value;
-            const price = getRawNumber('bb-price');
-            const now = new Date(); const sigData = canvasEngines['buyback-canvas'].getDataURL();
-
-            buybacks.push({
-                id: `B-${Date.now()}`, date: now.toISOString().split('T')[0], time: now.toTimeString().substring(0,5),
-                phoneName: name, price: price, customer: document.getElementById('bb-customer').value,
-                contract: { hasContract: true, cccd: document.getElementById('bb-cccd').value, phone: document.getElementById('bb-phone').value, imei: 'N/A', signature: sigData }
-            });
-
-            phones.push({
-                id: `P-BUY-${Date.now()}`, name: name, brand: document.getElementById('bb-brand').value,
-                originalPrice: price, sellingPrice: Math.round(price * 1.15), stock: 1,
-                condition: document.getElementById('bb-condition').value, color: 'Thu mua lẻ', storage: 'Tiêu chuẩn', image: '📱', dateAdded: now.toISOString().split('T')[0]
-            });
-
-            closeDirectBuybackModal(); saveStorage(); showNotification('Đã hoàn thành lưu hồ sơ thu mua máy lẻ!'); renderInventory();
-        }
-
-        function openContractViewModal(type, recordId) {
-            let record = type === 'sale' ? sales.find(s => s.id === recordId) : buybacks.find(b => b.id === recordId);
-            if (!record || !record.contract) return;
-            document.getElementById('view-contract-id').textContent = record.id;
-            document.getElementById('view-customer-name').textContent = record.customer;
-            document.getElementById('view-customer-cccd').textContent = record.contract.cccd || 'Không có';
-            document.getElementById('view-customer-phone').textContent = record.contract.phone || 'Không có';
-            document.getElementById('view-phone-name').textContent = record.phoneName;
-            document.getElementById('view-phone-imei').textContent = record.contract.imei || 'N/A';
-            document.getElementById('view-contract-price').textContent = formatVND(type === 'sale' ? record.total : record.price);
-            const sigImg = document.getElementById('view-signature-img');
-            if (record.contract.signature) { sigImg.src = record.contract.signature; sigImg.classList.remove('hidden'); } else { sigImg.classList.add('hidden'); }
-            document.getElementById('contract-view-modal').classList.remove('hidden');
-        }
-        function closeContractViewModal() { document.getElementById('contract-view-modal').classList.add('hidden'); }
-
-        // --- HÀM BÁO CÁO DOANH THU & LOGIC ĐỐI TRỪ KÉT TIỀN KHI NHẬP MÁY MỚI CHI TIẾT ---
-        function renderReport() {
-            const reportDate = document.getElementById('report-date-picker').value || new Date().toISOString().split('T')[0];
-            setSafeText('rep-selected-date-title', reportDate);
-            
-            const dailyAllSales = sales.filter(s => s.date === reportDate);
-            const dailyBuybacks = buybacks.filter(b => b.date === reportDate);
-            
-            // Lọc các giao dịch nhập thêm dòng máy/tồn kho phát sinh trong ngày
-            const dailyProcurements = stockProcurements.filter(p => p.date === reportDate);
-
-            const cashSales = dailyAllSales.filter(s => s.status === 'Hoàn thành' || !s.status);
-            const pendingCodSales = dailyAllSales.filter(s => s.status === 'Đang ship COD');
-
-            const cashIn = cashSales.reduce((sum, s) => sum + s.total, 0);
-            
-            // TỔNG TIỀN CHI: Cộng gồm tiền thu mua máy lẻ cũ + Số tiền bỏ vốn nhập thêm máy mới
-            const cashOutBuybacks = dailyBuybacks.reduce((sum, b) => sum + b.price, 0);
-            const cashOutProcurements = dailyProcurements.reduce((sum, p) => sum + p.totalCost, 0);
-            const totalCashOut = cashOutBuybacks + cashOutProcurements;
-
-            const pendingCodAmt = pendingCodSales.reduce((sum, s) => sum + s.total, 0);
-            
-            // Hiển thị dòng tiền mặt đối soát két
-            setSafeText('cash-start-display', formatVND(startingCash));
-            setSafeText('cash-in-display', `+${formatVND(cashIn)}`);
-            setSafeText('cash-out-display', `-${formatVND(totalCashOut)}`);
-            setSafeText('cash-current-display', formatVND(startingCash + cashIn - totalCashOut));
-
-            const totalRevenue = dailyAllSales.reduce((sum, s) => sum + s.total, 0);
-            const totalCostOfGoodsSold = dailyAllSales.reduce((sum, s) => sum + (s.originalPrice * s.quantity), 0);
-            setSafeText('rep-total-revenue', formatVND(totalRevenue));
-            setSafeText('rep-pending-cash', `Đang đi Ship COD (Chưa về két): ${formatVND(pendingCodAmt)}`);
-            setSafeText('rep-total-cost', formatVND(totalCostOfGoodsSold));
-            setSafeText('rep-total-profit', formatVND(totalRevenue - totalCostOfGoodsSold));
-
-            // Render bảng Ship COD
-            const pendingBody = document.getElementById('report-pending-body'); pendingBody.innerHTML = '';
-            pendingCodSales.forEach(sale => {
-                pendingBody.innerHTML += `
-                    <tr class="hover:bg-amber-50/40">
-                        <td class="p-3"><b>${sale.id}</b><br><span class="text-slate-400">${sale.time}</span></td>
-                        <td class="p-3">${sale.customer}</td><td class="p-3">${sale.phoneName}</td>
-                        <td class="p-3 text-right text-amber-600 font-extrabold">${formatVND(sale.total)}</td>
-                        <td class="p-3 text-center"><span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold text-[10px]">🚚 ĐANG SHIP COD</span></td>
-                        <td class="p-3 text-center"><button onclick="completeCodOrder('${sale.id}')" class="px-2.5 py-1 bg-emerald-600 text-white rounded text-xs font-bold">✓ Hoàn thành COD</button></td>
-                    </tr>`;
-            });
-            document.getElementById('pending-badge-count').textContent = `${pendingCodSales.length} đơn chờ`;
-
-            // Render bảng bán ra tiền mặt thành công
-            const salesBody = document.getElementById('report-sales-body'); salesBody.innerHTML = '';
-            cashSales.forEach(sale => {
-                const btnHtml = sale.contract && sale.contract.hasContract ? `<button onclick="openContractViewModal('sale', '${sale.id}')" class="px-2 py-1 bg-indigo-50 text-indigo-700 rounded-md font-bold text-[11px]">Xem HĐ</button>` : `<span class="text-slate-400 italic">Không HĐ</span>`;
-                salesBody.innerHTML += `<tr><td class="p-3"><b>${sale.id}</b><br><span class="text-slate-400">${sale.time}</span></td><td class="p-3">${sale.customer}</td><td class="p-3">${sale.phoneName}</td><td class="p-3 text-right text-indigo-600 font-bold">${formatVND(sale.total)}</td><td class="p-3 text-center">${btnHtml}</td></tr>`;
-            });
-
-            // Render bảng quỹ chi (Bao gồm cả thu mua lẻ cũ và lịch sử bỏ tiền nhập thêm kho máy mới)
-            const buybacksBody = document.getElementById('report-buybacks-body'); buybacksBody.innerHTML = '';
-            dailyBuybacks.forEach(bb => {
-                const btnHtml = bb.contract && bb.contract.signature ? `<button onclick="openContractViewModal('buyback', '${bb.id}')" class="px-2 py-1 bg-emerald-50 text-emerald-700 rounded-md font-bold text-[11px]">Xem HĐ</button>` : `<span class="text-slate-400 italic">Không HĐ</span>`;
-                buybacksBody.innerHTML += `<tr><td class="p-3"><b>${bb.id}</b><br><span class="text-slate-400">${bb.time}</span></td><td class="p-3">${bb.customer}</td><td class="p-3">${bb.phoneName}</td><td class="p-3 text-right text-rose-600 font-bold">${formatVND(bb.price)}</td><td class="p-3 text-center">${btnHtml}</td></tr>`;
-            });
-            dailyProcurements.forEach(p => {
-                buybacksBody.innerHTML += `<tr><td class="p-3"><b>NHẬP KHO</b><br><span class="text-slate-400">${p.time}</span></td><td class="p-3 text-blue-600 font-bold">Vốn nhập gốc</td><td class="p-3">${p.phoneName} (x${p.qty})</td><td class="p-3 text-right text-rose-600 font-bold">${formatVND(p.totalCost)}</td><td class="p-3 text-center"><span class="text-slate-400 italic">Phiếu nhập kho</span></td></tr>`;
-            });
-            
-            document.getElementById('sales-badge-count').textContent = `${cashSales.length} đơn`;
-            document.getElementById('buybacks-badge-count').textContent = `${dailyBuybacks.length + dailyProcurements.length} mục chi`;
-            lucide.createIcons();
-        }
-
-        function updateStartingCash() {
-            startingCash = Number(document.getElementById('input-starting-cash').value.replace(/\./g, '')) || 0;
-            saveStorage(); renderReport();
-        }
-
-        function renderProductsTable() {
-            const tableBody = document.getElementById('products-table-body'); tableBody.innerHTML = '';
-            phones.forEach(phone => {
-                const tr = document.createElement('tr');
-                tr.className = "hover:bg-slate-50 border-b border-slate-100 text-xs sm:text-sm";
-                tr.innerHTML = `
-                    <td class="px-6 py-4 whitespace-nowrap font-bold text-slate-900">${phone.name}</td>
-                    <td class="px-6 py-4 whitespace-nowrap uppercase text-xs font-bold"><span class="px-2 py-0.5 bg-slate-100 rounded text-slate-700 border">${phone.brand}</span></td>
-                    <td class="px-6 py-4 text-center whitespace-nowrap text-xs font-bold text-indigo-700"><span class="px-2 py-0.5 bg-indigo-50 rounded-md">${phone.condition}</span></td>
-                    <td class="px-6 py-4 text-center whitespace-nowrap text-slate-500">${phone.color || 'Mặc định'}</td>
-                    <td class="px-6 py-4 text-center whitespace-nowrap font-bold text-emerald-600">${phone.stock} máy</td>
-                    <td class="px-6 py-4 text-right font-semibold text-slate-500">${formatVND(phone.originalPrice)}</td>
-                    <td class="px-6 py-4 text-right font-black text-indigo-600">${formatVND(phone.sellingPrice)}</td>
-                    <td class="px-6 py-4 text-center whitespace-nowrap">
-                        <div class="flex items-center justify-center gap-1.5">
-                            <button onclick="openProductModal('${phone.id}')" class="p-1.5 bg-blue-50 text-blue-600 rounded-xl"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
-                            <button onclick="deleteProduct('${phone.id}', '${phone.name}')" class="p-1.5 bg-rose-50 text-rose-600 rounded-xl"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                        </div>
-                    </td>`;
-                tableBody.appendChild(tr);
-            });
-            lucide.createIcons();
-        }
-
-        function openProductModal(phoneId = null) {
-            const form = document.getElementById('product-form'); form.reset();
-            if (phoneId) {
-                const phone = phones.find(p => p.id === phoneId); if (!phone) return;
-                document.getElementById('modal-title').textContent = "Chỉnh sửa thông tin thiết bị";
-                document.getElementById('form-phone-id').value = phone.id;
-                document.getElementById('form-name').value = phone.name;
-                document.getElementById('form-brand').value = phone.brand;
-                document.getElementById('form-storage').value = phone.storage || '';
-                document.getElementById('form-color').value = phone.color || '';
-                document.getElementById('form-condition').value = phone.condition;
-                document.getElementById('form-stock').value = phone.stock;
-                document.getElementById('form-original-price').value = phone.originalPrice.toLocaleString('vi-VN');
-                document.getElementById('form-selling-price').value = phone.sellingPrice.toLocaleString('vi-VN');
-            } else {
-                document.getElementById('modal-title').textContent = "Nhập điện thoại mới vào kho";
-                document.getElementById('form-phone-id').value = '';
-            }
-            document.getElementById('product-modal').classList.remove('hidden');
-        }
-
-        function closeProductModal() { document.getElementById('product-modal').classList.add('hidden'); }
-
-        // KHI LƯU SẢN PHẨM: TỰ ĐỘNG TRỪ TIỀN KÉT THEO SỐ LƯỢNG MÁY MỚI NHẬP
-        async function saveProduct(e) {
-            e.preventDefault();
-            const id = document.getElementById('form-phone-id').value;
-            const name = document.getElementById('form-name').value.trim();
-            const brand = document.getElementById('form-brand').value;
-            const storage = document.getElementById('form-storage').value;
-            const color = document.getElementById('form-color').value;
-            const condition = document.getElementById('form-condition').value;
-            const stock = Number(document.getElementById('form-stock').value);
-            const originalPrice = getRawNumber('form-original-price');
-            const sellingPrice = getRawNumber('form-selling-price');
-
-            const now = new Date();
-            const dateStr = now.toISOString().split('T')[0];
-            const timeStr = now.toTimeString().substring(0, 5);
-
-            if (id) {
-                const idx = phones.findIndex(p => p.id === id);
-                if (idx > -1) {
-                    // Nếu tăng số lượng tồn của dòng máy cũ -> Tính thêm tiền chi bổ sung
-                    const diffStock = stock - phones[idx].stock;
-                    if (diffStock > 0) {
-                        stockProcurements.push({
-                            date: dateStr, time: timeStr, phoneName: name, qty: diffStock,
-                            unitCost: originalPrice, totalCost: originalPrice * diffStock
-                        });
-                    }
-                    phones[idx] = { ...phones[idx], name, brand, storage, color, condition, stock, originalPrice, sellingPrice };
-                    showNotification('Cập nhật dữ liệu thiết bị thành công!');
-                }
-            } else {
-                // Thêm máy mới -> Ghi nhận chi quỹ tiền mặt nhập kho
-                phones.push({ id: `P-${Date.now()}`, name, brand, storage, color, condition, stock, originalPrice, sellingPrice, image: '📱', dateAdded: dateStr });
-                if (stock > 0) {
-                    stockProcurements.push({
-                        date: dateStr, time: timeStr, phoneName: name, qty: stock,
-                        unitCost: originalPrice, totalCost: originalPrice * stock
-                    });
-                }
-                showNotification('Đã trừ tiền quỹ và nhập kho thiết bị mới!');
-            }
-            closeProductModal(); saveStorage(); populateBrandFilters();
-            if (currentTab === 'products') renderProductsTable();
-            if (currentTab === 'inventory') renderInventory();
-        }
-
-        async function deleteProduct(id, name) {
-            const accept = await customConfirm(`Bạn có muốn xóa dòng máy "${name}" vĩnh viễn khỏi kho?`); if (!accept) return;
-            phones = phones.filter(p => p.id !== id); saveStorage(); populateBrandFilters(); renderProductsTable();
-        }
-
-        function populateBrandFilters() {
-            const filterSelect = document.getElementById('filter-brand'); const brands = [...new Set(phones.map(p => p.brand))];
-            filterSelect.innerHTML = '<option value="All">Tất cả hãng</option>';
-            brands.forEach(brand => {
-                const opt = document.createElement('option'); opt.value = brand; opt.textContent = brand; filterSelect.appendChild(opt);
-            });
-        }
-
-        function autoSyncExternalInventory() {
-            if (window.khoCapNhatThem && Array.isArray(window.khoCapNhatThem)) {
-                let checkAdded = false;
-                window.khoCapNhatThem.forEach(item => {
-                    const brand = item[0] || 'Xiaomi'; const rawName = item[1] || 'Tên máy'; const calculatedPrice = Number(item[2]) * 1000 || 0;
-                    const exist = phones.some(p => p.name.toLowerCase() === rawName.toLowerCase());
-                    if (!exist) {
-                        phones.push({
-                            id: `EXT-${Math.floor(Math.random() * 100000)}`, name: rawName, brand: brand,
-                            originalPrice: Math.round(calculatedPrice * 0.85), sellingPrice: calculatedPrice, stock: 1,
-                            color: "Quốc Tế", storage: "Tiêu chuẩn", condition: "99% Keng", accessories: [], image: "📱", dateAdded: "2026-07-01"
-                        });
-                        checkAdded = true;
-                    }
-                });
-                if (checkAdded) { saveStorage(); console.log("Đã đồng bộ bổ sung khoCapNhatThem."); }
-            }
-        }
-
-        window.onload = () => { 
-            autoSyncExternalInventory(); populateBrandFilters(); renderInventory(); renderCart(); setTimeout(() => initCanvas('sale-canvas'), 200);
-        };
-    </script>
+  </div>
+</div>
 
 <script>
-window.khoCapNhatThem = [['Xiaomi', 'Mi 17 12/256 ND', '12300'], ['Xiaomi', 'K90 Fullbox', '8500'], ['Xiaomi', 'Mi 14 Ultra 12/256 ROM quốc tế Fullbox', '9900'], ['Xiaomi', 'Redmagic 10 Pro 12/256', '11000'], ['Xiaomi', 'Mi 17 Ultra by Leica', '24500'], ['Xiaomi', 'Mi 14 Ultra 16/512', '10300'], ['Xiaomi', 'Mi 15 Ultra chính hãng BH 2027 Fullbox 16/512', '17500'], ['Xiaomi', 'Mi 15 Ultra 12/256', '11999'], ['Xiaomi', 'Mi 15', '8500'], ['Xiaomi', 'Mi 15', '8500'], ['Xiaomi', 'Note 13 5G', '2500'], ['Xiaomi', 'Note 13 8/128 chính hãng', '1500'], ['Xiaomi', 'Mi Mix4', '3200'], ['Meizu', 'Meizu 21 16/256 chip 8Gen3', '4700'], ['Xiaomi', 'Mi 13 Ultra ROM quốc tế', '7300']];
+// ==================== DỮ LIỆU CHUẨN THÁNG 12/2026 (NGON PHONE) ====================
+const STORAGE_KEY = 'NGON_PHONE_V4_EXACT_T12_DATA';
+
+const DEFAULT_DATA = {
+  "currentDate": "10/12",
+  "dates": [
+    "01/12",
+    "02/12",
+    "03/12",
+    "04/12",
+    "05/12",
+    "06/12",
+    "07/12",
+    "08/12",
+    "09/12",
+    "10/12"
+  ],
+  "openingBalances": {
+    "01/12": 19841000,
+    "02/12": 26741000,
+    "03/12": 1441000,
+    "04/12": 12741000,
+    "05/12": 4241000,
+    "06/12": 13641000,
+    "07/12": 34641000,
+    "08/12": -24259000,
+    "09/12": -8459000,
+    "10/12": 8341000
+  },
+  "transactions": [
+    {
+      "id": "t01",
+      "date": "01/12",
+      "type": "IN",
+      "desc": "Mi 15 Pro",
+      "amount": 9500000,
+      "cost": 0,
+      "staff": "Khách C Hà",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t02",
+      "date": "01/12",
+      "type": "IN",
+      "desc": "Mi 10s",
+      "amount": 3000000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t03",
+      "date": "01/12",
+      "type": "IN",
+      "desc": "Z60 Ultra",
+      "amount": 6200000,
+      "cost": 0,
+      "staff": "Khách Khang",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t04",
+      "date": "01/12",
+      "type": "IN",
+      "desc": "K90 Pro Max",
+      "amount": 11000000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t05",
+      "date": "01/12",
+      "type": "IN",
+      "desc": "XFold 6",
+      "amount": 25500000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t06",
+      "date": "01/12",
+      "type": "IN",
+      "desc": "Magic 6",
+      "amount": 6700000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t07",
+      "date": "01/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] 17 Pro (Shop)",
+      "amount": 12200000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / Quỹ"
+    },
+    {
+      "id": "t08",
+      "date": "01/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] iPhone 13 VN/A (ip 13 vna) (Shop)",
+      "amount": 6000000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / Quỹ"
+    },
+    {
+      "id": "t09",
+      "date": "01/12",
+      "type": "OUT",
+      "desc": "[Chuyển khoản đối tác] Chuyển khoản Thịnh",
+      "amount": 10800000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Chuyển khoản"
+    },
+    {
+      "id": "t10",
+      "date": "01/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] iQOO 15T (Shop)",
+      "amount": 11000000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / Quỹ"
+    },
+    {
+      "id": "t11",
+      "date": "01/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] Magic 9 Super (Shop)",
+      "amount": 15000000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / Quỹ"
+    },
+    {
+      "id": "t12",
+      "date": "02/12",
+      "type": "IN",
+      "desc": "Vivo X100 Pro",
+      "amount": 6800000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t13",
+      "date": "02/12",
+      "type": "IN",
+      "desc": "iPad",
+      "amount": 1000000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t14",
+      "date": "02/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] Find X8 (Dũng)",
+      "amount": 8400000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Chuyển khoản (Dũng)"
+    },
+    {
+      "id": "t15",
+      "date": "02/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] Mi 13 Ultra (Dũng)",
+      "amount": 6200000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Chuyển khoản (Dũng)"
+    },
+    {
+      "id": "t16",
+      "date": "02/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] Mi 17 (Shop)",
+      "amount": 11000000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / Quỹ"
+    },
+    {
+      "id": "t17",
+      "date": "02/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] Redmagic 8s Pro (Hậu)",
+      "amount": 6000000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Chuyển khoản (Hậu)"
+    },
+    {
+      "id": "t18",
+      "date": "02/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] ROG 2 (Hậu)",
+      "amount": 1500000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Chuyển khoản (Hậu)"
+    },
+    {
+      "id": "t19",
+      "date": "03/12",
+      "type": "IN",
+      "desc": "Mi 13 Ultra — Mi 13 Ultra (Khách Tuấn) — lãi +500k từ lô 02/12",
+      "amount": 6700000,
+      "cost": 6200000,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t20",
+      "date": "03/12",
+      "type": "IN",
+      "desc": "Vivo X300 Pro",
+      "amount": 14800000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t21",
+      "date": "03/12",
+      "type": "IN",
+      "desc": "Turbo 4 Pro",
+      "amount": 6200000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t22",
+      "date": "03/12",
+      "type": "OUT",
+      "desc": "[Lương nhân viên] Lương Khang",
+      "amount": 4500000,
+      "cost": 0,
+      "staff": "Khách Khang",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t23",
+      "date": "03/12",
+      "type": "OUT",
+      "desc": "[Chi phí sửa chữa] Thay cam 14T Pro + X300 Pro (Sửa chữa)",
+      "amount": 100000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / Quỹ"
+    },
+    {
+      "id": "t24",
+      "date": "03/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] iQOO 13 (Shop)",
+      "amount": 8500000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / Quỹ"
+    },
+    {
+      "id": "t25",
+      "date": "03/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] K60 Pro (Thông)",
+      "amount": 3300000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / CK (Thông)"
+    },
+    {
+      "id": "t26",
+      "date": "04/12",
+      "type": "IN",
+      "desc": "Mi 13",
+      "amount": 4800000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t27",
+      "date": "04/12",
+      "type": "IN",
+      "desc": "Mi 14T Pro",
+      "amount": 6200000,
+      "cost": 0,
+      "staff": "Khách Khang",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t28",
+      "date": "04/12",
+      "type": "COD_DONE",
+      "desc": "Mi 17 Pro — Gửi CoD ngày 04/12 — tiền về quỹ ngày 06/12",
+      "amount": 13500000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Gửi CoD 04/12"
+    },
+    {
+      "id": "t29",
+      "date": "04/12",
+      "type": "COD_DONE",
+      "desc": "X100 Pro cam — Gửi CoD ngày 04/12 — tiền về quỹ ngày 06/12",
+      "amount": 7500000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Gửi CoD 04/12"
+    },
+    {
+      "id": "t30",
+      "date": "04/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] 17 Ultra Leica (Khách)",
+      "amount": 19500000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / Quỹ"
+    },
+    {
+      "id": "t31",
+      "date": "05/12",
+      "type": "IN",
+      "desc": "K60 Pro — K60 Pro (Khách Tuấn) — lãi +500k từ lô Thông 03/12",
+      "amount": 3800000,
+      "cost": 3300000,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t32",
+      "date": "05/12",
+      "type": "IN",
+      "desc": "Neo 9s Pro+",
+      "amount": 5900000,
+      "cost": 0,
+      "staff": "Khách Khang",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t33",
+      "date": "05/12",
+      "type": "IN",
+      "desc": "iQOO Z10 Pro+",
+      "amount": 7500000,
+      "cost": 0,
+      "staff": "Khách Khang",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t34",
+      "date": "05/12",
+      "type": "OUT",
+      "desc": "[Chuyển khoản khác] CK Phương Anh",
+      "amount": 300000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Chuyển khoản"
+    },
+    {
+      "id": "t35",
+      "date": "05/12",
+      "type": "OUT",
+      "desc": "[Chuyển khoản nhầm / Chờ hoàn] CK nhầm C Hà (Chị Hà)",
+      "amount": 300000,
+      "cost": 0,
+      "staff": "Khách C Hà",
+      "method": "Chuyển khoản"
+    },
+    {
+      "id": "t36",
+      "date": "05/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] K80 Ultra (Kim Thành)",
+      "amount": 7200000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / CK (Kim Thành)"
+    },
+    {
+      "id": "t37",
+      "date": "06/12",
+      "type": "IN",
+      "desc": "Mi 17 Pro — Tiền CoD Mi 17 Pro đơn 04/12 về quỹ (+13,5tr)",
+      "amount": 13500000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "CoD đã xong"
+    },
+    {
+      "id": "t38",
+      "date": "06/12",
+      "type": "IN",
+      "desc": "X100 Pro cam — Tiền CoD X100 Pro cam đơn 04/12 về quỹ (+7,5tr)",
+      "amount": 7500000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "CoD đã xong"
+    },
+    {
+      "id": "t39",
+      "date": "06/12",
+      "type": "IN",
+      "desc": "PDV POS 5022 — Khoản PDV POS 5022 (+250k)",
+      "amount": 250000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "POS 5022"
+    },
+    {
+      "id": "t40",
+      "date": "06/12",
+      "type": "POS",
+      "desc": "X200 Ultra 256GB — Đã quẹt máy POS 14,8tr — KHÔNG cộng vô tiền tồn quỹ",
+      "amount": 14800000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Quẹt máy POS"
+    },
+    {
+      "id": "t41",
+      "date": "06/12",
+      "type": "COD_DONE",
+      "desc": "Pura 90 Pro Max — Đơn CoD đang vận chuyển — chưa về tiền",
+      "amount": 18000000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Treo CoD vận chuyển"
+    },
+    {
+      "id": "t42",
+      "date": "07/12",
+      "type": "IN",
+      "desc": "ROG 2 — ROG 2 (Khách C Hà) — lô nhập từ Hậu 02/12 giá 1,5tr (lãi +700k)",
+      "amount": 2200000,
+      "cost": 1500000,
+      "staff": "Khách C Hà",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t43",
+      "date": "07/12",
+      "type": "OUT",
+      "desc": "[Chuyển khoản đối tác] CK Việt Dũng",
+      "amount": 34100000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Chuyển khoản"
+    },
+    {
+      "id": "t44",
+      "date": "07/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] iPhone 18 Pro Max Đen (Shop)",
+      "amount": 27000000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / Quỹ"
+    },
+    {
+      "id": "t45",
+      "date": "08/12",
+      "type": "IN",
+      "desc": "Redmi K80 Ultra 256GB — K80 Ultra (lãi +600k từ lô KimThành 7,2tr)",
+      "amount": 7800000,
+      "cost": 7200000,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK",
+      "stockId": "s35"
+    },
+    {
+      "id": "t46",
+      "date": "08/12",
+      "type": "IN",
+      "desc": "Mi 11 Ultra 256GB QTE — Mi 11 Ultra (lãi +300k từ lô Khách 3,4tr)",
+      "amount": 3700000,
+      "cost": 3400000,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK",
+      "stockId": "s49"
+    },
+    {
+      "id": "t47",
+      "date": "08/12",
+      "type": "IN",
+      "desc": "Realme GT 6 Đen — Realme GT6 (lỗ -200k từ lô Khách 5,5tr)",
+      "amount": 5300000,
+      "cost": 5500000,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK",
+      "stockId": "s33"
+    },
+    {
+      "id": "t48",
+      "date": "08/12",
+      "type": "OUT",
+      "desc": "[Sửa chữa] Sửa iPhone 12 Pro Max rớt nước (Bắp rang bơ)",
+      "amount": 1000000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t49",
+      "date": "09/12",
+      "type": "IN",
+      "desc": "Pura 80 Ultra 16/512 QTE Vàng — Pura 80 Ultra (lãi +300k từ lô NghĩaBD 16,5tr)",
+      "amount": 16800000,
+      "cost": 16500000,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / CK",
+      "stockId": "s24"
+    },
+    {
+      "id": "t50",
+      "date": "10/12",
+      "type": "IN",
+      "desc": "Pixel 9 QTE 128GB — Pixel 9 (lãi +500k từ lô NghĩaBD 8,5tr)",
+      "amount": 9000000,
+      "cost": 8500000,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK",
+      "stockId": "s36"
+    },
+    {
+      "id": "t51",
+      "date": "10/12",
+      "type": "IN",
+      "desc": "Find X8 — Find X8 (hòa vốn lô Dũng 02/12 giá 8,4tr)",
+      "amount": 8400000,
+      "cost": 8400000,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t52",
+      "date": "10/12",
+      "type": "IN",
+      "desc": "Pura 90 Promax 18tr (CoD cũ về) — Tiền đơn CoD cũ (06/12) đã hoàn về quỹ ngày 10/12",
+      "amount": 18000000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t53",
+      "date": "10/12",
+      "type": "OUT",
+      "desc": "[CK đối tác] CK Dũng",
+      "amount": 20900000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Chuyển khoản"
+    }
+  ],
+  "inventory": [
+    {
+      "id": "s01",
+      "name": "Iphone 13 VNA",
+      "imei": "354789232408625",
+      "cost": 6000000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "note": "6000000"
+    },
+    {
+      "id": "s02",
+      "name": "Iphone 8",
+      "imei": "354789232406452",
+      "cost": 900000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "note": "900000"
+    },
+    {
+      "id": "s03",
+      "name": "Iphone 8",
+      "imei": "354789230401183",
+      "cost": 900000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "note": "900000"
+    },
+    {
+      "id": "s04",
+      "name": "Iphone 7",
+      "imei": "354765232887655",
+      "cost": 600000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "note": "600000"
+    },
+    {
+      "id": "s05",
+      "name": "Iphone 15 Promax xanh",
+      "imei": "352033760552757",
+      "cost": 11200000,
+      "source": "NghĩaBD",
+      "status": "IN_STOCK",
+      "note": "11200000"
+    },
+    {
+      "id": "s06",
+      "name": "Iphone 14 Promax tím",
+      "imei": "358057915260127",
+      "cost": 9000000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "note": "9000000"
+    },
+    {
+      "id": "s07",
+      "name": "Iphone 14 Promax tím",
+      "imei": "Chưa ghi IMEI",
+      "cost": 0,
+      "source": "Chưa ghi nguồn",
+      "status": "IN_STOCK",
+      "note": "0"
+    },
+    {
+      "id": "s08",
+      "name": "iphone 14 plus xanh",
+      "imei": "Chưa ghi IMEI",
+      "cost": 0,
+      "source": "Chưa ghi nguồn",
+      "status": "IN_STOCK",
+      "note": "0"
+    },
+    {
+      "id": "s09",
+      "name": "iphone 13 Trắng VNA",
+      "imei": "Chưa ghi IMEI",
+      "cost": 0,
+      "source": "Chưa ghi nguồn",
+      "status": "IN_STOCK",
+      "note": "0"
+    },
+    {
+      "id": "s10",
+      "name": "Iphone 14 Promax đen",
+      "imei": "350636597227856",
+      "cost": 8500000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "note": "8500000"
+    },
+    {
+      "id": "s11",
+      "name": "Iphone 16 Promax vàng CH/A",
+      "imei": "351166043566615",
+      "cost": 0,
+      "source": "Dũng",
+      "status": "IN_STOCK",
+      "note": "0"
+    },
+    {
+      "id": "s12",
+      "name": "Iphone 17 Promax ZP cam",
+      "imei": "356889616243917",
+      "cost": 25000000,
+      "source": "NghĩaBD",
+      "status": "IN_STOCK",
+      "note": "25000000"
+    },
+    {
+      "id": "s13",
+      "name": "Iphone 18 Promax Lock đen",
+      "imei": "Chưa ghi IMEI",
+      "cost": 0,
+      "source": "Chưa ghi nguồn",
+      "status": "IN_STOCK",
+      "note": "0"
+    },
+    {
+      "id": "s14",
+      "name": "Iphone 12 promax lock màn lô hư tùm lum",
+      "imei": "354741668485411",
+      "cost": 2600000,
+      "source": "Huy",
+      "status": "IN_STOCK",
+      "note": "2600000"
+    },
+    {
+      "id": "s15",
+      "name": "S25 Ultra SSVN",
+      "imei": "354237927552307",
+      "cost": 15000000,
+      "source": "NghĩaBD",
+      "status": "IN_STOCK",
+      "note": "15000000"
+    },
+    {
+      "id": "s16",
+      "name": "Honor Magic 7 Pro 16/512",
+      "imei": "865913070512866",
+      "cost": 10400000,
+      "source": "Dũng",
+      "status": "IN_STOCK",
+      "note": "10400000"
+    },
+    {
+      "id": "s17",
+      "name": "Honor Magic 8 pro 16/512",
+      "imei": "860334082265077",
+      "cost": 15000000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "note": "15000000"
+    },
+    {
+      "id": "s18",
+      "name": "Honor Magic 9 Promax 256GB",
+      "imei": "861089081188113",
+      "cost": 22500000,
+      "source": "NghĩaBD",
+      "status": "IN_STOCK",
+      "note": "22500000"
+    },
+    {
+      "id": "s19",
+      "name": "Vivo X100 Ultra 16/512",
+      "imei": "863046076803450",
+      "cost": 9500000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "note": "9500000"
+    },
+    {
+      "id": "s20",
+      "name": "Xiaomi 14 16/12",
+      "imei": "864795068531987",
+      "cost": 6200000,
+      "source": "Dũng",
+      "status": "IN_STOCK",
+      "note": "6200000"
+    },
+    {
+      "id": "s21",
+      "name": "Honor WinRT 256GB Trắng",
+      "imei": "865864085713256",
+      "cost": 9000000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "note": "9000000"
+    },
+    {
+      "id": "s22",
+      "name": "Honor WinRT 256GB Trắng",
+      "imei": "865864086040055",
+      "cost": 9500000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "note": "9500000"
+    },
+    {
+      "id": "s23",
+      "name": "Vivo X100 12/256 cam",
+      "imei": "862201074371635",
+      "cost": 6200000,
+      "source": "NgânMinh",
+      "status": "IN_STOCK",
+      "note": "6200000"
+    },
+    {
+      "id": "s24",
+      "name": "Pura 80Ultra 16/512 QTE Vàng",
+      "imei": "860337070294850",
+      "cost": 16500000,
+      "source": "NghĩaBD",
+      "status": "SOLD",
+      "note": "0"
+    },
+    {
+      "id": "s25",
+      "name": "Pura 90 Promax 256GB",
+      "imei": "862875087584134",
+      "cost": 17400000,
+      "source": "Dũng",
+      "status": "IN_STOCK",
+      "note": "17400000"
+    },
+    {
+      "id": "s26",
+      "name": "Mi 14 Pro 256GB Trắng",
+      "imei": "99002099071305",
+      "cost": 6000000,
+      "source": "Dũng",
+      "status": "IN_STOCK",
+      "note": "6000000"
+    },
+    {
+      "id": "s27",
+      "name": "Mi 17 Ultra Leica 16/512 đen",
+      "imei": "863072081068111",
+      "cost": 19500000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "note": "19500000"
+    },
+    {
+      "id": "s28",
+      "name": "IQOO 15T 256GB Trắng",
+      "imei": "865654083049856",
+      "cost": 11000000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "note": "11000000"
+    },
+    {
+      "id": "s29",
+      "name": "Xiaomi 12S Ultra 256GB",
+      "imei": "869013064011256",
+      "cost": 4100000,
+      "source": "Dũng",
+      "status": "IN_STOCK",
+      "note": "4100000"
+    },
+    {
+      "id": "s30",
+      "name": "Xiaomi Mi 15 QTE 256GB",
+      "imei": "862741076988027",
+      "cost": 8300000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "note": "8300000"
+    },
+    {
+      "id": "s31",
+      "name": "Xiaomi 14 Ultra 16/512 QTE",
+      "imei": "860136060934503",
+      "cost": 9000000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "note": "9000000"
+    },
+    {
+      "id": "s32",
+      "name": "Mi 14 Ultra 256GB QTE",
+      "imei": "860136060650372",
+      "cost": 9000000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "note": "9000000"
+    },
+    {
+      "id": "s33",
+      "name": "Realme GT 6 Đen",
+      "imei": "864290074651292",
+      "cost": 5500000,
+      "source": "Khách",
+      "status": "SOLD",
+      "note": "0"
+    },
+    {
+      "id": "s34",
+      "name": "Honor Magic 6 Pro 256GB Đen",
+      "imei": "867132069804964",
+      "cost": 6800000,
+      "source": "Huy",
+      "status": "IN_STOCK",
+      "note": "6800000"
+    },
+    {
+      "id": "s35",
+      "name": "Redmi K80 Ultra 256GB",
+      "imei": "865787085431324",
+      "cost": 7200000,
+      "source": "KimThành",
+      "status": "SOLD",
+      "note": "0"
+    },
+    {
+      "id": "s36",
+      "name": "Pixel 9 QTE 128GB",
+      "imei": "355624191825460",
+      "cost": 8500000,
+      "source": "NghĩaBD",
+      "status": "SOLD",
+      "note": "0"
+    },
+    {
+      "id": "s37",
+      "name": "Mi 17 256GB ND",
+      "imei": "862157071024728",
+      "cost": 11000000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "note": "11000000"
+    },
+    {
+      "id": "s38",
+      "name": "Mi 17 Pro",
+      "imei": "862763082573387",
+      "cost": 12200000,
+      "source": "NghĩaBD",
+      "status": "IN_STOCK",
+      "note": "12200000"
+    },
+    {
+      "id": "s39",
+      "name": "Mi 17 Promax",
+      "imei": "865221071078980",
+      "cost": 15500000,
+      "source": "Dũng",
+      "status": "IN_STOCK",
+      "note": "15500000"
+    },
+    {
+      "id": "s40",
+      "name": "Remi 17 CH",
+      "imei": "86690508376556",
+      "cost": 4000000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "note": "4000000"
+    },
+    {
+      "id": "s41",
+      "name": "Samsung S23FE",
+      "imei": "350389910804221",
+      "cost": 4000000,
+      "source": "Cường",
+      "status": "IN_STOCK",
+      "note": "4000000"
+    },
+    {
+      "id": "s42",
+      "name": "IQOO 12",
+      "imei": "861004066882879",
+      "cost": 7300000,
+      "source": "NgọcTrắng",
+      "status": "IN_STOCK",
+      "note": "7300000"
+    },
+    {
+      "id": "s43",
+      "name": "IQOO 13",
+      "imei": "867122076940216",
+      "cost": 8500000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "note": "8500000"
+    },
+    {
+      "id": "s44",
+      "name": "K100 Pro 256GB Đỏ",
+      "imei": "867936982925527",
+      "cost": 11700000,
+      "source": "MLýHồngHoàng",
+      "status": "IN_STOCK",
+      "note": "11700000"
+    },
+    {
+      "id": "s45",
+      "name": "Mate 50 Pro đen 256GB",
+      "imei": "866215069073242",
+      "cost": 3300000,
+      "source": "Hậu",
+      "status": "IN_STOCK",
+      "note": "3300000"
+    },
+    {
+      "id": "s46",
+      "name": "Honor Win 12/512 xanh",
+      "imei": "868247081450403",
+      "cost": 13200000,
+      "source": "PhúThịnh",
+      "status": "IN_STOCK",
+      "note": "13200000"
+    },
+    {
+      "id": "s47",
+      "name": "Mi 13 256GB ND Đen",
+      "imei": "868947065367040",
+      "cost": 4100000,
+      "source": "Dũng",
+      "status": "IN_STOCK",
+      "note": "4100000"
+    },
+    {
+      "id": "s48",
+      "name": "Find X6 Pro 256GB",
+      "imei": "866727064047898",
+      "cost": 6200000,
+      "source": "Dũng",
+      "status": "IN_STOCK",
+      "note": "6200000"
+    },
+    {
+      "id": "s49",
+      "name": "Mi 11 Ultra 256GB QTE",
+      "imei": "867869055210397",
+      "cost": 3400000,
+      "source": "Khách",
+      "status": "SOLD",
+      "note": "0"
+    },
+    {
+      "id": "s50",
+      "name": "Realme GT 8 Pro 256GB Trắng",
+      "imei": "8616230",
+      "cost": 12800000,
+      "source": "NghĩaBD",
+      "status": "IN_STOCK",
+      "note": "12800000"
+    },
+    {
+      "id": "s51",
+      "name": "RedMagic 8sPro 256GB",
+      "imei": "27011318651550",
+      "cost": 6000000,
+      "source": "Hậu",
+      "status": "IN_STOCK",
+      "note": "6000000"
+    },
+    {
+      "id": "s52",
+      "name": "Oppo Find N",
+      "imei": "860596053892077",
+      "cost": 2700000,
+      "source": "Hậu",
+      "status": "IN_STOCK",
+      "note": "2700000"
+    },
+    {
+      "id": "s53",
+      "name": "Honor Magic 9 Super",
+      "imei": "865913082582832",
+      "cost": 15000000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "note": "15000000"
+    },
+    {
+      "id": "s54",
+      "name": "Vivo X100 Pro 16/512 đen",
+      "imei": "869614076779998",
+      "cost": 0,
+      "source": "NgânMinh",
+      "status": "IN_STOCK",
+      "note": "0"
+    },
+    {
+      "id": "s55",
+      "name": "Vivo X200 Ultra 16/512 đỏ",
+      "imei": "865640074272615",
+      "cost": 16400000,
+      "source": "NghĩaBD",
+      "status": "IN_STOCK",
+      "note": "16400000"
+    },
+    {
+      "id": "s56",
+      "name": "TurBo 3 ND",
+      "imei": "86973070332645",
+      "cost": 3800000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "note": "3800000"
+    }
+  ]
+};
+
+let appData = loadAppData();
+let currentRole = 'admin';
+let activeTab = 'overview';
+let staffFilter = 'ALL';
+
+function loadAppData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+
+function saveAppData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+}
+
+function formatVND(num) {
+  const n = Number(num) || 0;
+  return n.toLocaleString('vi-VN') + ' ₫';
+}
+
+function formatShortM(num) {
+  const n = Number(num) || 0;
+  return (n / 1000000).toFixed(1).replace('.0', '') + 'tr';
+}
+
+// ==================== AUTH / ROLE ====================
+const USER_ACCOUNTS = [
+  { id: 'admin', pass: '123456', role: 'admin', label: 'ADMIN' },
+  { id: '0906638230', pass: '123456', role: 'admin', label: 'ADMIN' },
+  { id: 'admin', pass: '8888', role: 'admin', label: 'ADMIN' },
+  { id: '0906611599', pass: '112233', role: 'viewer', label: 'VIEWER (CHỈ XEM)' }
+];
+
+function loginWithRole(role) {
+  currentRole = role;
+  document.getElementById('loginScreen').classList.add('hidden');
+  applyRoleUI();
+  renderAll();
+}
+
+function handleCredentialLogin(e) {
+  if (e) e.preventDefault();
+  const idVal = (document.getElementById('loginIdInput')?.value || '').trim().toLowerCase();
+  const passVal = (document.getElementById('loginPassInput')?.value || '').trim();
+  const matched = USER_ACCOUNTS.find(acc => acc.id.toLowerCase() === idVal && acc.pass === passVal);
+  if (matched) {
+    document.getElementById('loginErr').classList.add('hidden');
+    loginWithRole(matched.role);
+  } else {
+    document.getElementById('loginErr').classList.remove('hidden');
+  }
+}
+
+function logoutApp() {
+  const idEl = document.getElementById('loginIdInput');
+  const passEl = document.getElementById('loginPassInput');
+  if (idEl) idEl.value = '';
+  if (passEl) passEl.value = '';
+  document.getElementById('loginErr').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+}
+
+function applyRoleUI() {
+  const badge = document.getElementById('roleBadge');
+  const adminEls = document.querySelectorAll('.admin-only');
+  const openingInp = document.getElementById('openingBalanceInput');
+  if (currentRole === 'admin') {
+    badge.textContent = 'ADMIN';
+    badge.className = 'px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold';
+    adminEls.forEach(el => el.classList.remove('hidden'));
+    if (openingInp) openingInp.disabled = false;
+  } else {
+    badge.textContent = 'VIEWER (CHỈ XEM)';
+    badge.className = 'px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold';
+    adminEls.forEach(el => el.classList.add('hidden'));
+    if (openingInp) openingInp.disabled = true;
+  }
+}
+
+// ==================== TÍNH TOÁN NGHIỆP VỤ QUỸ & ĐỐI SOÁT ====================
+function computeDayStats(dateStr) {
+  const opening = Number(appData.openingBalances[dateStr] || 0);
+  const txs = appData.transactions.filter(t => t.date === dateStr);
+  let realIn = 0, realOut = 0, codPending = 0, posPending = 0, profit = 0;
+
+  txs.forEach(t => {
+    const amt = Number(t.amount || 0);
+    const cost = Number(t.cost || 0);
+    if (t.type === 'IN') {
+      realIn += amt;
+      if (cost > 0) profit += (amt - cost);
+    } else if (t.type === 'OUT') {
+      realOut += amt;
+    } else if (t.type === 'COD') {
+      codPending += amt;
+    } else if (t.type === 'POS') {
+      posPending += amt;
+    }
+  });
+
+  const closing = opening + realIn - realOut;
+  return { date: dateStr, opening, realIn, realOut, closing, codPending, posPending, profit, txs };
+}
+
+function getGlobalMetrics() {
+  const latestDate = appData.dates[appData.dates.length - 1];
+  const latestStats = computeDayStats(latestDate);
+
+  const codTxs = appData.transactions.filter(t => t.type === 'COD');
+  const posTxs = appData.transactions.filter(t => t.type === 'POS');
+
+  const totalCod = codTxs.reduce((s, t) => s + Number(t.amount || 0), 0);
+  const totalPos = posTxs.reduce((s, t) => s + Number(t.amount || 0), 0);
+
+  const inStockItems = appData.inventory.filter(i => i.status === 'IN_STOCK');
+  const stockCostTotal = inStockItems.reduce((s, i) => s + Number(i.cost || 0), 0);
+
+  // Thống kê theo nguồn khách
+  const staffList = ['Khách Tuấn', 'Khách C Hà', 'Khách Khang', 'Cửa hàng'];
+  const staffStats = {};
+  staffList.forEach(st => staffStats[st] = { revenue: 0, profit: 0, count: 0 });
+
+  let totalRevenue = 0;
+  let totalProfit = 0;
+
+  appData.transactions.forEach(t => {
+    if (t.type === 'IN' || t.type === 'COD' || t.type === 'POS') {
+      const amt = Number(t.amount || 0);
+      const cost = Number(t.cost || 0);
+      const pf = cost > 0 ? (amt - cost) : 0;
+      totalRevenue += amt;
+      totalProfit += pf;
+      const key = staffStats[t.staff] ? t.staff : 'Cửa hàng';
+      staffStats[key].revenue += amt;
+      staffStats[key].profit += pf;
+      staffStats[key].count += 1;
+    }
+  });
+
+  return {
+    latestDate,
+    realCash: latestStats.closing,
+    totalCod,
+    codTxs,
+    totalPos,
+    posTxs,
+    inStockItems,
+    stockCostTotal,
+    staffStats,
+    totalRevenue,
+    totalProfit
+  };
+}
+
+// ==================== RENDER UI ====================
+function renderAll() {
+  const m = getGlobalMetrics();
+
+  // Hero Overview
+  document.getElementById('heroRealCash').textContent = formatVND(m.realCash);
+  document.getElementById('heroCodTotal').textContent = formatVND(m.totalCod);
+  document.getElementById('heroCodCount').textContent = `${m.codTxs.length} đơn đang đi`;
+  document.getElementById('heroPosTotal').textContent = formatVND(m.totalPos);
+  document.getElementById('heroPosCount').textContent = `${m.posTxs.length} giao dịch`;
+  document.getElementById('heroStockCount').textContent = `${m.inStockItems.length} máy`;
+  document.getElementById('heroStockValue').textContent = `Vốn ${formatShortM(m.stockCostTotal)}`;
+  document.getElementById('totalProfitBadge').textContent = `Lãi gộp: ${formatVND(m.totalProfit)}`;
+
+  // Nav badge CoD + POS
+  const pendingCount = m.codTxs.length + m.posTxs.length;
+  const navBadge = document.getElementById('navCodBadge');
+  if (pendingCount > 0) {
+    navBadge.textContent = pendingCount;
+    navBadge.classList.remove('hidden');
+  } else {
+    navBadge.classList.add('hidden');
+  }
+
+  // Staff Attribution Grid
+  const staffGrid = document.getElementById('staffAttributionGrid');
+  const staffMeta = [
+    { name: 'Khách Tuấn', cls: 'badge-tuan', icon: '🔵' },
+    { name: 'Khách C Hà', cls: 'badge-ha', icon: '🌸' },
+    { name: 'Khách Khang', cls: 'badge-khang', icon: '🟠' },
+    { name: 'Cửa hàng', cls: 'badge-shop', icon: '🏪' }
+  ];
+  staffGrid.innerHTML = staffMeta.map(sm => {
+    const st = m.staffStats[sm.name];
+    return `
+      <div class="p-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/60">
+        <div class="flex items-center justify-between">
+          <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${sm.cls}">${sm.name}</span>
+          <span class="text-[10px] font-bold text-slate-400">${st.count} đơn</span>
+        </div>
+        <div class="mono-num text-xs font-extrabold text-slate-900 mt-1.5">${formatVND(st.revenue)}</div>
+        <div class="text-[10px] text-emerald-600 font-bold mt-0.5">Lãi: +${formatVND(st.profit)}</div>
+      </div>
+    `;
+  }).join('');
+
+  // Daily Audit List
+  const auditList = document.getElementById('dailyAuditList');
+  auditList.innerHTML = [...appData.dates].reverse().map((d, idx, arr) => {
+    const st = computeDayStats(d);
+    const origIdx = appData.dates.indexOf(d);
+    let checkBadge = '<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">✓ Khớp</span>';
+    if (origIdx > 0) {
+      const prevSt = computeDayStats(appData.dates[origIdx - 1]);
+      const diff = st.opening - prevSt.closing;
+      if (diff !== 0) {
+        checkBadge = `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">Lệch ${formatShortM(diff)}</span>`;
+      }
+    }
+    return `
+      <div onclick="askAiPreset('kiểm tra tiền ngày ${d} có đúng không ?')" class="p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/70 flex items-center justify-between cursor-pointer transition">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-xs text-slate-900">Ngày ${d}/2026</span>
+            ${checkBadge}
+          </div>
+          <div class="text-[11px] text-slate-500 mt-0.5">
+            Thu <b class="text-emerald-600">+${formatShortM(st.realIn)}</b> • Chi <b class="text-rose-600">-${formatShortM(st.realOut)}</b>
+            ${st.codPending > 0 ? `• <span class="text-amber-600 font-semibold">CoD ${formatShortM(st.codPending)}</span>` : ''}
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="mono-num text-xs font-extrabold text-slate-900">${formatVND(st.closing)}</div>
+          <div class="text-[10px] text-indigo-600 font-semibold">Hỏi AI đối soát →</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  renderLedger();
+  renderInventory();
+  renderCodPos();
+  renderTaxTools(m);
+  applyRoleUI();
+}
+
+function getStaffBadgeClass(staff) {
+  if (staff === 'Khách Tuấn') return 'badge-tuan';
+  if (staff === 'Khách C Hà') return 'badge-ha';
+  if (staff === 'Khách Khang') return 'badge-khang';
+  return 'badge-shop';
+}
+
+function renderLedger() {
+  const chipsRow = document.getElementById('dateChipsRow');
+  chipsRow.innerHTML = appData.dates.map(d => {
+    const active = d === appData.currentDate;
+    return `
+      <button onclick="selectLedgerDate('${d}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
+        active ? 'brand-gradient text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+      }">${d}</button>
+    `;
+  }).join('');
+
+  const d = appData.currentDate;
+  const st = computeDayStats(d);
+  document.getElementById('lblSelectedDate').textContent = d;
+  document.getElementById('openingBalanceInput').value = st.opening;
+  document.getElementById('dayInTotal').textContent = '+' + formatVND(st.realIn);
+  document.getElementById('dayOutTotal').textContent = '-' + formatVND(st.realOut);
+  document.getElementById('dayClosingTotal').textContent = formatVND(st.closing);
+
+  let filtered = st.txs;
+  if (staffFilter !== 'ALL') {
+    filtered = filtered.filter(t => t.staff === staffFilter);
+  }
+
+  const listEl = document.getElementById('ledgerTxList');
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div class="card-light p-6 text-center text-xs text-slate-400">Chưa có giao dịch nào phù hợp trong ngày ${d}.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(t => {
+    let typeBadge = '';
+    let amtColor = 'text-slate-900';
+    let prefix = '';
+    if (t.type === 'IN') {
+      typeBadge = '<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">THU</span>';
+      amtColor = 'text-emerald-600';
+      prefix = '+';
+    } else if (t.type === 'OUT') {
+      typeBadge = '<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 text-[10px] font-extrabold">CHI</span>';
+      amtColor = 'text-rose-600';
+      prefix = '-';
+    } else if (t.type === 'COD') {
+      typeBadge = '<span class="px-1.5 py-0.5 rounded badge-cod text-[10px] font-extrabold">TREO CoD</span>';
+      amtColor = 'text-amber-600';
+      prefix = '⏳ ';
+    } else if (t.type === 'POS') {
+      typeBadge = '<span class="px-1.5 py-0.5 rounded badge-pos text-[10px] font-extrabold">CHỜ POS</span>';
+      amtColor = 'text-cyan-700';
+      prefix = '💳 ';
+    } else if (t.type === 'COD_DONE') {
+      typeBadge = '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-extrabold">CoD ĐÃ CHUYỂN THU</span>';
+      amtColor = 'text-slate-500';
+      prefix = '📦 ';
+    }
+
+    const profitVal = (t.type !== 'OUT' && Number(t.cost) > 0) ? (Number(t.amount) - Number(t.cost)) : null;
+
+    return `
+      <div class="card-light p-3.5 space-y-2">
+        <div class="flex items-start justify-between gap-2">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${typeBadge}
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${getStaffBadgeClass(t.staff)}">${t.staff}</span>
+              ${profitVal !== null ? `<span class="text-[10px] font-bold text-emerald-600">Lãi +${formatShortM(profitVal)}</span>` : ''}
+            </div>
+            <div class="text-xs font-bold text-slate-900 leading-snug">${t.desc}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="mono-num text-sm font-extrabold ${amtColor}">${prefix}${formatVND(t.amount)}</div>
+            <div class="text-[10px] text-slate-400">${t.method}</div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1.5 border-t border-slate-100">
+          ${t.type !== 'OUT' ? `<button onclick="openReceiptForTx('${t.id}')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold">🧾 Xuất phiếu</button>` : ''}
+          <button onclick="editTx('${t.id}')" class="admin-only px-2 py-1 rounded-lg bg-blue-50 text-blue-700 text-[10px] font-bold">Sửa</button>
+          <button onclick="deleteTx('${t.id}')" class="admin-only px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-bold">Xóa</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderInventory() {
+  const q = (document.getElementById('invSearchInput')?.value || '').toLowerCase().trim();
+  const stFilter = document.getElementById('invStatusFilter')?.value || 'IN_STOCK';
+
+  const inStockAll = appData.inventory.filter(i => i.status === 'IN_STOCK');
+  const totalCost = inStockAll.reduce((s, i) => s + Number(i.cost || 0), 0);
+  document.getElementById('invSummaryLine').textContent = `Còn ${inStockAll.length} máy trong kho • Tổng vốn: ${formatVND(totalCost)}`;
+
+  const list = appData.inventory.filter(item => {
+    if (stFilter !== 'ALL' && item.status !== stFilter) return false;
+    if (!q) return true;
+    return item.name.toLowerCase().includes(q) || item.imei.toLowerCase().includes(q) || (item.source || '').toLowerCase().includes(q);
+  });
+
+  const el = document.getElementById('inventoryList');
+  if (list.length === 0) {
+    el.innerHTML = `<div class="card-light p-6 text-center text-xs text-slate-400">Không tìm thấy máy phù hợp.</div>`;
+    return;
+  }
+
+  el.innerHTML = list.map(item => {
+    let statusTag = '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">Còn kho</span>';
+    if (item.status === 'SOLD') statusTag = `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold">Đã bán ${item.soldDate || ''}</span>`;
+    if (item.status === 'COD_PENDING') statusTag = '<span class="px-2 py-0.5 rounded-full badge-cod text-[10px] font-bold">Đang đi CoD</span>';
+    if (item.status === 'POS_PENDING') statusTag = '<span class="px-2 py-0.5 rounded-full badge-pos text-[10px] font-bold">Chờ POS</span>';
+
+    return `
+      <div class="card-light p-3.5 flex items-center justify-between gap-2">
+        <div class="space-y-1">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            ${statusTag}
+            <span class="text-[10px] font-semibold text-slate-500">${item.source || ''}</span>
+          </div>
+          <div class="text-xs font-extrabold text-slate-900">${item.name}</div>
+          <div class="mono-num text-[11px] text-slate-500">IMEI: <b class="text-slate-700">${item.imei}</b></div>
+          ${item.note ? `<div class="text-[10px] text-slate-400">${item.note}</div>` : ''}
+        </div>
+        <div class="text-right shrink-0 space-y-1.5">
+          <div class="text-[10px] text-slate-400">Giá nhập</div>
+          <div class="mono-num text-xs font-extrabold text-slate-900">${formatVND(item.cost)}</div>
+          ${item.status === 'IN_STOCK' ? `
+            <button onclick="quickSellStock('${item.id}')" class="admin-only px-2.5 py-1 rounded-lg brand-gradient text-white text-[10px] font-bold">
+              Bán máy →
+            </button>
+          ` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderCodPos() {
+  const m = getGlobalMetrics();
+  document.getElementById('tabCodTotal').textContent = formatVND(m.totalCod);
+  document.getElementById('tabPosTotal').textContent = formatVND(m.totalPos);
+
+  const items = [...m.codTxs, ...m.posTxs];
+  const el = document.getElementById('codPosList');
+  if (items.length === 0) {
+    el.innerHTML = `<div class="card-light p-6 text-center text-xs text-slate-500">🎉 Tuyệt vời! Không còn đơn CoD hay giao dịch POS nào đang treo.</div>`;
+    return;
+  }
+
+  el.innerHTML = items.map(t => {
+    const isCod = t.type === 'COD';
+    return `
+      <div class="card-light p-3.5 space-y-2.5 border-l-4 ${isCod ? 'border-l-amber-500' : 'border-l-cyan-500'}">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${isCod ? 'badge-cod' : 'badge-pos'}">${isCod ? 'TREO CoD' : 'CHỜ POS'}</span>
+              <span class="text-[10px] font-bold text-slate-500">Ngày ${t.date}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${getStaffBadgeClass(t.staff)}">${t.staff}</span>
+            </div>
+            <div class="text-xs font-extrabold text-slate-900 mt-1">${t.desc}</div>
+          </div>
+          <div class="mono-num text-sm font-extrabold ${isCod ? 'text-amber-600' : 'text-cyan-700'} shrink-0">
+            ${formatVND(t.amount)}
+          </div>
+        </div>
+
+        <div class="admin-only flex gap-2 pt-2 border-t border-slate-100">
+          <button onclick="settlePendingTx('${t.id}')" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold">
+            ✓ Chốt Tiền Về Quỹ (${appData.dates[appData.dates.length - 1]})
+          </button>
+          ${isCod ? `
+            <button onclick="returnCodToStock('${t.id}')" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold">
+              ↩ Hoàn Hàng Về Kho
+            </button>
+          ` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderTaxTools(m) {
+  document.getElementById('taxRevenue').textContent = formatVND(m.totalRevenue);
+  const stdTax = Math.round(m.totalRevenue * 0.015);
+  const redTax = Math.round(stdTax * 0.7);
+  document.getElementById('taxStandard').textContent = formatVND(stdTax);
+  document.getElementById('taxReduced').textContent = formatVND(redTax);
+}
+
+// ==================== THAO TÁC NGHIỆP VỤ ====================
+function switchTab(tab) {
+  activeTab = tab;
+  ['overview', 'ledger', 'inventory', 'cod', 'tools'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+    const navBtn = document.getElementById('nav-' + t);
+    if (t === tab) {
+      navBtn.classList.remove('text-slate-400', 'font-semibold');
+      navBtn.classList.add('text-rose-600', 'font-bold');
+    } else {
+      navBtn.classList.remove('text-rose-600', 'font-bold');
+      navBtn.classList.add('text-slate-400', 'font-semibold');
+    }
+  });
+  renderAll();
+}
+
+function selectLedgerDate(d) {
+  appData.currentDate = d;
+  renderLedger();
+}
+
+function setStaffFilter(st) {
+  staffFilter = st;
+  document.querySelectorAll('.staff-filter-btn').forEach(btn => {
+    const isSel = btn.dataset.filter === st;
+    btn.className = isSel
+      ? 'staff-filter-btn px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold'
+      : 'staff-filter-btn px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold';
+  });
+  renderLedger();
+}
+
+function updateOpeningBalance(val) {
+  if (currentRole !== 'admin') return;
+  appData.openingBalances[appData.currentDate] = Number(val || 0);
+  saveAppData();
+  renderAll();
+}
+
+function openAddDateModal() {
+  const nextDay = prompt('Nhập ngày mới (định dạng DD/MM, ví dụ 12/12):', '12/12');
+  if (!nextDay) return;
+  const clean = nextDay.trim();
+  if (!appData.dates.includes(clean)) {
+    const prevDate = appData.dates[appData.dates.length - 1];
+    const prevClosing = computeDayStats(prevDate).closing;
+    appData.dates.push(clean);
+    appData.openingBalances[clean] = prevClosing;
+  }
+  appData.currentDate = clean;
+  saveAppData();
+  renderAll();
+}
+
+function openTxModal(defaultType = 'IN') {
+  document.getElementById('txModalTitle').textContent = 'Ghi Nhận Thu / Chi Mới';
+  document.getElementById('txEditId').value = '';
+  document.getElementById('txDesc').value = '';
+  document.getElementById('txAmount').value = '';
+  document.getElementById('txCost').value = '';
+  document.getElementById('txStaff').value = 'Khách Tuấn';
+
+  const dateSel = document.getElementById('txDate');
+  dateSel.innerHTML = appData.dates.map(d => `<option value="${d}" ${d === appData.currentDate ? 'selected' : ''}>${d}/2026</option>`).join('');
+
+  document.getElementById('txType').value = defaultType;
+  populateStockDropdown();
+  onTxTypeChange();
+  document.getElementById('txModal').classList.remove('hidden');
+}
+
+function populateStockDropdown(selectedId = '') {
+  const sel = document.getElementById('txStockSelect');
+  const available = appData.inventory.filter(i => i.status === 'IN_STOCK' || i.id === selectedId);
+  sel.innerHTML = '<option value="">-- Nhập tay / Không chọn từ kho --</option>' + available.map(i =>
+    `<option value="${i.id}" ${i.id === selectedId ? 'selected' : ''}>${i.name} (IMEI: ${i.imei.slice(-6)} | Vốn ${formatShortM(i.cost)})</option>`
+  ).join('');
+}
+
+function onTxTypeChange() {
+  const type = document.getElementById('txType').value;
+  const methodSel = document.getElementById('txMethod');
+  if (type === 'COD') methodSel.value = 'Treo CoD';
+  else if (type === 'POS') methodSel.value = 'Chờ POS';
+  else methodSel.value = 'CK / Tiền mặt';
+}
+
+function onSelectStockForSale() {
+  const stockId = document.getElementById('txStockSelect').value;
+  if (!stockId) return;
+  const item = appData.inventory.find(i => i.id === stockId);
+  if (item) {
+    document.getElementById('txDesc').value = `Bán ${item.name} (IMEI ${item.imei.slice(-6)})`;
+    document.getElementById('txCost').value = item.cost;
+  }
+}
+
+function quickSellStock(stockId) {
+  openTxModal('IN');
+  document.getElementById('txStockSelect').value = stockId;
+  onSelectStockForSale();
+}
+
+function editTx(id) {
+  const tx = appData.transactions.find(t => t.id === id);
+  if (!tx) return;
+  openTxModal(tx.type);
+  document.getElementById('txModalTitle').textContent = 'Chỉnh Sửa Giao Dịch';
+  document.getElementById('txEditId').value = tx.id;
+  document.getElementById('txDate').value = tx.date;
+  document.getElementById('txType').value = tx.type;
+  populateStockDropdown(tx.stockId || '');
+  document.getElementById('txDesc').value = tx.desc;
+  document.getElementById('txAmount').value = tx.amount;
+  document.getElementById('txCost').value = tx.cost || '';
+  document.getElementById('txStaff').value = tx.staff;
+  document.getElementById('txMethod').value = tx.method;
+}
+
+function saveTransaction(e) {
+  e.preventDefault();
+  const editId = document.getElementById('txEditId').value;
+  const date = document.getElementById('txDate').value;
+  const type = document.getElementById('txType').value;
+  const stockId = document.getElementById('txStockSelect').value;
+  const desc = document.getElementById('txDesc').value.trim();
+  const amount = Number(document.getElementById('txAmount').value || 0);
+  const cost = Number(document.getElementById('txCost').value || 0);
+  const staff = document.getElementById('txStaff').value;
+  const method = document.getElementById('txMethod').value;
+
+  if (editId) {
+    const idx = appData.transactions.findIndex(t => t.id === editId);
+    if (idx !== -1) {
+      appData.transactions[idx] = { ...appData.transactions[idx], date, type, stockId, desc, amount, cost, staff, method };
+    }
+  } else {
+    appData.transactions.push({
+      id: 'tx_' + Date.now(),
+      date, type, stockId, desc, amount, cost, staff, method
+    });
+  }
+
+  // Cập nhật trạng thái máy trong kho IMEI nếu có chọn máy
+  if (stockId) {
+    const stItem = appData.inventory.find(i => i.id === stockId);
+    if (stItem) {
+      if (type === 'IN') {
+        stItem.status = 'SOLD';
+        stItem.soldDate = date;
+        stItem.soldPrice = amount;
+      } else if (type === 'COD') {
+        stItem.status = 'COD_PENDING';
+      } else if (type === 'POS') {
+        stItem.status = 'POS_PENDING';
+      }
+    }
+  }
+
+  appData.currentDate = date;
+  saveAppData();
+  closeTxModal();
+  renderAll();
+}
+
+function deleteTx(id) {
+  if (!confirm('Xóa giao dịch này khỏi sổ?')) return;
+  const tx = appData.transactions.find(t => t.id === id);
+  if (tx && tx.stockId) {
+    const stItem = appData.inventory.find(i => i.id === tx.stockId);
+    if (stItem) {
+      stItem.status = 'IN_STOCK';
+      delete stItem.soldDate;
+      delete stItem.soldPrice;
+    }
+  }
+  appData.transactions = appData.transactions.filter(t => t.id !== id);
+  saveAppData();
+  renderAll();
+}
+
+function closeTxModal() {
+  document.getElementById('txModal').classList.add('hidden');
+}
+
+// Tất toán CoD / POS về quỹ thực tế
+function settlePendingTx(id) {
+  const tx = appData.transactions.find(t => t.id === id);
+  if (!tx) return;
+  const latestDate = appData.dates[appData.dates.length - 1];
+  const wasType = tx.type;
+  tx.type = 'IN';
+  tx.date = latestDate;
+  tx.method = 'CK / Tiền mặt';
+  tx.desc = `[Đã tất toán ${wasType}] ` + tx.desc;
+
+  if (tx.stockId) {
+    const stItem = appData.inventory.find(i => i.id === tx.stockId);
+    if (stItem) {
+      stItem.status = 'SOLD';
+      stItem.soldDate = latestDate;
+      stItem.soldPrice = tx.amount;
+    }
+  }
+  saveAppData();
+  renderAll();
+  alert(`Đã chốt ${formatVND(tx.amount)} vào Tiền Tồn Thực Tế ngày ${latestDate}!`);
+}
+
+// Hoàn hàng CoD về kho
+function returnCodToStock(id) {
+  const tx = appData.transactions.find(t => t.id === id);
+  if (!tx) return;
+  if (!confirm(`Xác nhận hoàn đơn "${tx.desc}" về lại Kho IMEI?`)) return;
+
+  if (tx.stockId) {
+    const stItem = appData.inventory.find(i => i.id === tx.stockId);
+    if (stItem) {
+      stItem.status = 'IN_STOCK';
+      stItem.note = `Hoàn CoD ngày ${appData.dates[appData.dates.length - 1]}`;
+    }
+  }
+  appData.transactions = appData.transactions.filter(t => t.id !== id);
+  saveAppData();
+  renderAll();
+}
+
+// Kho IMEI
+function openStockModal() {
+  document.getElementById('stockModal').classList.remove('hidden');
+}
+function closeStockModal() {
+  document.getElementById('stockModal').classList.add('hidden');
+}
+function saveNewStock(e) {
+  e.preventDefault();
+  appData.inventory.unshift({
+    id: 'st_' + Date.now(),
+    name: document.getElementById('stName').value.trim(),
+    imei: document.getElementById('stImei').value.trim(),
+    cost: Number(document.getElementById('stCost').value || 0),
+    source: document.getElementById('stSource').value.trim() || 'Cửa hàng nhập',
+    note: document.getElementById('stNote').value.trim() || 'Sẵn sàng bán',
+    status: 'IN_STOCK'
+  });
+  saveAppData();
+  closeStockModal();
+  renderAll();
+}
+
+// Phiếu bán hàng
+function openReceiptForTx(id) {
+  const tx = appData.transactions.find(t => t.id === id);
+  if (!tx) return;
+  const stItem = tx.stockId ? appData.inventory.find(i => i.id === tx.stockId) : null;
+  document.getElementById('rcpDate').textContent = `${tx.date}/2026`;
+  document.getElementById('rcpItem').textContent = tx.desc;
+  document.getElementById('rcpImei').textContent = stItem ? stItem.imei : 'Theo máy giao thực tế';
+  document.getElementById('rcpAmount').textContent = formatVND(tx.amount);
+  document.getElementById('rcpStaff').textContent = tx.staff;
+  document.getElementById('receiptModal').classList.remove('hidden');
+}
+function closeReceiptModal() {
+  document.getElementById('receiptModal').classList.add('hidden');
+}
+function copyReceiptText() {
+  const txt = `🧾 PHIẾU BÁN HÀNG - NGON PHONE
+• Địa chỉ: 965/88 Quang Trung, P. Hạnh Thông, Gò Vấp
+• Hotline: 0703.39.4444 | Zalo: 0906.638.230
+• Ngày: ${document.getElementById('rcpDate').textContent}
+• Sản phẩm: ${document.getElementById('rcpItem').textContent}
+• IMEI: ${document.getElementById('rcpImei').textContent}
+• Thành tiền: ${document.getElementById('rcpAmount').textContent}
+• Phụ trách: ${document.getElementById('rcpStaff').textContent}
+✅ Bao test 5 ngày lỗi đổi trả. Cảm ơn quý khách đã ủng hộ NGON PHONE!`;
+  navigator.clipboard?.writeText(txt);
+  alert('Đã copy nội dung phiếu gửi Zalo!');
+}
+
+// ==================== BỘ NÃO TRỢ LÝ AI THÔNG MINH (VIEWER & ADMIN) ====================
+let aiChatHistory = [
+  {
+    sender: 'ai',
+    html: `Xin chào! Tôi là <b>Trợ lý số liệu NGON PHONE</b>. Bạn có thể hỏi tôi bất kỳ câu nào như:<br/>
+    • <i>"Kiểm tra tiền ngày 6/12 có đúng không?"</i><br/>
+    • <i>"Kho bao nhiêu máy? Tìm máy Pura hoặc Xiaomi"</i><br/>
+    • <i>"Tiền CoD hiện tại bao nhiêu?"</i><br/>
+    • <i>"Máy nào hôm nay bán rồi?"</i>`
+  }
+];
+
+function openAiModal(initialQuestion = '') {
+  document.getElementById('aiModal').classList.remove('hidden');
+  renderAiMessages();
+  if (initialQuestion) {
+    sendAiQuestion(initialQuestion);
+  }
+}
+
+function closeAiModal() {
+  document.getElementById('aiModal').classList.add('hidden');
+}
+
+function askAiPreset(q) {
+  openAiModal(q);
+}
+
+function triggerQuickCashAudit() {
+  const latestDate = appData.dates[appData.dates.length - 1];
+  openAiModal(`Kiểm tra tiền tồn thực tế hiện tại và đối soát ngày ${latestDate} có đúng không ?`);
+}
+
+function handleAiSubmit() {
+  const inp = document.getElementById('aiInput');
+  const q = inp.value.trim();
+  if (!q) return;
+  inp.value = '';
+  sendAiQuestion(q);
+}
+
+function renderAiMessages() {
+  const box = document.getElementById('aiChatMessages');
+  box.innerHTML = aiChatHistory.map(msg => {
+    if (msg.sender === 'user') {
+      return `
+        <div class="flex justify-end">
+          <div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl rounded-br-sm bg-indigo-600 text-white text-xs font-medium shadow-xs">
+            ${msg.text}
+          </div>
+        </div>
+      `;
+    }
+    return `
+      <div class="flex justify-start">
+        <div class="max-w-[92%] px-3.5 py-3 rounded-2xl rounded-bl-sm bg-white border border-slate-200 text-slate-800 text-xs leading-relaxed shadow-xs space-y-1.5">
+          ${msg.html}
+        </div>
+      </div>
+    `;
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function normalizeVietnamese(str) {
+  return str.toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/đ/g, 'd');
+}
+
+function sendAiQuestion(question) {
+  aiChatHistory.push({ sender: 'user', text: question });
+  const replyHtml = generateSmartAiResponse(question);
+  aiChatHistory.push({ sender: 'ai', html: replyHtml });
+  renderAiMessages();
+}
+
+function generateSmartAiResponse(rawQ) {
+  const q = normalizeVietnamese(rawQ);
+  const m = getGlobalMetrics();
+  const latestDate = m.latestDate;
+
+  // 1. Bắt định dạng ngày DD/MM hoặc D/M (ví dụ: 6/12, 06/12, ngày 8/12)
+  const dateMatch = q.match(/(?:ngay\s*)?(\d{1,2})\s*[\/\-]\s*(\d{1,2})/);
+  if (dateMatch && (q.includes('kiem tra') || q.includes('tien') || q.includes('dung') || q.includes('lech') || q.includes('so') || q.includes('ngay'))) {
+    const dayStr = dateMatch[1].padStart(2, '0') + '/' + dateMatch[2].padStart(2, '0');
+    if (!appData.dates.includes(dayStr)) {
+      return `⚠️ Không tìm thấy dữ liệu của ngày <b>${dayStr}</b> trong sổ tháng 12. Các ngày hiện có: <b>${appData.dates.join(', ')}</b>.`;
+    }
+    const st = computeDayStats(dayStr);
+    const idx = appData.dates.indexOf(dayStr);
+    let continuityNote = '';
+    let isAllGood = true;
+
+    if (idx > 0) {
+      const prevDate = appData.dates[idx - 1];
+      const prevSt = computeDayStats(prevDate);
+      const diffOpen = st.opening - prevSt.closing;
+      if (diffOpen === 0) {
+        continuityNote += `<br/>• Tồn đầu <b>${dayStr}</b> khớp 100% với tồn cuối ngày <b>${prevDate}</b> (${formatVND(prevSt.closing)}).`;
+      } else {
+        isAllGood = false;
+        continuityNote += `<br/>• ⚠️ <b>Cảnh báo lệch đầu kỳ:</b> Tồn đầu ${dayStr} (${formatVND(st.opening)}) đang chênh <b>${formatVND(diffOpen)}</b> so với tồn cuối ${prevDate} (${formatVND(prevSt.closing)}).`;
+      }
+    }
+
+    if (idx < appData.dates.length - 1) {
+      const nextDate = appData.dates[idx + 1];
+      const nextOpen = Number(appData.openingBalances[nextDate] || 0);
+      const diffNext = nextOpen - st.closing;
+      if (diffNext === 0) {
+        continuityNote += `<br/>• Tồn cuối <b>${dayStr}</b> chuyển sang tồn đầu <b>${nextDate}</b> hoàn toàn chính xác.`;
+      } else {
+        isAllGood = false;
+        continuityNote += `<br/>• ⚠️ <b>Cảnh báo chuyển sổ:</b> Tồn cuối ${dayStr} (${formatVND(st.closing)}) lệch <b>${formatVND(diffNext)}</b> so với tồn đầu ${nextDate} (${formatVND(nextOpen)}).`;
+      }
+    }
+
+    const txLines = st.txs.map(t => {
+      const tag = t.type === 'IN' ? '🟢 Thu' : (t.type === 'OUT' ? '🔴 Chi' : (t.type === 'COD' ? '🟠 Treo CoD' : '🔵 Chờ POS'));
+      return `• ${tag}: ${t.desc} — <b>${formatVND(t.amount)}</b> (${t.staff})`;
+    }).join('<br/>');
+
+    return `
+      <div class="font-extrabold text-sm ${isAllGood ? 'text-emerald-700' : 'text-rose-600'}">
+        ${isAllGood ? `✅ KẾT LUẬN: TIỀN NGÀY ${dayStr} KHỚP ĐÚNG 100%` : `⚠️ PHÁT HIỆN CHÊNH LỆCH TẠI NGÀY ${dayStr}`}
+      </div>
+      <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-1">
+        <div>• Tồn đầu ngày ${dayStr}: <b>${formatVND(st.opening)}</b></div>
+        <div>• Tổng thu thực tế (+): <b class="text-emerald-600">+${formatVND(st.realIn)}</b></div>
+        <div>• Tổng chi trong ngày (-): <b class="text-rose-600">-${formatVND(st.realOut)}</b></div>
+        <div class="pt-1 border-t border-slate-200">• <b>Tồn cuối quỹ thực tế: ${formatVND(st.closing)}</b></div>
+        ${st.codPending > 0 ? `<div class="text-amber-700">• Khoản treo CoD ngày ${dayStr} (chưa cộng vào quỹ): <b>${formatVND(st.codPending)}</b></div>` : ''}
+        ${st.posPending > 0 ? `<div class="text-cyan-700">• Khoản chờ POS ngày ${dayStr} (chưa cộng vào quỹ): <b>${formatVND(st.posPending)}</b></div>` : ''}
+      </div>
+      <div class="text-[11px] text-slate-600"><b>Đối chiếu nối tiếp:</b>${continuityNote || ' Đã kiểm tra công thức Tồn đầu + Thu - Chi.'}</div>
+      <div class="text-[11px] text-slate-700"><b>Chi tiết ${st.txs.length} giao dịch ngày ${dayStr}:</b><br/>${txLines || 'Không có phát sinh.'}</div>
+    `;
+  }
+
+  // 2. Kiểm tra toàn bộ các ngày có bị lệch không
+  if (q.includes('toan bo') || (q.includes('tat ca') && q.includes('ngay'))) {
+    let errors = [];
+    for (let i = 1; i < appData.dates.length; i++) {
+      const prev = computeDayStats(appData.dates[i - 1]);
+      const curr = computeDayStats(appData.dates[i]);
+      if (curr.opening !== prev.closing) {
+        errors.push(`• Ngày <b>${curr.date}</b>: Tồn đầu ${formatVND(curr.opening)} ≠ Tồn cuối ${prev.date} (${formatVND(prev.closing)})`);
+      }
+    }
+    if (errors.length === 0) {
+      return `✅ <b>Đối soát toàn sổ từ ${appData.dates[0]} đến ${latestDate}:</b><br/>Tất cả <b>${appData.dates.length} ngày</b> đều khớp lũy kế 100%, không có sai lệch đầu/cuối kỳ.<br/>💰 <b>Tiền tồn thực tế hiện tại: ${formatVND(m.realCash)}</b>.`;
+    }
+    return `⚠️ <b>Phát hiện ${errors.length} điểm lệch quỹ:</b><br/>${errors.join('<br/>')}`;
+  }
+
+  // 3. Hỏi về tiền CoD / POS hiện tại
+  if (q.includes('cod') || q.includes('pos') || q.includes('treo')) {
+    const codListHtml = m.codTxs.length
+      ? m.codTxs.map(t => `• Ngày ${t.date}: <b>${t.desc}</b> — <b class="text-amber-700">${formatVND(t.amount)}</b> (${t.staff})`).join('<br/>')
+      : '• Không có đơn CoD nào đang treo.';
+    const posListHtml = m.posTxs.length
+      ? m.posTxs.map(t => `• Ngày ${t.date}: <b>${t.desc}</b> — <b class="text-cyan-700">${formatVND(t.amount)}</b> (${t.staff})`).join('<br/>')
+      : '• Không có giao dịch POS nào đang chờ.';
+
+    return `
+      <div class="font-extrabold text-slate-900">🚚 Tình Hình Tiền Treo CoD & Chờ POS Hiện Tại</div>
+      <div class="bg-amber-50/80 p-2.5 rounded-xl border border-amber-200">
+        <div>• <b>Tổng tiền CoD đang đi (${m.codTxs.length} đơn):</b> <span class="text-amber-700 font-extrabold">${formatVND(m.totalCod)}</span></div>
+        <div>• <b>Tổng tiền chờ máy POS (${m.posTxs.length} GD):</b> <span class="text-cyan-700 font-extrabold">${formatVND(m.totalPos)}</span></div>
+      </div>
+      <div><b>Chi tiết đơn CoD:</b><br/>${codListHtml}</div>
+      <div><b>Chi tiết chờ POS:</b><br/>${posListHtml}</div>
+      <div class="text-[11px] text-slate-500">💡 Các khoản này <b>chưa cộng</b> vào tiền tồn thực tế (<b>${formatVND(m.realCash)}</b>) cho tới khi bấm tất toán về quỹ.</div>
+    `;
+  }
+
+  // 4. Hỏi máy nào hôm nay bán rồi
+  if (q.includes('hom nay') || q.includes('ban roi') || q.includes('da ban')) {
+    const targetDate = latestDate;
+    const soldTxs = appData.transactions.filter(t => t.date === targetDate && (t.type === 'IN' || t.type === 'COD' || t.type === 'POS'));
+    if (soldTxs.length === 0) {
+      return `📅 Hôm nay (<b>${targetDate}</b>) chưa ghi nhận đơn bán máy nào trên hệ thống.`;
+    }
+    const lines = soldTxs.map((t, i) => {
+      const pf = Number(t.cost) > 0 ? ` | Lãi: <b class="text-emerald-600">+${formatVND(t.amount - t.cost)}</b>` : '';
+      const stLabel = t.type === 'IN' ? 'Đã thu tiền' : (t.type === 'COD' ? 'Gửi CoD' : 'Quẹt POS');
+      return `${i + 1}. <b>${t.desc}</b><br/>&nbsp;&nbsp;&nbsp;Giá bán: <b>${formatVND(t.amount)}</b> (${stLabel} • ${t.staff}${pf})`;
+    }).join('<br/>');
+    const sumToday = soldTxs.reduce((s, t) => s + Number(t.amount || 0), 0);
+    return `
+      <div class="font-extrabold text-slate-900">🔥 Máy Đã Bán Hôm Nay (${targetDate}/2026)</div>
+      <div>Tổng cộng <b>${soldTxs.length} máy</b> với doanh số <b>${formatVND(sumToday)}</b>:</div>
+      <div class="space-y-1">${lines}</div>
+    `;
+  }
+
+  // 5. Hỏi kho bao nhiêu máy hoặc tìm máy cụ thể trong kho
+  if (q.includes('kho') || q.includes('ton may') || q.includes('imei') || q.includes('tim may') || q.includes('con may')) {
+    const keywords = ['iphone', 'samsung', 's24', 's25', 'xiaomi', 'pura', 'huawei', 'mate', 'vivo', 'oppo', 'honor', 'realme', 'redmi', 'pixel', 'oneplus', 'iqoo', 'redmagic'];
+    const matchedBrand = keywords.find(k => q.includes(k));
+    let items = m.inStockItems;
+    if (matchedBrand) {
+      items = items.filter(i => normalizeVietnamese(i.name).includes(matchedBrand));
+    }
+
+    const listStr = items.map((item, idx) =>
+      `${idx + 1}. <b>${item.name}</b><br/>&nbsp;&nbsp;&nbsp;IMEI: <code>${item.imei}</code> • Vốn: <b>${formatVND(item.cost)}</b> (${item.source})`
+    ).join('<br/>');
+
+    return `
+      <div class="font-extrabold text-slate-900">📱 Báo Cáo Kho IMEI NGON PHONE</div>
+      <div class="bg-slate-50 p-2 rounded-xl border border-slate-200">
+        • Tổng máy sẵn sàng bán trong kho: <b>${m.inStockItems.length} máy</b> (Tổng vốn: <b>${formatVND(m.stockCostTotal)}</b>)<br/>
+        • Ngoài ra có <b>${appData.inventory.filter(i => i.status === 'COD_PENDING').length} máy</b> đang đi CoD và <b>${appData.inventory.filter(i => i.status === 'POS_PENDING').length} máy</b> chờ POS.
+      </div>
+      <div><b>${matchedBrand ? `Danh sách máy "${matchedBrand.toUpperCase()}" còn kho (${items.length}):` : 'Danh sách chi tiết máy còn trong kho:'}</b><br/>${listStr || 'Không có máy khớp từ khóa này trong kho.'}</div>
+    `;
+  }
+
+  // 6. Hỏi doanh số nhân viên (Tuấn, C Hà, Khang)
+  if (q.includes('tuan') || q.includes('ha') || q.includes('khang') || q.includes('nhan vien') || q.includes('doanh so')) {
+    const rows = ['Khách Tuấn', 'Khách C Hà', 'Khách Khang', 'Cửa hàng'].map(name => {
+      const s = m.staffStats[name];
+      return `• <b>${name}:</b> ${s.count} đơn — Doanh thu <b>${formatVND(s.revenue)}</b> (Lãi gộp: <b class="text-emerald-600">+${formatVND(s.profit)}</b>)`;
+    }).join('<br/>');
+    return `
+      <div class="font-extrabold text-slate-900">👥 Doanh Số & Lợi Nhuận Theo Nguồn Khách</div>
+      <div>${rows}</div>
+      <div class="pt-1 border-t border-slate-200">Tổng doanh thu toàn shop: <b>${formatVND(m.totalRevenue)}</b> • Tổng lãi gộp: <b class="text-emerald-600">+${formatVND(m.totalProfit)}</b></div>
+    `;
+  }
+
+  // 7. Mặc định: Tóm tắt nhanh tiền tồn hiện tại
+  return `
+    <div class="font-extrabold text-slate-900">💰 Tóm Tắt Nhanh Quỹ NGON PHONE (${latestDate}/2026)</div>
+    <div class="bg-emerald-50/70 p-2.5 rounded-xl border border-emerald-200 space-y-1">
+      <div>• <b>Tiền tồn mặt & CK thực tế:</b> <span class="text-emerald-700 font-extrabold text-sm">${formatVND(m.realCash)}</span></div>
+      <div>• <b>Tiền treo CoD đang đi:</b> ${formatVND(m.totalCod)} (${m.codTxs.length} đơn)</div>
+      <div>• <b>Tiền chờ máy POS:</b> ${formatVND(m.totalPos)} (${m.posTxs.length} giao dịch)</div>
+      <div>• <b>Tồn kho sẵn sàng bán:</b> ${m.inStockItems.length} máy (${formatVND(m.stockCostTotal)})</div>
+    </div>
+    <div class="text-[11px] text-slate-500">Bạn có thể hỏi chi tiết hơn như: <i>"Kiểm tra tiền ngày 6/12"</i>, <i>"Kho bao nhiêu máy"</i>, hoặc <i>"Máy nào hôm nay bán rồi"</i>.</div>
+  `;
+}
+
+// ==================== XUẤT EXCEL (.XLSX) & BACKUP ====================
+function exportFullExcel() {
+  if (typeof XLSX === 'undefined') {
+    alert('Thư viện Excel đang tải, vui lòng thử lại sau 2 giây.');
+    return;
+  }
+  const wb = XLSX.utils.book_new();
+
+  // Sheet 1: Sổ Thu Chi Chi Tiết
+  const txRows = appData.transactions.map((t, i) => ({
+    'STT': i + 1,
+    'Ngày': t.date + '/2026',
+    'Loại': t.type === 'IN' ? 'Thu thực tế' : (t.type === 'OUT' ? 'Chi tiền' : (t.type === 'COD' ? 'Treo CoD' : 'Chờ POS')),
+    'Nội dung / Sản phẩm': t.desc,
+    'Nguồn khách': t.staff,
+    'Số tiền (VNĐ)': Number(t.amount || 0),
+    'Giá vốn (VNĐ)': Number(t.cost || 0),
+    'Lãi gộp (VNĐ)': (t.type !== 'OUT' && Number(t.cost) > 0) ? (Number(t.amount) - Number(t.cost)) : 0,
+    'Hình thức': t.method
+  }));
+  const wsTx = XLSX.utils.json_to_sheet(txRows);
+  XLSX.utils.book_append_sheet(wb, wsTx, 'So_Thu_Chi_T12');
+
+  // Sheet 2: Lũy Kế Tồn Quỹ Từng Ngày
+  const dailyRows = appData.dates.map(d => {
+    const st = computeDayStats(d);
+    return {
+      'Ngày': d + '/2026',
+      'Tồn đầu ngày': st.opening,
+      'Thu thực tế': st.realIn,
+      'Chi trong ngày': st.realOut,
+      'Tồn cuối thực tế': st.closing,
+      'Treo CoD trong ngày': st.codPending,
+      'Chờ POS trong ngày': st.posPending
+    };
+  });
+  const wsDaily = XLSX.utils.json_to_sheet(dailyRows);
+  XLSX.utils.book_append_sheet(wb, wsDaily, 'Luy_Ke_Ton_Quy');
+
+  // Sheet 3: Kho IMEI
+  const invRows = appData.inventory.map((item, i) => ({
+    'STT': i + 1,
+    'Tên máy': item.name,
+    'IMEI / Serial': item.imei,
+    'Giá vốn nhập': Number(item.cost || 0),
+    'Nguồn hàng': item.source || '',
+    'Trạng thái': item.status === 'IN_STOCK' ? 'Còn kho' : (item.status === 'SOLD' ? 'Đã bán' : item.status),
+    'Ngày bán': item.soldDate || '',
+    'Giá bán': item.soldPrice || '',
+    'Ghi chú': item.note || ''
+  }));
+  const wsInv = XLSX.utils.json_to_sheet(invRows);
+  XLSX.utils.book_append_sheet(wb, wsInv, 'Kho_IMEI');
+
+  XLSX.writeFile(wb, `NGON_PHONE_SoKeToan_T12_2026.xlsx`);
+}
+
+function downloadBackupJson() {
+  const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `NGON_PHONE_Backup_${appData.currentDate.replace('/', '-')}_2026.json`;
+  a.click();
+}
+
+function resetDemoData() {
+  if (!confirm('Khôi phục lại dữ liệu mẫu gốc từ 01/12 đến 10/12?')) return;
+  appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  saveAppData();
+  renderAll();
+}
+
+// Khởi chạy
+renderAll();
 </script>
 </body>
 </html>
