@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#FFFFFF" />
-  <title>NGON PHONE — Hệ Thống Quản Lý Cửa Hàng (Light Pro v4 (Chuẩn Sổ T12))</title>
+  <title>NGON PHONE — Hệ Thống Quản Lý Cửa Hàng (Light Pro v4.1 Live Sync)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -155,6 +155,13 @@
       animation: pulseSoft 2.6s infinite ease-in-out;
     }
 
+    /* Đảm bảo modal ẩn hoàn toàn khỏi luồng sự kiện chuột/chạm khi đóng */
+    .modal-overlay.hidden {
+      display: none !important;
+      pointer-events: none !important;
+      visibility: hidden !important;
+    }
+
     @media print {
       body * { visibility: hidden; }
       #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
@@ -172,7 +179,7 @@
   <div class="mobile-app-shell" id="appRoot">
 
     <!-- ==================== LOGIN OVERLAY ==================== -->
-    <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+    <div id="loginScreen" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
       <div class="w-full max-w-[390px] bg-white rounded-3xl p-6 shadow-2xl border border-slate-200">
         <div class="flex flex-col items-center text-center mb-6">
           <div class="w-16 h-16 rounded-full brand-gradient flex flex-col items-center justify-center text-white shadow-lg shadow-rose-500/30 mb-3 relative">
@@ -215,24 +222,29 @@
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold tracking-wide">NGON PHONE</span>
             <span id="roleBadge" class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">ADMIN</span>
-            <span id="syncStatusBadge" class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[9px] font-bold">
+            <span id="syncStatusBadge" onclick="forceSyncNow()" title="Bấm để đồng bộ ngay" class="cursor-pointer inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[9px] font-bold">
               <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping"></span>Kết nối...
             </span>
           </div>
-          <div class="text-[11px] text-slate-500 font-medium mt-0.5">Sổ Quỹ & Kho Tháng 12/2026</div>
+          <div id="lastUpdatedSubtitle" class="text-[11px] text-slate-500 font-medium mt-0.5">Sổ Quỹ & Kho Tháng 12/2026</div>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <button onclick="openAiModal()" class="px-3 py-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-xs font-bold shadow-sm shadow-indigo-500/25 flex items-center gap-1 active:scale-95 transition">
+        <button type="button" onclick="openAiModal()" class="px-3 py-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-xs font-bold shadow-sm shadow-indigo-500/25 flex items-center gap-1 active:scale-95 transition">
           <span>✨</span>
           <span>Hỏi AI</span>
         </button>
-        <button onclick="logoutApp()" title="Đổi tài khoản" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold">
+        <button type="button" onclick="logoutApp()" title="Đổi tài khoản" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold">
           ⇄
         </button>
       </div>
     </header>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="liveToast" class="fixed top-16 left-1/2 -translate-x-1/2 z-40 px-3.5 py-2 rounded-full bg-slate-900/90 text-white text-[11px] font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+      Đã cập nhật dữ liệu mới
+    </div>
 
     <!-- ==================== MAIN SCROLLABLE CONTENT ==================== -->
     <main class="app-scroll-body px-4 pt-3 pb-24 space-y-4" id="mainContainer">
@@ -253,7 +265,7 @@
                 Đã tự động trừ tiền <b>treo CoD</b> & tiền <b>chờ máy POS</b>
               </p>
             </div>
-            <button onclick="triggerQuickCashAudit()" class="pulse-soft shrink-0 px-3 py-2 rounded-2xl brand-gradient text-white text-xs font-bold shadow-md shadow-rose-500/25 active:scale-95 transition">
+            <button type="button" onclick="triggerQuickCashAudit()" class="pulse-soft shrink-0 px-3 py-2 rounded-2xl brand-gradient text-white text-xs font-bold shadow-md shadow-rose-500/25 active:scale-95 transition">
               Kiểm Tra<br/>Tiền Tồn
             </button>
           </div>
@@ -283,19 +295,19 @@
               <span>🤖</span>
               <span>Hỏi Nhanh Trợ Lý Số Liệu AI</span>
             </div>
-            <button onclick="openAiModal()" class="text-[11px] font-bold text-indigo-600">Mở khung chat →</button>
+            <button type="button" onclick="openAiModal()" class="text-[11px] font-bold text-indigo-600">Mở khung chat →</button>
           </div>
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-            <button onclick="askAiPreset('kiểm tra tiền ngày 6/12 có đúng không ?')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-semibold border border-indigo-200/70">
+            <button type="button" onclick="askAiPreset('kiểm tra tiền ngày 6/12 có đúng không ?')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-semibold border border-indigo-200/70">
               ✓ Kiểm tra tiền 6/12
             </button>
-            <button onclick="askAiPreset('kho bao nhiêu máy ?')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">
+            <button type="button" onclick="askAiPreset('kho bao nhiêu máy ?')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">
               📱 Kho bao nhiêu máy?
             </button>
-            <button onclick="askAiPreset('tiền cod hiện tại bao nhiêu ?')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-semibold border border-amber-200/70">
+            <button type="button" onclick="askAiPreset('tiền cod hiện tại bao nhiêu ?')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-semibold border border-amber-200/70">
               🚚 Tiền CoD hiện tại?
             </button>
-            <button onclick="askAiPreset('máy nào hôm nay bán rồi ?')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-semibold border border-emerald-200/70">
+            <button type="button" onclick="askAiPreset('máy nào hôm nay bán rồi ?')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-semibold border border-emerald-200/70">
               🔥 Máy hôm nay bán rồi?
             </button>
           </div>
@@ -315,7 +327,7 @@
               <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Lũy Kế Tồn Quỹ Từng Ngày</h3>
               <p class="text-[11px] text-slate-400">Bấm vào ngày bất kỳ để kiểm tra chi tiết</p>
             </div>
-            <button onclick="openAiModal('kiểm tra toàn bộ các ngày có bị lệch tiền không ?')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">
+            <button type="button" onclick="openAiModal('kiểm tra toàn bộ các ngày có bị lệch tiền không ?')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">
               Đối soát tất cả
             </button>
           </div>
@@ -328,7 +340,7 @@
         <div class="card-light p-3.5 space-y-3">
           <div class="flex items-center justify-between">
             <div class="text-xs font-extrabold text-slate-700 uppercase">Chọn Ngày Làm Việc</div>
-            <button onclick="openAddDateModal()" class="admin-only px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold">
+            <button type="button" onclick="openAddDateModal()" class="admin-only px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold">
               + Thêm Ngày Mới
             </button>
           </div>
@@ -363,12 +375,12 @@
 
           <div class="flex items-center justify-between gap-2">
             <div class="flex gap-1 overflow-x-auto no-scrollbar" id="staffFilterRow">
-              <button onclick="setStaffFilter('ALL')" data-filter="ALL" class="staff-filter-btn px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold">Tất cả</button>
-              <button onclick="setStaffFilter('Khách Tuấn')" data-filter="Khách Tuấn" class="staff-filter-btn px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-bold">Khách Tuấn</button>
-              <button onclick="setStaffFilter('Khách C Hà')" data-filter="Khách C Hà" class="staff-filter-btn px-2.5 py-1 rounded-lg bg-pink-50 text-pink-700 text-[11px] font-bold">Khách C Hà</button>
-              <button onclick="setStaffFilter('Khách Khang')" data-filter="Khách Khang" class="staff-filter-btn px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-[11px] font-bold">Khách Khang</button>
+              <button type="button" onclick="setStaffFilter('ALL')" data-filter="ALL" class="staff-filter-btn px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold">Tất cả</button>
+              <button type="button" onclick="setStaffFilter('Khách Tuấn')" data-filter="Khách Tuấn" class="staff-filter-btn px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-bold">Khách Tuấn</button>
+              <button type="button" onclick="setStaffFilter('Khách C Hà')" data-filter="Khách C Hà" class="staff-filter-btn px-2.5 py-1 rounded-lg bg-pink-50 text-pink-700 text-[11px] font-bold">Khách C Hà</button>
+              <button type="button" onclick="setStaffFilter('Khách Khang')" data-filter="Khách Khang" class="staff-filter-btn px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-[11px] font-bold">Khách Khang</button>
             </div>
-            <button onclick="openTxModal()" class="admin-only shrink-0 px-3 py-1.5 rounded-xl brand-gradient text-white text-xs font-bold shadow-sm">
+            <button type="button" onclick="openTxModal()" class="admin-only shrink-0 px-3 py-1.5 rounded-xl brand-gradient text-white text-xs font-bold shadow-sm">
               + Thu / Chi
             </button>
           </div>
@@ -385,7 +397,7 @@
               <h3 class="text-xs font-extrabold uppercase text-slate-800">Kho Máy & Quản Lý IMEI</h3>
               <p id="invSummaryLine" class="text-[11px] text-slate-500 mt-0.5">Đang tải tồn kho...</p>
             </div>
-            <button onclick="openStockModal()" class="admin-only px-3 py-1.5 rounded-xl brand-gradient text-white text-xs font-bold shadow-sm">
+            <button type="button" onclick="openStockModal()" class="admin-only px-3 py-1.5 rounded-xl brand-gradient text-white text-xs font-bold shadow-sm">
               + Nhập Máy
             </button>
           </div>
@@ -412,7 +424,7 @@
               <div class="text-xs font-extrabold text-amber-800 uppercase">Đơn Treo CoD & Chờ Quẹt POS</div>
               <p class="text-[11px] text-slate-500 mt-0.5">Tiền chưa về quỹ thực tế cho đến khi bấm Tất Toán</p>
             </div>
-            <button onclick="openTxModal('COD')" class="admin-only px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold shadow-sm">
+            <button type="button" onclick="openTxModal('COD')" class="admin-only px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold shadow-sm">
               + Tạo Đơn CoD
             </button>
           </div>
@@ -444,7 +456,7 @@
               <p class="text-[11px] text-slate-500">Đầy đủ sheet Sổ Thu Chi, Kho IMEI, CoD/POS & Báo Cáo Thuế</p>
             </div>
           </div>
-          <button onclick="exportFullExcel()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md shadow-emerald-600/20 active:scale-98 transition">
+          <button type="button" onclick="exportFullExcel()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md shadow-emerald-600/20 active:scale-98 transition">
             ⬇️ Tải File Excel Tháng 12/2026 Ngay
           </button>
         </div>
@@ -477,10 +489,10 @@
         <div class="card-light p-4 space-y-2.5">
           <h3 class="text-xs font-extrabold uppercase text-slate-800">Sao Lưu & Đồng Bộ Đám Mây</h3>
           <div class="grid grid-cols-2 gap-2">
-            <button onclick="downloadBackupJson()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">
+            <button type="button" onclick="downloadBackupJson()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">
               💾 Lưu File Backup
             </button>
-            <button onclick="resetDemoData()" class="admin-only py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">
+            <button type="button" onclick="resetDemoData()" class="admin-only py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">
               ↺ Nạp Lại Dữ Liệu Gốc
             </button>
           </div>
@@ -491,31 +503,31 @@
 
     <!-- ==================== FIXED BOTTOM NAVIGATION (5 TABS) ==================== -->
     <nav class="bottom-nav-bar sticky bottom-0 z-30 px-2 pt-2 flex items-center justify-around">
-      <button onclick="switchTab('overview')" id="nav-overview" class="nav-item flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl text-rose-600 font-bold">
+      <button type="button" onclick="switchTab('overview')" id="nav-overview" class="nav-item flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl text-rose-600 font-bold">
         <span class="text-lg leading-none">🏠</span>
         <span class="text-[10px]">Tổng quan</span>
       </button>
-      <button onclick="switchTab('ledger')" id="nav-ledger" class="nav-item flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl text-slate-400 font-semibold">
+      <button type="button" onclick="switchTab('ledger')" id="nav-ledger" class="nav-item flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl text-slate-400 font-semibold">
         <span class="text-lg leading-none">📒</span>
         <span class="text-[10px]">Sổ Thu Chi</span>
       </button>
-      <button onclick="switchTab('inventory')" id="nav-inventory" class="nav-item flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl text-slate-400 font-semibold">
+      <button type="button" onclick="switchTab('inventory')" id="nav-inventory" class="nav-item flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl text-slate-400 font-semibold">
         <span class="text-lg leading-none">📱</span>
         <span class="text-[10px]">Kho IMEI</span>
       </button>
-      <button onclick="switchTab('cod')" id="nav-cod" class="nav-item flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl text-slate-400 font-semibold relative">
+      <button type="button" onclick="switchTab('cod')" id="nav-cod" class="nav-item flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl text-slate-400 font-semibold relative">
         <span class="text-lg leading-none">🚚</span>
         <span class="text-[10px]">CoD & POS</span>
         <span id="navCodBadge" class="hidden absolute top-0.5 right-1.5 w-4 h-4 rounded-full bg-amber-500 text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
       </button>
-      <button onclick="switchTab('tools')" id="nav-tools" class="nav-item flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl text-slate-400 font-semibold">
+      <button type="button" onclick="switchTab('tools')" id="nav-tools" class="nav-item flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl text-slate-400 font-semibold">
         <span class="text-lg leading-none">📊</span>
         <span class="text-[10px]">Thuế & Excel</span>
       </button>
     </nav>
 
     <!-- ==================== MODAL: TRỢ LÝ AI THÔNG MINH ==================== -->
-    <div id="aiModal" class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs hidden flex items-end sm:items-center justify-center">
+    <div id="aiModal" class="modal-overlay fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs hidden flex items-end sm:items-center justify-center">
       <div class="w-full max-w-[430px] h-[86dvh] bg-white rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
         <div class="px-4 py-3.5 bg-gradient-to-r from-indigo-600 to-blue-600 text-white flex items-center justify-between">
           <div class="flex items-center gap-2.5">
@@ -525,23 +537,23 @@
               <div class="text-[11px] text-indigo-100">Đối soát quỹ, kho IMEI, CoD/POS theo thời gian thực</div>
             </div>
           </div>
-          <button onclick="closeAiModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold">✕</button>
+          <button type="button" onclick="closeAiModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold">✕</button>
         </div>
 
         <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-          <button onclick="sendAiQuestion('kiểm tra tiền ngày 6/12 có đúng không ?')" class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:border-indigo-400">
+          <button type="button" onclick="sendAiQuestion('kiểm tra tiền ngày 6/12 có đúng không ?')" class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:border-indigo-400">
             Kiểm tra tiền 6/12?
           </button>
-          <button onclick="sendAiQuestion('kho bao nhiêu máy ?')" class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:border-indigo-400">
+          <button type="button" onclick="sendAiQuestion('kho bao nhiêu máy ?')" class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:border-indigo-400">
             Kho bao nhiêu máy?
           </button>
-          <button onclick="sendAiQuestion('tiền cod hiện tại bao nhiêu ?')" class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:border-indigo-400">
+          <button type="button" onclick="sendAiQuestion('tiền cod hiện tại bao nhiêu ?')" class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:border-indigo-400">
             Tiền CoD hiện tại?
           </button>
-          <button onclick="sendAiQuestion('máy nào hôm nay bán rồi ?')" class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:border-indigo-400">
+          <button type="button" onclick="sendAiQuestion('máy nào hôm nay bán rồi ?')" class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:border-indigo-400">
             Máy hôm nay bán rồi?
           </button>
-          <button onclick="sendAiQuestion('doanh số từng nhân viên ?')" class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:border-indigo-400">
+          <button type="button" onclick="sendAiQuestion('doanh số từng nhân viên ?')" class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:border-indigo-400">
             Doanh số Tuấn / C Hà / Khang
           </button>
         </div>
@@ -552,7 +564,7 @@
           <input id="aiInput" type="text" placeholder="Ví dụ: kiểm tra tiền 7/12, tìm máy Vivo, tiền POS..."
             class="flex-1 px-3.5 py-2.5 rounded-2xl bg-slate-100 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             onkeydown="if(event.key==='Enter') handleAiSubmit()" />
-          <button onclick="handleAiSubmit()" class="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">
+          <button type="button" onclick="handleAiSubmit()" class="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">
             Gửi
           </button>
         </div>
@@ -560,11 +572,11 @@
     </div>
 
     <!-- ==================== MODAL: THÊM / SỬA GIAO DỊCH ==================== -->
-    <div id="txModal" class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs hidden flex items-end sm:items-center justify-center">
+    <div id="txModal" class="modal-overlay fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs hidden flex items-end sm:items-center justify-center">
       <div class="w-full max-w-[430px] bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 max-h-[90dvh] overflow-y-auto">
         <div class="flex items-center justify-between mb-4">
           <h3 id="txModalTitle" class="text-base font-extrabold text-slate-900">Ghi Nhận Thu / Chi Mới</h3>
-          <button onclick="closeTxModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+          <button type="button" onclick="closeTxModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
         </div>
 
         <form id="txForm" onsubmit="saveTransaction(event)" class="space-y-3">
@@ -641,11 +653,11 @@
     </div>
 
     <!-- ==================== MODAL: NHẬP MÁY KHO IMEI ==================== -->
-    <div id="stockModal" class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs hidden flex items-end sm:items-center justify-center">
+    <div id="stockModal" class="modal-overlay fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs hidden flex items-end sm:items-center justify-center">
       <div class="w-full max-w-[430px] bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-extrabold text-slate-900">Nhập Máy Mới Vào Kho</h3>
-          <button onclick="closeStockModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+          <button type="button" onclick="closeStockModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
         </div>
         <form onsubmit="saveNewStock(event)" class="space-y-3">
           <div>
@@ -677,8 +689,30 @@
       </div>
     </div>
 
+    <!-- ==================== MODAL: THÊM NGÀY MỚI ==================== -->
+    <div id="addDateModal" class="modal-overlay fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs hidden flex items-center justify-center p-4">
+      <div class="w-full max-w-[360px] bg-white rounded-3xl p-5 shadow-2xl border border-slate-200">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-extrabold text-slate-900">Thêm Ngày Làm Việc Mới</h3>
+          <button type="button" onclick="closeAddDateModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
+        <form onsubmit="confirmAddNewDate(event)" class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Ngày mới (định dạng DD/MM)</label>
+            <input id="newDateInput" type="text" required placeholder="VD: 11/12"
+              class="mono-num w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-900 focus:outline-none focus:border-rose-500" />
+            <p class="text-[10px] text-slate-500 mt-1">Tồn đầu ngày mới sẽ tự động lấy bằng tồn cuối quỹ của ngày gần nhất.</p>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="closeAddDateModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Hủy</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl brand-gradient text-white text-xs font-extrabold">Tạo Ngày</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <!-- ==================== MODAL: PHIẾU BÁN HÀNG A5 / ZALO ==================== -->
-    <div id="receiptModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div id="receiptModal" class="modal-overlay fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden flex items-center justify-center p-4">
       <div class="w-full max-w-[390px] bg-white rounded-3xl p-5 shadow-2xl border border-slate-200">
         <div id="receiptPrintArea" class="border-2 border-slate-900 rounded-2xl p-4 space-y-2.5 text-xs">
           <div class="flex items-center justify-between border-b border-slate-200 pb-2">
@@ -703,9 +737,9 @@
           </div>
         </div>
         <div class="flex gap-2 mt-4">
-          <button onclick="closeReceiptModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Đóng</button>
-          <button onclick="copyReceiptText()" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Copy gửi Zalo</button>
-          <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">In Phiếu</button>
+          <button type="button" onclick="closeReceiptModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Đóng</button>
+          <button type="button" onclick="copyReceiptText()" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Copy gửi Zalo</button>
+          <button type="button" onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">In Phiếu</button>
         </div>
       </div>
     </div>
@@ -727,19 +761,35 @@ const firebaseConfig = {
 };
 
 let dbRef = null;
-let isApplyingRemoteUpdate = false;
+let clientSessionId = 'client_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now();
+let lastAppliedVersion = 0;
+let isSavingLocal = false;
+let pendingSaveTimer = null;
+
+function showToast(msg) {
+  const toast = document.getElementById('liveToast');
+  if (!toast) return;
+  toast.textContent = msg;
+  toast.classList.remove('opacity-0');
+  toast.classList.add('opacity-100');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => {
+    toast.classList.remove('opacity-100');
+    toast.classList.add('opacity-0');
+  }, 2200);
+}
 
 function updateSyncBadge(status, label) {
   const badge = document.getElementById('syncStatusBadge');
   if (!badge) return;
   if (status === 'online') {
-    badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold';
+    badge.className = 'cursor-pointer inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold';
     badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>${label || 'Live Sync'}`;
   } else if (status === 'syncing') {
-    badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[9px] font-bold';
+    badge.className = 'cursor-pointer inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[9px] font-bold';
     badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping"></span>${label || 'Đang đồng bộ...'}`;
   } else {
-    badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[9px] font-bold';
+    badge.className = 'cursor-pointer inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[9px] font-bold';
     badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>${label || 'Offline'}`;
   }
 }
@@ -757,8 +807,11 @@ try {
 
 // ==================== DỮ LIỆU CHUẨN THÁNG 12/2026 (NGON PHONE) ====================
 const STORAGE_KEY = 'NGON_PHONE_V4_EXACT_T12_DATA';
+const SESSION_ROLE_KEY = 'NGON_PHONE_ACTIVE_ROLE';
 
 const DEFAULT_DATA = {
+  "updatedAt": 1733846400000,
+  "updatedBy": "init",
   "currentDate": "10/12",
   "dates": [
     "01/12",
@@ -785,1052 +838,122 @@ const DEFAULT_DATA = {
     "10/12": 8341000
   },
   "transactions": [
-    {
-      "id": "t01",
-      "date": "01/12",
-      "type": "IN",
-      "desc": "Mi 15 Pro",
-      "amount": 9500000,
-      "cost": 0,
-      "staff": "Khách C Hà",
-      "method": "Tiền mặt / CK"
-    },
-    {
-      "id": "t02",
-      "date": "01/12",
-      "type": "IN",
-      "desc": "Mi 10s",
-      "amount": 3000000,
-      "cost": 0,
-      "staff": "Khách Tuấn",
-      "method": "Tiền mặt / CK"
-    },
-    {
-      "id": "t03",
-      "date": "01/12",
-      "type": "IN",
-      "desc": "Z60 Ultra",
-      "amount": 6200000,
-      "cost": 0,
-      "staff": "Khách Khang",
-      "method": "Tiền mặt / CK"
-    },
-    {
-      "id": "t04",
-      "date": "01/12",
-      "type": "IN",
-      "desc": "K90 Pro Max",
-      "amount": 11000000,
-      "cost": 0,
-      "staff": "Khách Tuấn",
-      "method": "Tiền mặt / CK"
-    },
-    {
-      "id": "t05",
-      "date": "01/12",
-      "type": "IN",
-      "desc": "XFold 6",
-      "amount": 25500000,
-      "cost": 0,
-      "staff": "Khách Tuấn",
-      "method": "Tiền mặt / CK"
-    },
-    {
-      "id": "t06",
-      "date": "01/12",
-      "type": "IN",
-      "desc": "Magic 6",
-      "amount": 6700000,
-      "cost": 0,
-      "staff": "Khách Tuấn",
-      "method": "Tiền mặt / CK"
-    },
-    {
-      "id": "t07",
-      "date": "01/12",
-      "type": "OUT",
-      "desc": "[Nhập máy] 17 Pro (Shop)",
-      "amount": 12200000,
-      "cost": 0,
-      "staff": "Cửa hàng",
-      "method": "Tiền mặt / Quỹ"
-    },
-    {
-      "id": "t08",
-      "date": "01/12",
-      "type": "OUT",
-      "desc": "[Nhập máy] iPhone 13 VN/A (ip 13 vna) (Shop)",
-      "amount": 6000000,
-      "cost": 0,
-      "staff": "Cửa hàng",
-      "method": "Tiền mặt / Quỹ"
-    },
-    {
-      "id": "t09",
-      "date": "01/12",
-      "type": "OUT",
-      "desc": "[Chuyển khoản đối tác] Chuyển khoản Thịnh",
-      "amount": 10800000,
-      "cost": 0,
-      "staff": "Cửa hàng",
-      "method": "Chuyển khoản"
-    },
-    {
-      "id": "t10",
-      "date": "01/12",
-      "type": "OUT",
-      "desc": "[Nhập máy] iQOO 15T (Shop)",
-      "amount": 11000000,
-      "cost": 0,
-      "staff": "Cửa hàng",
-      "method": "Tiền mặt / Quỹ"
-    },
-    {
-      "id": "t11",
-      "date": "01/12",
-      "type": "OUT",
-      "desc": "[Nhập máy] Magic 9 Super (Shop)",
-      "amount": 15000000,
-      "cost": 0,
-      "staff": "Cửa hàng",
-      "method": "Tiền mặt / Quỹ"
-    },
-    {
-      "id": "t12",
-      "date": "02/12",
-      "type": "IN",
-      "desc": "Vivo X100 Pro",
-      "amount": 6800000,
-      "cost": 0,
-      "staff": "Khách Tuấn",
-      "method": "Tiền mặt / CK"
-    },
-    {
-      "id": "t13",
-      "date": "02/12",
-      "type": "IN",
-      "desc": "iPad",
-      "amount": 1000000,
-      "cost": 0,
-      "staff": "Khách Tuấn",
-      "method": "Tiền mặt / CK"
-    },
-    {
-      "id": "t14",
-      "date": "02/12",
-      "type": "OUT",
-      "desc": "[Nhập máy] Find X8 (Dũng)",
-      "amount": 8400000,
-      "cost": 0,
-      "staff": "Cửa hàng",
-      "method": "Chuyển khoản (Dũng)"
-    },
-    {
-      "id": "t15",
-      "date": "02/12",
-      "type": "OUT",
-      "desc": "[Nhập máy] Mi 13 Ultra (Dũng)",
-      "amount": 6200000,
-      "cost": 0,
-      "staff": "Cửa hàng",
-      "method": "Chuyển khoản (Dũng)"
-    },
-    {
-      "id": "t16",
-      "date": "02/12",
-      "type": "OUT",
-      "desc": "[Nhập máy] Mi 17 (Shop)",
-      "amount": 11000000,
-      "cost": 0,
-      "staff": "Cửa hàng",
-      "method": "Tiền mặt / Quỹ"
-    },
-    {
-      "id": "t17",
-      "date": "02/12",
-      "type": "OUT",
-      "desc": "[Nhập máy] Redmagic 8s Pro (Hậu)",
-      "amount": 6000000,
-      "cost": 0,
-      "staff": "Cửa hàng",
-      "method": "Chuyển khoản (Hậu)"
-    },
-    {
-      "id": "t18",
-      "date": "02/12",
-      "type": "OUT",
-      "desc": "[Nhập máy] ROG 2 (Hậu)",
-      "amount": 1500000,
-      "cost": 0,
-      "staff": "Cửa hàng",
-      "method": "Chuyển khoản (Hậu)"
-    },
-    {
-      "id": "t19",
-      "date": "03/12",
-      "type": "IN",
-      "desc": "Mi 13 Ultra — Mi 13 Ultra (Khách Tuấn) — lãi +500k từ lô 02/12",
-      "amount": 6700000,
-      "cost": 6200000,
-      "staff": "Khách Tuấn",
-      "method": "Tiền mặt / CK"
-    },
-    {
-      "id": "t20",
-      "date": "03/12",
-      "type": "IN",
-      "desc": "Vivo X300 Pro",
-      "amount": 14800000,
-      "cost": 0,
-      "staff": "Khách Tuấn",
-      "method": "Tiền mặt / CK"
-    },
-    {
-      "id": "t21",
-      "date": "03/12",
-      "type": "IN",
-      "desc": "Turbo 4 Pro",
-      "amount": 6200000,
-      "cost": 0,
-      "staff": "Khách Tuấn",
-      "method": "Tiền mặt / CK"
-    },
-    {
-      "id": "t22",
-      "date": "03/12",
-      "type": "OUT",
-      "desc": "[Lương nhân viên] Lương Khang",
-      "amount": 4500000,
-      "cost": 0,
-      "staff": "Khách Khang",
-      "method": "Tiền mặt / CK"
-    },
-    {
-      "id": "t23",
-      "date": "03/12",
-      "type": "OUT",
-      "desc": "[Chi phí sửa chữa] Thay cam 14T Pro + X300 Pro (Sửa chữa)",
-      "amount": 100000,
-      "cost": 0,
-      "staff": "Cửa hàng",
-      "method": "Tiền mặt / Quỹ"
-    },
-    {
-      "id": "t24",
-      "date": "03/12",
-      "type": "OUT",
-      "desc": "[Nhập máy] iQOO 13 (Shop)",
-      "amount": 8500000,
-      "cost": 0,
-      "staff": "Cửa hàng",
-      "method": "Tiền mặt / Quỹ"
-    },
-    {
-      "id": "t25",
-      "date": "03/12",
-      "type": "OUT",
-      "desc": "[Nhập máy] K60 Pro (Thông)",
-      "amount": 3300000,
-      "cost": 0,
-      "staff": "Cửa hàng",
-      "method": "Tiền mặt / CK (Thông)"
-    },
-    {
-      "id": "t26",
-      "date": "04/12",
-      "type": "IN",
-      "desc": "Mi 13",
-      "amount": 4800000,
-      "cost": 0,
-      "staff": "Khách Tuấn",
-      "method": "Tiền mặt / CK"
-    },
-    {
-      "id": "t27",
-      "date": "04/12",
-      "type": "IN",
-      "desc": "Mi 14T Pro",
-      "amount": 6200000,
-      "cost": 0,
-      "staff": "Khách Khang",
-      "method": "Tiền mặt / CK"
-    },
-    {
-      "id": "t28",
-      "date": "04/12",
-      "type": "COD_DONE",
-      "desc": "Mi 17 Pro — Gửi CoD ngày 04/12 — tiền về quỹ ngày 06/12",
-      "amount": 13500000,
-      "cost": 0,
-      "staff": "Khách Tuấn",
-      "method": "Gửi CoD 04/12"
-    },
-    {
-      "id": "t29",
-      "date": "04/12",
-      "type": "COD_DONE",
-      "desc": "X100 Pro cam — Gửi CoD ngày 04/12 — tiền về quỹ ngày 06/12",
-      "amount": 7500000,
-      "cost": 0,
-      "staff": "Khách Tuấn",
-      "method": "Gửi CoD 04/12"
-    },
-    {
-      "id": "t30",
-      "date": "04/12",
-      "type": "OUT",
-      "desc": "[Nhập máy] 17 Ultra Leica (Khách)",
-      "amount": 19500000,
-      "cost": 0,
-      "staff": "Cửa hàng",
-      "method": "Tiền mặt / Quỹ"
-    },
-    {
-      "id": "t31",
-      "date": "05/12",
-      "type": "IN",
-      "desc": "K60 Pro — K60 Pro (Khách Tuấn) — lãi +500k từ lô Thông 03/12",
-      "amount": 3800000,
-      "cost": 3300000,
-      "staff": "Khách Tuấn",
-      "method": "Tiền mặt / CK"
-    },
-    {
-      "id": "t32",
-      "date": "05/12",
-      "type": "IN",
-      "desc": "Neo 9s Pro+",
-      "amount": 5900000,
-      "cost": 0,
-      "staff": "Khách Khang",
-      "method": "Tiền mặt / CK"
-    },
-    {
-      "id": "t33",
-      "date": "05/12",
-      "type": "IN",
-      "desc": "iQOO Z10 Pro+",
-      "amount": 7500000,
-      "cost": 0,
-      "staff": "Khách Khang",
-      "method": "Tiền mặt / CK"
-    },
-    {
-      "id": "t34",
-      "date": "05/12",
-      "type": "OUT",
-      "desc": "[Chuyển khoản khác] CK Phương Anh",
-      "amount": 300000,
-      "cost": 0,
-      "staff": "Cửa hàng",
-      "method": "Chuyển khoản"
-    },
-    {
-      "id": "t35",
-      "date": "05/12",
-      "type": "OUT",
-      "desc": "[Chuyển khoản nhầm / Chờ hoàn] CK nhầm C Hà (Chị Hà)",
-      "amount": 300000,
-      "cost": 0,
-      "staff": "Khách C Hà",
-      "method": "Chuyển khoản"
-    },
-    {
-      "id": "t36",
-      "date": "05/12",
-      "type": "OUT",
-      "desc": "[Nhập máy] K80 Ultra (Kim Thành)",
-      "amount": 7200000,
-      "cost": 0,
-      "staff": "Cửa hàng",
-      "method": "Tiền mặt / CK (Kim Thành)"
-    },
-    {
-      "id": "t37",
-      "date": "06/12",
-      "type": "IN",
-      "desc": "Mi 17 Pro — Tiền CoD Mi 17 Pro đơn 04/12 về quỹ (+13,5tr)",
-      "amount": 13500000,
-      "cost": 0,
-      "staff": "Khách Tuấn",
-      "method": "CoD đã xong"
-    },
-    {
-      "id": "t38",
-      "date": "06/12",
-      "type": "IN",
-      "desc": "X100 Pro cam — Tiền CoD X100 Pro cam đơn 04/12 về quỹ (+7,5tr)",
-      "amount": 7500000,
-      "cost": 0,
-      "staff": "Khách Tuấn",
-      "method": "CoD đã xong"
-    },
-    {
-      "id": "t39",
-      "date": "06/12",
-      "type": "IN",
-      "desc": "PDV POS 5022 — Khoản PDV POS 5022 (+250k)",
-      "amount": 250000,
-      "cost": 0,
-      "staff": "Cửa hàng",
-      "method": "POS 5022"
-    },
-    {
-      "id": "t40",
-      "date": "06/12",
-      "type": "POS",
-      "desc": "X200 Ultra 256GB — Đã quẹt máy POS 14,8tr — KHÔNG cộng vô tiền tồn quỹ",
-      "amount": 14800000,
-      "cost": 0,
-      "staff": "Khách Tuấn",
-      "method": "Quẹt máy POS"
-    },
-    {
-      "id": "t41",
-      "date": "06/12",
-      "type": "COD_DONE",
-      "desc": "Pura 90 Pro Max — Đơn CoD đang vận chuyển — chưa về tiền",
-      "amount": 18000000,
-      "cost": 0,
-      "staff": "Khách Tuấn",
-      "method": "Treo CoD vận chuyển"
-    },
-    {
-      "id": "t42",
-      "date": "07/12",
-      "type": "IN",
-      "desc": "ROG 2 — ROG 2 (Khách C Hà) — lô nhập từ Hậu 02/12 giá 1,5tr (lãi +700k)",
-      "amount": 2200000,
-      "cost": 1500000,
-      "staff": "Khách C Hà",
-      "method": "Tiền mặt / CK"
-    },
-    {
-      "id": "t43",
-      "date": "07/12",
-      "type": "OUT",
-      "desc": "[Chuyển khoản đối tác] CK Việt Dũng",
-      "amount": 34100000,
-      "cost": 0,
-      "staff": "Cửa hàng",
-      "method": "Chuyển khoản"
-    },
-    {
-      "id": "t44",
-      "date": "07/12",
-      "type": "OUT",
-      "desc": "[Nhập máy] iPhone 18 Pro Max Đen (Shop)",
-      "amount": 27000000,
-      "cost": 0,
-      "staff": "Cửa hàng",
-      "method": "Tiền mặt / Quỹ"
-    },
-    {
-      "id": "t45",
-      "date": "08/12",
-      "type": "IN",
-      "desc": "Redmi K80 Ultra 256GB — K80 Ultra (lãi +600k từ lô KimThành 7,2tr)",
-      "amount": 7800000,
-      "cost": 7200000,
-      "staff": "Khách Tuấn",
-      "method": "Tiền mặt / CK",
-      "stockId": "s35"
-    },
-    {
-      "id": "t46",
-      "date": "08/12",
-      "type": "IN",
-      "desc": "Mi 11 Ultra 256GB QTE — Mi 11 Ultra (lãi +300k từ lô Khách 3,4tr)",
-      "amount": 3700000,
-      "cost": 3400000,
-      "staff": "Khách Tuấn",
-      "method": "Tiền mặt / CK",
-      "stockId": "s49"
-    },
-    {
-      "id": "t47",
-      "date": "08/12",
-      "type": "IN",
-      "desc": "Realme GT 6 Đen — Realme GT6 (lỗ -200k từ lô Khách 5,5tr)",
-      "amount": 5300000,
-      "cost": 5500000,
-      "staff": "Khách Tuấn",
-      "method": "Tiền mặt / CK",
-      "stockId": "s33"
-    },
-    {
-      "id": "t48",
-      "date": "08/12",
-      "type": "OUT",
-      "desc": "[Sửa chữa] Sửa iPhone 12 Pro Max rớt nước (Bắp rang bơ)",
-      "amount": 1000000,
-      "cost": 0,
-      "staff": "Cửa hàng",
-      "method": "Tiền mặt / CK"
-    },
-    {
-      "id": "t49",
-      "date": "09/12",
-      "type": "IN",
-      "desc": "Pura 80 Ultra 16/512 QTE Vàng — Pura 80 Ultra (lãi +300k từ lô NghĩaBD 16,5tr)",
-      "amount": 16800000,
-      "cost": 16500000,
-      "staff": "Cửa hàng",
-      "method": "Tiền mặt / CK",
-      "stockId": "s24"
-    },
-    {
-      "id": "t50",
-      "date": "10/12",
-      "type": "IN",
-      "desc": "Pixel 9 QTE 128GB — Pixel 9 (lãi +500k từ lô NghĩaBD 8,5tr)",
-      "amount": 9000000,
-      "cost": 8500000,
-      "staff": "Khách Tuấn",
-      "method": "Tiền mặt / CK",
-      "stockId": "s36"
-    },
-    {
-      "id": "t51",
-      "date": "10/12",
-      "type": "IN",
-      "desc": "Find X8 — Find X8 (hòa vốn lô Dũng 02/12 giá 8,4tr)",
-      "amount": 8400000,
-      "cost": 8400000,
-      "staff": "Khách Tuấn",
-      "method": "Tiền mặt / CK"
-    },
-    {
-      "id": "t52",
-      "date": "10/12",
-      "type": "IN",
-      "desc": "Pura 90 Promax 18tr (CoD cũ về) — Tiền đơn CoD cũ (06/12) đã hoàn về quỹ ngày 10/12",
-      "amount": 18000000,
-      "cost": 0,
-      "staff": "Cửa hàng",
-      "method": "Tiền mặt / CK"
-    },
-    {
-      "id": "t53",
-      "date": "10/12",
-      "type": "OUT",
-      "desc": "[CK đối tác] CK Dũng",
-      "amount": 20900000,
-      "cost": 0,
-      "staff": "Cửa hàng",
-      "method": "Chuyển khoản"
-    }
+    { "id": "t01", "date": "01/12", "type": "IN", "desc": "Mi 15 Pro", "amount": 9500000, "cost": 0, "staff": "Khách C Hà", "method": "Tiền mặt / CK" },
+    { "id": "t02", "date": "01/12", "type": "IN", "desc": "Mi 10s", "amount": 3000000, "cost": 0, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
+    { "id": "t03", "date": "01/12", "type": "IN", "desc": "Z60 Ultra", "amount": 6200000, "cost": 0, "staff": "Khách Khang", "method": "Tiền mặt / CK" },
+    { "id": "t04", "date": "01/12", "type": "IN", "desc": "K90 Pro Max", "amount": 11000000, "cost": 0, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
+    { "id": "t05", "date": "01/12", "type": "IN", "desc": "XFold 6", "amount": 25500000, "cost": 0, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
+    { "id": "t06", "date": "01/12", "type": "IN", "desc": "Magic 6", "amount": 6700000, "cost": 0, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
+    { "id": "t07", "date": "01/12", "type": "OUT", "desc": "[Nhập máy] 17 Pro (Shop)", "amount": 12200000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / Quỹ" },
+    { "id": "t08", "date": "01/12", "type": "OUT", "desc": "[Nhập máy] iPhone 13 VN/A (ip 13 vna) (Shop)", "amount": 6000000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / Quỹ" },
+    { "id": "t09", "date": "01/12", "type": "OUT", "desc": "[Chuyển khoản đối tác] Chuyển khoản Thịnh", "amount": 10800000, "cost": 0, "staff": "Cửa hàng", "method": "Chuyển khoản" },
+    { "id": "t10", "date": "01/12", "type": "OUT", "desc": "[Nhập máy] iQOO 15T (Shop)", "amount": 11000000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / Quỹ" },
+    { "id": "t11", "date": "01/12", "type": "OUT", "desc": "[Nhập máy] Magic 9 Super (Shop)", "amount": 15000000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / Quỹ" },
+    { "id": "t12", "date": "02/12", "type": "IN", "desc": "Vivo X100 Pro", "amount": 6800000, "cost": 0, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
+    { "id": "t13", "date": "02/12", "type": "IN", "desc": "iPad", "amount": 1000000, "cost": 0, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
+    { "id": "t14", "date": "02/12", "type": "OUT", "desc": "[Nhập máy] Find X8 (Dũng)", "amount": 8400000, "cost": 0, "staff": "Cửa hàng", "method": "Chuyển khoản (Dũng)" },
+    { "id": "t15", "date": "02/12", "type": "OUT", "desc": "[Nhập máy] Mi 13 Ultra (Dũng)", "amount": 6200000, "cost": 0, "staff": "Cửa hàng", "method": "Chuyển khoản (Dũng)" },
+    { "id": "t16", "date": "02/12", "type": "OUT", "desc": "[Nhập máy] Mi 17 (Shop)", "amount": 11000000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / Quỹ" },
+    { "id": "t17", "date": "02/12", "type": "OUT", "desc": "[Nhập máy] Redmagic 8s Pro (Hậu)", "amount": 6000000, "cost": 0, "staff": "Cửa hàng", "method": "Chuyển khoản (Hậu)" },
+    { "id": "t18", "date": "02/12", "type": "OUT", "desc": "[Nhập máy] ROG 2 (Hậu)", "amount": 1500000, "cost": 0, "staff": "Cửa hàng", "method": "Chuyển khoản (Hậu)" },
+    { "id": "t19", "date": "03/12", "type": "IN", "desc": "Mi 13 Ultra — Mi 13 Ultra (Khách Tuấn) — lãi +500k từ lô 02/12", "amount": 6700000, "cost": 6200000, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
+    { "id": "t20", "date": "03/12", "type": "IN", "desc": "Vivo X300 Pro", "amount": 14800000, "cost": 0, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
+    { "id": "t21", "date": "03/12", "type": "IN", "desc": "Turbo 4 Pro", "amount": 6200000, "cost": 0, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
+    { "id": "t22", "date": "03/12", "type": "OUT", "desc": "[Lương nhân viên] Lương Khang", "amount": 4500000, "cost": 0, "staff": "Khách Khang", "method": "Tiền mặt / CK" },
+    { "id": "t23", "date": "03/12", "type": "OUT", "desc": "[Chi phí sửa chữa] Thay cam 14T Pro + X300 Pro (Sửa chữa)", "amount": 100000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / Quỹ" },
+    { "id": "t24", "date": "03/12", "type": "OUT", "desc": "[Nhập máy] iQOO 13 (Shop)", "amount": 8500000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / Quỹ" },
+    { "id": "t25", "date": "03/12", "type": "OUT", "desc": "[Nhập máy] K60 Pro (Thông)", "amount": 3300000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / CK (Thông)" },
+    { "id": "t26", "date": "04/12", "type": "IN", "desc": "Mi 13", "amount": 4800000, "cost": 0, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
+    { "id": "t27", "date": "04/12", "type": "IN", "desc": "Mi 14T Pro", "amount": 6200000, "cost": 0, "staff": "Khách Khang", "method": "Tiền mặt / CK" },
+    { "id": "t28", "date": "04/12", "type": "COD_DONE", "desc": "Mi 17 Pro — Gửi CoD ngày 04/12 — tiền về quỹ ngày 06/12", "amount": 13500000, "cost": 0, "staff": "Khách Tuấn", "method": "Gửi CoD 04/12" },
+    { "id": "t29", "date": "04/12", "type": "COD_DONE", "desc": "X100 Pro cam — Gửi CoD ngày 04/12 — tiền về quỹ ngày 06/12", "amount": 7500000, "cost": 0, "staff": "Khách Tuấn", "method": "Gửi CoD 04/12" },
+    { "id": "t30", "date": "04/12", "type": "OUT", "desc": "[Nhập máy] 17 Ultra Leica (Khách)", "amount": 19500000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / Quỹ" },
+    { "id": "t31", "date": "05/12", "type": "IN", "desc": "K60 Pro — K60 Pro (Khách Tuấn) — lãi +500k từ lô Thông 03/12", "amount": 3800000, "cost": 3300000, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
+    { "id": "t32", "date": "05/12", "type": "IN", "desc": "Neo 9s Pro+", "amount": 5900000, "cost": 0, "staff": "Khách Khang", "method": "Tiền mặt / CK" },
+    { "id": "t33", "date": "05/12", "type": "IN", "desc": "iQOO Z10 Pro+", "amount": 7500000, "cost": 0, "staff": "Khách Khang", "method": "Tiền mặt / CK" },
+    { "id": "t34", "date": "05/12", "type": "OUT", "desc": "[Chuyển khoản khác] CK Phương Anh", "amount": 300000, "cost": 0, "staff": "Cửa hàng", "method": "Chuyển khoản" },
+    { "id": "t35", "date": "05/12", "type": "OUT", "desc": "[Chuyển khoản nhầm / Chờ hoàn] CK nhầm C Hà (Chị Hà)", "amount": 300000, "cost": 0, "staff": "Khách C Hà", "method": "Chuyển khoản" },
+    { "id": "t36", "date": "05/12", "type": "OUT", "desc": "[Nhập máy] K80 Ultra (Kim Thành)", "amount": 7200000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / CK (Kim Thành)" },
+    { "id": "t37", "date": "06/12", "type": "IN", "desc": "Mi 17 Pro — Tiền CoD Mi 17 Pro đơn 04/12 về quỹ (+13,5tr)", "amount": 13500000, "cost": 0, "staff": "Khách Tuấn", "method": "CoD đã xong" },
+    { "id": "t38", "date": "06/12", "type": "IN", "desc": "X100 Pro cam — Tiền CoD X100 Pro cam đơn 04/12 về quỹ (+7,5tr)", "amount": 7500000, "cost": 0, "staff": "Khách Tuấn", "method": "CoD đã xong" },
+    { "id": "t39", "date": "06/12", "type": "IN", "desc": "PDV POS 5022 — Khoản PDV POS 5022 (+250k)", "amount": 250000, "cost": 0, "staff": "Cửa hàng", "method": "POS 5022" },
+    { "id": "t40", "date": "06/12", "type": "POS", "desc": "X200 Ultra 256GB — Đã quẹt máy POS 14,8tr — KHÔNG cộng vô tiền tồn quỹ", "amount": 14800000, "cost": 0, "staff": "Khách Tuấn", "method": "Quẹt máy POS" },
+    { "id": "t41", "date": "06/12", "type": "COD_DONE", "desc": "Pura 90 Pro Max — Đơn CoD đang vận chuyển — chưa về tiền", "amount": 18000000, "cost": 0, "staff": "Khách Tuấn", "method": "Treo CoD vận chuyển" },
+    { "id": "t42", "date": "07/12", "type": "IN", "desc": "ROG 2 — ROG 2 (Khách C Hà) — lô nhập từ Hậu 02/12 giá 1,5tr (lãi +700k)", "amount": 2200000, "cost": 1500000, "staff": "Khách C Hà", "method": "Tiền mặt / CK" },
+    { "id": "t43", "date": "07/12", "type": "OUT", "desc": "[Chuyển khoản đối tác] CK Việt Dũng", "amount": 34100000, "cost": 0, "staff": "Cửa hàng", "method": "Chuyển khoản" },
+    { "id": "t44", "date": "07/12", "type": "OUT", "desc": "[Nhập máy] iPhone 18 Pro Max Đen (Shop)", "amount": 27000000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / Quỹ" },
+    { "id": "t45", "date": "08/12", "type": "IN", "desc": "Redmi K80 Ultra 256GB — K80 Ultra (lãi +600k từ lô KimThành 7,2tr)", "amount": 7800000, "cost": 7200000, "staff": "Khách Tuấn", "method": "Tiền mặt / CK", "stockId": "s35" },
+    { "id": "t46", "date": "08/12", "type": "IN", "desc": "Mi 11 Ultra 256GB QTE — Mi 11 Ultra (lãi +300k từ lô Khách 3,4tr)", "amount": 3700000, "cost": 3400000, "staff": "Khách Tuấn", "method": "Tiền mặt / CK", "stockId": "s49" },
+    { "id": "t47", "date": "08/12", "type": "IN", "desc": "Realme GT 6 Đen — Realme GT6 (lỗ -200k từ lô Khách 5,5tr)", "amount": 5300000, "cost": 5500000, "staff": "Khách Tuấn", "method": "Tiền mặt / CK", "stockId": "s33" },
+    { "id": "t48", "date": "08/12", "type": "OUT", "desc": "[Sửa chữa] Sửa iPhone 12 Pro Max rớt nước (Bắp rang bơ)", "amount": 1000000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / CK" },
+    { "id": "t49", "date": "09/12", "type": "IN", "desc": "Pura 80 Ultra 16/512 QTE Vàng — Pura 80 Ultra (lãi +300k từ lô NghĩaBD 16,5tr)", "amount": 16800000, "cost": 16500000, "staff": "Cửa hàng", "method": "Tiền mặt / CK", "stockId": "s24" },
+    { "id": "t50", "date": "10/12", "type": "IN", "desc": "Pixel 9 QTE 128GB — Pixel 9 (lãi +500k từ lô NghĩaBD 8,5tr)", "amount": 9000000, "cost": 8500000, "staff": "Khách Tuấn", "method": "Tiền mặt / CK", "stockId": "s36" },
+    { "id": "t51", "date": "10/12", "type": "IN", "desc": "Find X8 — Find X8 (hòa vốn lô Dũng 02/12 giá 8,4tr)", "amount": 8400000, "cost": 8400000, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
+    { "id": "t52", "date": "10/12", "type": "IN", "desc": "Pura 90 Promax 18tr (CoD cũ về) — Tiền đơn CoD cũ (06/12) đã hoàn về quỹ ngày 10/12", "amount": 18000000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / CK" },
+    { "id": "t53", "date": "10/12", "type": "OUT", "desc": "[CK đối tác] CK Dũng", "amount": 20900000, "cost": 0, "staff": "Cửa hàng", "method": "Chuyển khoản" }
   ],
   "inventory": [
-    {
-      "id": "s01",
-      "name": "Iphone 13 VNA",
-      "imei": "354789232408625",
-      "cost": 6000000,
-      "source": "Khách",
-      "status": "IN_STOCK",
-      "note": "6000000"
-    },
-    {
-      "id": "s02",
-      "name": "Iphone 8",
-      "imei": "354789232406452",
-      "cost": 900000,
-      "source": "Khách",
-      "status": "IN_STOCK",
-      "note": "900000"
-    },
-    {
-      "id": "s03",
-      "name": "Iphone 8",
-      "imei": "354789230401183",
-      "cost": 900000,
-      "source": "Khách",
-      "status": "IN_STOCK",
-      "note": "900000"
-    },
-    {
-      "id": "s04",
-      "name": "Iphone 7",
-      "imei": "354765232887655",
-      "cost": 600000,
-      "source": "Khách",
-      "status": "IN_STOCK",
-      "note": "600000"
-    },
-    {
-      "id": "s05",
-      "name": "Iphone 15 Promax xanh",
-      "imei": "352033760552757",
-      "cost": 11200000,
-      "source": "NghĩaBD",
-      "status": "IN_STOCK",
-      "note": "11200000"
-    },
-    {
-      "id": "s06",
-      "name": "Iphone 14 Promax tím",
-      "imei": "358057915260127",
-      "cost": 9000000,
-      "source": "Khách",
-      "status": "IN_STOCK",
-      "note": "9000000"
-    },
-    {
-      "id": "s07",
-      "name": "Iphone 14 Promax tím",
-      "imei": "Chưa ghi IMEI",
-      "cost": 0,
-      "source": "Chưa ghi nguồn",
-      "status": "IN_STOCK",
-      "note": "0"
-    },
-    {
-      "id": "s08",
-      "name": "iphone 14 plus xanh",
-      "imei": "Chưa ghi IMEI",
-      "cost": 0,
-      "source": "Chưa ghi nguồn",
-      "status": "IN_STOCK",
-      "note": "0"
-    },
-    {
-      "id": "s09",
-      "name": "iphone 13 Trắng VNA",
-      "imei": "Chưa ghi IMEI",
-      "cost": 0,
-      "source": "Chưa ghi nguồn",
-      "status": "IN_STOCK",
-      "note": "0"
-    },
-    {
-      "id": "s10",
-      "name": "Iphone 14 Promax đen",
-      "imei": "350636597227856",
-      "cost": 8500000,
-      "source": "Khách",
-      "status": "IN_STOCK",
-      "note": "8500000"
-    },
-    {
-      "id": "s11",
-      "name": "Iphone 16 Promax vàng CH/A",
-      "imei": "351166043566615",
-      "cost": 0,
-      "source": "Dũng",
-      "status": "IN_STOCK",
-      "note": "0"
-    },
-    {
-      "id": "s12",
-      "name": "Iphone 17 Promax ZP cam",
-      "imei": "356889616243917",
-      "cost": 25000000,
-      "source": "NghĩaBD",
-      "status": "IN_STOCK",
-      "note": "25000000"
-    },
-    {
-      "id": "s13",
-      "name": "Iphone 18 Promax Lock đen",
-      "imei": "Chưa ghi IMEI",
-      "cost": 0,
-      "source": "Chưa ghi nguồn",
-      "status": "IN_STOCK",
-      "note": "0"
-    },
-    {
-      "id": "s14",
-      "name": "Iphone 12 promax lock màn lô hư tùm lum",
-      "imei": "354741668485411",
-      "cost": 2600000,
-      "source": "Huy",
-      "status": "IN_STOCK",
-      "note": "2600000"
-    },
-    {
-      "id": "s15",
-      "name": "S25 Ultra SSVN",
-      "imei": "354237927552307",
-      "cost": 15000000,
-      "source": "NghĩaBD",
-      "status": "IN_STOCK",
-      "note": "15000000"
-    },
-    {
-      "id": "s16",
-      "name": "Honor Magic 7 Pro 16/512",
-      "imei": "865913070512866",
-      "cost": 10400000,
-      "source": "Dũng",
-      "status": "IN_STOCK",
-      "note": "10400000"
-    },
-    {
-      "id": "s17",
-      "name": "Honor Magic 8 pro 16/512",
-      "imei": "860334082265077",
-      "cost": 15000000,
-      "source": "Khách",
-      "status": "IN_STOCK",
-      "note": "15000000"
-    },
-    {
-      "id": "s18",
-      "name": "Honor Magic 9 Promax 256GB",
-      "imei": "861089081188113",
-      "cost": 22500000,
-      "source": "NghĩaBD",
-      "status": "IN_STOCK",
-      "note": "22500000"
-    },
-    {
-      "id": "s19",
-      "name": "Vivo X100 Ultra 16/512",
-      "imei": "863046076803450",
-      "cost": 9500000,
-      "source": "Khách",
-      "status": "IN_STOCK",
-      "note": "9500000"
-    },
-    {
-      "id": "s20",
-      "name": "Xiaomi 14 16/12",
-      "imei": "864795068531987",
-      "cost": 6200000,
-      "source": "Dũng",
-      "status": "IN_STOCK",
-      "note": "6200000"
-    },
-    {
-      "id": "s21",
-      "name": "Honor WinRT 256GB Trắng",
-      "imei": "865864085713256",
-      "cost": 9000000,
-      "source": "Khách",
-      "status": "IN_STOCK",
-      "note": "9000000"
-    },
-    {
-      "id": "s22",
-      "name": "Honor WinRT 256GB Trắng",
-      "imei": "865864086040055",
-      "cost": 9500000,
-      "source": "Khách",
-      "status": "IN_STOCK",
-      "note": "9500000"
-    },
-    {
-      "id": "s23",
-      "name": "Vivo X100 12/256 cam",
-      "imei": "862201074371635",
-      "cost": 6200000,
-      "source": "NgânMinh",
-      "status": "IN_STOCK",
-      "note": "6200000"
-    },
-    {
-      "id": "s24",
-      "name": "Pura 80Ultra 16/512 QTE Vàng",
-      "imei": "860337070294850",
-      "cost": 16500000,
-      "source": "NghĩaBD",
-      "status": "SOLD",
-      "note": "0"
-    },
-    {
-      "id": "s25",
-      "name": "Pura 90 Promax 256GB",
-      "imei": "862875087584134",
-      "cost": 17400000,
-      "source": "Dũng",
-      "status": "IN_STOCK",
-      "note": "17400000"
-    },
-    {
-      "id": "s26",
-      "name": "Mi 14 Pro 256GB Trắng",
-      "imei": "99002099071305",
-      "cost": 6000000,
-      "source": "Dũng",
-      "status": "IN_STOCK",
-      "note": "6000000"
-    },
-    {
-      "id": "s27",
-      "name": "Mi 17 Ultra Leica 16/512 đen",
-      "imei": "863072081068111",
-      "cost": 19500000,
-      "source": "Khách",
-      "status": "IN_STOCK",
-      "note": "19500000"
-    },
-    {
-      "id": "s28",
-      "name": "IQOO 15T 256GB Trắng",
-      "imei": "865654083049856",
-      "cost": 11000000,
-      "source": "Khách",
-      "status": "IN_STOCK",
-      "note": "11000000"
-    },
-    {
-      "id": "s29",
-      "name": "Xiaomi 12S Ultra 256GB",
-      "imei": "869013064011256",
-      "cost": 4100000,
-      "source": "Dũng",
-      "status": "IN_STOCK",
-      "note": "4100000"
-    },
-    {
-      "id": "s30",
-      "name": "Xiaomi Mi 15 QTE 256GB",
-      "imei": "862741076988027",
-      "cost": 8300000,
-      "source": "Khách",
-      "status": "IN_STOCK",
-      "note": "8300000"
-    },
-    {
-      "id": "s31",
-      "name": "Xiaomi 14 Ultra 16/512 QTE",
-      "imei": "860136060934503",
-      "cost": 9000000,
-      "source": "Khách",
-      "status": "IN_STOCK",
-      "note": "9000000"
-    },
-    {
-      "id": "s32",
-      "name": "Mi 14 Ultra 256GB QTE",
-      "imei": "860136060650372",
-      "cost": 9000000,
-      "source": "Khách",
-      "status": "IN_STOCK",
-      "note": "9000000"
-    },
-    {
-      "id": "s33",
-      "name": "Realme GT 6 Đen",
-      "imei": "864290074651292",
-      "cost": 5500000,
-      "source": "Khách",
-      "status": "SOLD",
-      "note": "0"
-    },
-    {
-      "id": "s34",
-      "name": "Honor Magic 6 Pro 256GB Đen",
-      "imei": "867132069804964",
-      "cost": 6800000,
-      "source": "Huy",
-      "status": "IN_STOCK",
-      "note": "6800000"
-    },
-    {
-      "id": "s35",
-      "name": "Redmi K80 Ultra 256GB",
-      "imei": "865787085431324",
-      "cost": 7200000,
-      "source": "KimThành",
-      "status": "SOLD",
-      "note": "0"
-    },
-    {
-      "id": "s36",
-      "name": "Pixel 9 QTE 128GB",
-      "imei": "355624191825460",
-      "cost": 8500000,
-      "source": "NghĩaBD",
-      "status": "SOLD",
-      "note": "0"
-    },
-    {
-      "id": "s37",
-      "name": "Mi 17 256GB ND",
-      "imei": "862157071024728",
-      "cost": 11000000,
-      "source": "Khách",
-      "status": "IN_STOCK",
-      "note": "11000000"
-    },
-    {
-      "id": "s38",
-      "name": "Mi 17 Pro",
-      "imei": "862763082573387",
-      "cost": 12200000,
-      "source": "NghĩaBD",
-      "status": "IN_STOCK",
-      "note": "12200000"
-    },
-    {
-      "id": "s39",
-      "name": "Mi 17 Promax",
-      "imei": "865221071078980",
-      "cost": 15500000,
-      "source": "Dũng",
-      "status": "IN_STOCK",
-      "note": "15500000"
-    },
-    {
-      "id": "s40",
-      "name": "Remi 17 CH",
-      "imei": "86690508376556",
-      "cost": 4000000,
-      "source": "Khách",
-      "status": "IN_STOCK",
-      "note": "4000000"
-    },
-    {
-      "id": "s41",
-      "name": "Samsung S23FE",
-      "imei": "350389910804221",
-      "cost": 4000000,
-      "source": "Cường",
-      "status": "IN_STOCK",
-      "note": "4000000"
-    },
-    {
-      "id": "s42",
-      "name": "IQOO 12",
-      "imei": "861004066882879",
-      "cost": 7300000,
-      "source": "NgọcTrắng",
-      "status": "IN_STOCK",
-      "note": "7300000"
-    },
-    {
-      "id": "s43",
-      "name": "IQOO 13",
-      "imei": "867122076940216",
-      "cost": 8500000,
-      "source": "Khách",
-      "status": "IN_STOCK",
-      "note": "8500000"
-    },
-    {
-      "id": "s44",
-      "name": "K100 Pro 256GB Đỏ",
-      "imei": "867936982925527",
-      "cost": 11700000,
-      "source": "MLýHồngHoàng",
-      "status": "IN_STOCK",
-      "note": "11700000"
-    },
-    {
-      "id": "s45",
-      "name": "Mate 50 Pro đen 256GB",
-      "imei": "866215069073242",
-      "cost": 3300000,
-      "source": "Hậu",
-      "status": "IN_STOCK",
-      "note": "3300000"
-    },
-    {
-      "id": "s46",
-      "name": "Honor Win 12/512 xanh",
-      "imei": "868247081450403",
-      "cost": 13200000,
-      "source": "PhúThịnh",
-      "status": "IN_STOCK",
-      "note": "13200000"
-    },
-    {
-      "id": "s47",
-      "name": "Mi 13 256GB ND Đen",
-      "imei": "868947065367040",
-      "cost": 4100000,
-      "source": "Dũng",
-      "status": "IN_STOCK",
-      "note": "4100000"
-    },
-    {
-      "id": "s48",
-      "name": "Find X6 Pro 256GB",
-      "imei": "866727064047898",
-      "cost": 6200000,
-      "source": "Dũng",
-      "status": "IN_STOCK",
-      "note": "6200000"
-    },
-    {
-      "id": "s49",
-      "name": "Mi 11 Ultra 256GB QTE",
-      "imei": "867869055210397",
-      "cost": 3400000,
-      "source": "Khách",
-      "status": "SOLD",
-      "note": "0"
-    },
-    {
-      "id": "s50",
-      "name": "Realme GT 8 Pro 256GB Trắng",
-      "imei": "8616230",
-      "cost": 12800000,
-      "source": "NghĩaBD",
-      "status": "IN_STOCK",
-      "note": "12800000"
-    },
-    {
-      "id": "s51",
-      "name": "RedMagic 8sPro 256GB",
-      "imei": "27011318651550",
-      "cost": 6000000,
-      "source": "Hậu",
-      "status": "IN_STOCK",
-      "note": "6000000"
-    },
-    {
-      "id": "s52",
-      "name": "Oppo Find N",
-      "imei": "860596053892077",
-      "cost": 2700000,
-      "source": "Hậu",
-      "status": "IN_STOCK",
-      "note": "2700000"
-    },
-    {
-      "id": "s53",
-      "name": "Honor Magic 9 Super",
-      "imei": "865913082582832",
-      "cost": 15000000,
-      "source": "Khách",
-      "status": "IN_STOCK",
-      "note": "15000000"
-    },
-    {
-      "id": "s54",
-      "name": "Vivo X100 Pro 16/512 đen",
-      "imei": "869614076779998",
-      "cost": 0,
-      "source": "NgânMinh",
-      "status": "IN_STOCK",
-      "note": "0"
-    },
-    {
-      "id": "s55",
-      "name": "Vivo X200 Ultra 16/512 đỏ",
-      "imei": "865640074272615",
-      "cost": 16400000,
-      "source": "NghĩaBD",
-      "status": "IN_STOCK",
-      "note": "16400000"
-    },
-    {
-      "id": "s56",
-      "name": "TurBo 3 ND",
-      "imei": "86973070332645",
-      "cost": 3800000,
-      "source": "Khách",
-      "status": "IN_STOCK",
-      "note": "3800000"
-    }
+    { "id": "s01", "name": "Iphone 13 VNA", "imei": "354789232408625", "cost": 6000000, "source": "Khách", "status": "IN_STOCK", "note": "6000000" },
+    { "id": "s02", "name": "Iphone 8", "imei": "354789232406452", "cost": 900000, "source": "Khách", "status": "IN_STOCK", "note": "900000" },
+    { "id": "s03", "name": "Iphone 8", "imei": "354789230401183", "cost": 900000, "source": "Khách", "status": "IN_STOCK", "note": "900000" },
+    { "id": "s04", "name": "Iphone 7", "imei": "354765232887655", "cost": 600000, "source": "Khách", "status": "IN_STOCK", "note": "600000" },
+    { "id": "s05", "name": "Iphone 15 Promax xanh", "imei": "352033760552757", "cost": 11200000, "source": "NghĩaBD", "status": "IN_STOCK", "note": "11200000" },
+    { "id": "s06", "name": "Iphone 14 Promax tím", "imei": "358057915260127", "cost": 9000000, "source": "Khách", "status": "IN_STOCK", "note": "9000000" },
+    { "id": "s07", "name": "Iphone 14 Promax tím", "imei": "Chưa ghi IMEI", "cost": 0, "source": "Chưa ghi nguồn", "status": "IN_STOCK", "note": "0" },
+    { "id": "s08", "name": "iphone 14 plus xanh", "imei": "Chưa ghi IMEI", "cost": 0, "source": "Chưa ghi nguồn", "status": "IN_STOCK", "note": "0" },
+    { "id": "s09", "name": "iphone 13 Trắng VNA", "imei": "Chưa ghi IMEI", "cost": 0, "source": "Chưa ghi nguồn", "status": "IN_STOCK", "note": "0" },
+    { "id": "s10", "name": "Iphone 14 Promax đen", "imei": "350636597227856", "cost": 8500000, "source": "Khách", "status": "IN_STOCK", "note": "8500000" },
+    { "id": "s11", "name": "Iphone 16 Promax vàng CH/A", "imei": "351166043566615", "cost": 0, "source": "Dũng", "status": "IN_STOCK", "note": "0" },
+    { "id": "s12", "name": "Iphone 17 Promax ZP cam", "imei": "356889616243917", "cost": 25000000, "source": "NghĩaBD", "status": "IN_STOCK", "note": "25000000" },
+    { "id": "s13", "name": "Iphone 18 Promax Lock đen", "imei": "Chưa ghi IMEI", "cost": 0, "source": "Chưa ghi nguồn", "status": "IN_STOCK", "note": "0" },
+    { "id": "s14", "name": "Iphone 12 promax lock màn lô hư tùm lum", "imei": "354741668485411", "cost": 2600000, "source": "Huy", "status": "IN_STOCK", "note": "2600000" },
+    { "id": "s15", "name": "S25 Ultra SSVN", "imei": "354237927552307", "cost": 15000000, "source": "NghĩaBD", "status": "IN_STOCK", "note": "15000000" },
+    { "id": "s16", "name": "Honor Magic 7 Pro 16/512", "imei": "865913070512866", "cost": 10400000, "source": "Dũng", "status": "IN_STOCK", "note": "10400000" },
+    { "id": "s17", "name": "Honor Magic 8 pro 16/512", "imei": "860334082265077", "cost": 15000000, "source": "Khách", "status": "IN_STOCK", "note": "15000000" },
+    { "id": "s18", "name": "Honor Magic 9 Promax 256GB", "imei": "861089081188113", "cost": 22500000, "source": "NghĩaBD", "status": "IN_STOCK", "note": "22500000" },
+    { "id": "s19", "name": "Vivo X100 Ultra 16/512", "imei": "863046076803450", "cost": 9500000, "source": "Khách", "status": "IN_STOCK", "note": "9500000" },
+    { "id": "s20", "name": "Xiaomi 14 16/12", "imei": "864795068531987", "cost": 6200000, "source": "Dũng", "status": "IN_STOCK", "note": "6200000" },
+    { "id": "s21", "name": "Honor WinRT 256GB Trắng", "imei": "865864085713256", "cost": 9000000, "source": "Khách", "status": "IN_STOCK", "note": "9000000" },
+    { "id": "s22", "name": "Honor WinRT 256GB Trắng", "imei": "865864086040055", "cost": 9500000, "source": "Khách", "status": "IN_STOCK", "note": "9500000" },
+    { "id": "s23", "name": "Vivo X100 12/256 cam", "imei": "862201074371635", "cost": 6200000, "source": "NgânMinh", "status": "IN_STOCK", "note": "6200000" },
+    { "id": "s24", "name": "Pura 80Ultra 16/512 QTE Vàng", "imei": "860337070294850", "cost": 16500000, "source": "NghĩaBD", "status": "SOLD", "note": "0" },
+    { "id": "s25", "name": "Pura 90 Promax 256GB", "imei": "862875087584134", "cost": 17400000, "source": "Dũng", "status": "IN_STOCK", "note": "17400000" },
+    { "id": "s26", "name": "Mi 14 Pro 256GB Trắng", "imei": "99002099071305", "cost": 6000000, "source": "Dũng", "status": "IN_STOCK", "note": "6000000" },
+    { "id": "s27", "name": "Mi 17 Ultra Leica 16/512 đen", "imei": "863072081068111", "cost": 19500000, "source": "Khách", "status": "IN_STOCK", "note": "19500000" },
+    { "id": "s28", "name": "IQOO 15T 256GB Trắng", "imei": "865654083049856", "cost": 11000000, "source": "Khách", "status": "IN_STOCK", "note": "11000000" },
+    { "id": "s29", "name": "Xiaomi 12S Ultra 256GB", "imei": "869013064011256", "cost": 4100000, "source": "Dũng", "status": "IN_STOCK", "note": "4100000" },
+    { "id": "s30", "name": "Xiaomi Mi 15 QTE 256GB", "imei": "862741076988027", "cost": 8300000, "source": "Khách", "status": "IN_STOCK", "note": "8300000" },
+    { "id": "s31", "name": "Xiaomi 14 Ultra 16/512 QTE", "imei": "860136060934503", "cost": 9000000, "source": "Khách", "status": "IN_STOCK", "note": "9000000" },
+    { "id": "s32", "name": "Mi 14 Ultra 256GB QTE", "imei": "860136060650372", "cost": 9000000, "source": "Khách", "status": "IN_STOCK", "note": "9000000" },
+    { "id": "s33", "name": "Realme GT 6 Đen", "imei": "864290074651292", "cost": 5500000, "source": "Khách", "status": "SOLD", "note": "0" },
+    { "id": "s34", "name": "Honor Magic 6 Pro 256GB Đen", "imei": "867132069804964", "cost": 6800000, "source": "Huy", "status": "IN_STOCK", "note": "6800000" },
+    { "id": "s35", "name": "Redmi K80 Ultra 256GB", "imei": "865787085431324", "cost": 7200000, "source": "KimThành", "status": "SOLD", "note": "0" },
+    { "id": "s36", "name": "Pixel 9 QTE 128GB", "imei": "355624191825460", "cost": 8500000, "source": "NghĩaBD", "status": "SOLD", "note": "0" },
+    { "id": "s37", "name": "Mi 17 256GB ND", "imei": "862157071024728", "cost": 11000000, "source": "Khách", "status": "IN_STOCK", "note": "11000000" },
+    { "id": "s38", "name": "Mi 17 Pro", "imei": "862763082573387", "cost": 12200000, "source": "NghĩaBD", "status": "IN_STOCK", "note": "12200000" },
+    { "id": "s39", "name": "Mi 17 Promax", "imei": "865221071078980", "cost": 15500000, "source": "Dũng", "status": "IN_STOCK", "note": "15500000" },
+    { "id": "s40", "name": "Remi 17 CH", "imei": "86690508376556", "cost": 4000000, "source": "Khách", "status": "IN_STOCK", "note": "4000000" },
+    { "id": "s41", "name": "Samsung S23FE", "imei": "350389910804221", "cost": 4000000, "source": "Cường", "status": "IN_STOCK", "note": "4000000" },
+    { "id": "s42", "name": "IQOO 12", "imei": "861004066882879", "cost": 7300000, "source": "NgọcTrắng", "status": "IN_STOCK", "note": "7300000" },
+    { "id": "s43", "name": "IQOO 13", "imei": "867122076940216", "cost": 8500000, "source": "Khách", "status": "IN_STOCK", "note": "8500000" },
+    { "id": "s44", "name": "K100 Pro 256GB Đỏ", "imei": "867936982925527", "cost": 11700000, "source": "MLýHồngHoàng", "status": "IN_STOCK", "note": "11700000" },
+    { "id": "s45", "name": "Mate 50 Pro đen 256GB", "imei": "866215069073242", "cost": 3300000, "source": "Hậu", "status": "IN_STOCK", "note": "3300000" },
+    { "id": "s46", "name": "Honor Win 12/512 xanh", "imei": "868247081450403", "cost": 13200000, "source": "PhúThịnh", "status": "IN_STOCK", "note": "13200000" },
+    { "id": "s47", "name": "Mi 13 256GB ND Đen", "imei": "868947065367040", "cost": 4100000, "source": "Dũng", "status": "IN_STOCK", "note": "4100000" },
+    { "id": "s48", "name": "Find X6 Pro 256GB", "imei": "866727064047898", "cost": 6200000, "source": "Dũng", "status": "IN_STOCK", "note": "6200000" },
+    { "id": "s49", "name": "Mi 11 Ultra 256GB QTE", "imei": "867869055210397", "cost": 3400000, "source": "Khách", "status": "SOLD", "note": "0" },
+    { "id": "s50", "name": "Realme GT 8 Pro 256GB Trắng", "imei": "8616230", "cost": 12800000, "source": "NghĩaBD", "status": "IN_STOCK", "note": "12800000" },
+    { "id": "s51", "name": "RedMagic 8sPro 256GB", "imei": "27011318651550", "cost": 6000000, "source": "Hậu", "status": "IN_STOCK", "note": "6000000" },
+    { "id": "s52", "name": "Oppo Find N", "imei": "860596053892077", "cost": 2700000, "source": "Hậu", "status": "IN_STOCK", "note": "2700000" },
+    { "id": "s53", "name": "Honor Magic 9 Super", "imei": "865913082582832", "cost": 15000000, "source": "Khách", "status": "IN_STOCK", "note": "15000000" },
+    { "id": "s54", "name": "Vivo X100 Pro 16/512 đen", "imei": "869614076779998", "cost": 0, "source": "NgânMinh", "status": "IN_STOCK", "note": "0" },
+    { "id": "s55", "name": "Vivo X200 Ultra 16/512 đỏ", "imei": "865640074272615", "cost": 16400000, "source": "NghĩaBD", "status": "IN_STOCK", "note": "16400000" },
+    { "id": "s56", "name": "TurBo 3 ND", "imei": "86973070332645", "cost": 3800000, "source": "Khách", "status": "IN_STOCK", "note": "3800000" }
   ]
 };
 
 let appData = loadAppData();
-let currentRole = 'admin';
+let currentRole = localStorage.getItem(SESSION_ROLE_KEY) || '';
 let activeTab = 'overview';
 let staffFilter = 'ALL';
 
@@ -1838,6 +961,8 @@ function normalizeAppData(raw) {
   const base = JSON.parse(JSON.stringify(DEFAULT_DATA));
   if (!raw || typeof raw !== 'object') return base;
   return {
+    updatedAt: Number(raw.updatedAt || Date.now()),
+    updatedBy: raw.updatedBy || 'remote',
     currentDate: raw.currentDate || base.currentDate,
     dates: Array.isArray(raw.dates) && raw.dates.length ? raw.dates : base.dates,
     openingBalances: raw.openingBalances || base.openingBalances,
@@ -1854,43 +979,151 @@ function loadAppData() {
   return JSON.parse(JSON.stringify(DEFAULT_DATA));
 }
 
-function saveAppData() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-  if (!isApplyingRemoteUpdate && dbRef && currentRole === 'admin') {
-    updateSyncBadge('syncing', 'Đang lưu...');
-    dbRef.set(appData)
-      .then(() => updateSyncBadge('online', 'Live Sync'))
+// Đảm bảo đóng sạch mọi modal overlay để không bao giờ bị đứng khung hình
+function closeAllModals() {
+  ['aiModal', 'txModal', 'stockModal', 'addDateModal', 'receiptModal'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  });
+  document.body.style.overflow = '';
+}
+
+function updateLastSyncSubtitle(ts) {
+  const el = document.getElementById('lastUpdatedSubtitle');
+  if (!el) return;
+  if (!ts) {
+    el.textContent = 'Sổ Quỹ & Kho Tháng 12/2026';
+    return;
+  }
+  const d = new Date(ts);
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  const ss = String(d.getSeconds()).padStart(2, '0');
+  el.textContent = `Cập nhật lúc ${hh}:${mm}:${ss} • Sổ T12/2026`;
+}
+
+// Ghi dữ liệu bất đồng bộ (non-blocking) lên Firebase để không khóa luồng UI
+function saveAppData(toastText = '✓ Đã lưu & đồng bộ') {
+  const now = Date.now();
+  appData.updatedAt = now;
+  appData.updatedBy = clientSessionId;
+  lastAppliedVersion = now;
+
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+  } catch (e) {}
+
+  updateLastSyncSubtitle(now);
+
+  if (!dbRef || currentRole !== 'admin') return;
+
+  isSavingLocal = true;
+  updateSyncBadge('syncing', 'Đang lưu...');
+
+  clearTimeout(pendingSaveTimer);
+  pendingSaveTimer = setTimeout(() => {
+    const payload = JSON.parse(JSON.stringify(appData));
+    dbRef.set(payload)
+      .then(() => {
+        isSavingLocal = false;
+        updateSyncBadge('online', 'Live Sync');
+        if (toastText) showToast(toastText);
+      })
       .catch((err) => {
+        isSavingLocal = false;
         console.error('Lỗi ghi Firebase:', err);
         updateSyncBadge('offline', 'Lỗi lưu DB');
+        showToast('⚠️ Lỗi đồng bộ mạng, đã lưu tạm trên máy');
       });
+  }, 60);
+}
+
+function forceSyncNow() {
+  if (!dbRef) {
+    showToast('Chưa kết nối Firebase');
+    return;
+  }
+  updateSyncBadge('syncing', 'Đang tải...');
+  dbRef.once('value')
+    .then((snapshot) => {
+      const remoteData = snapshot.val();
+      if (remoteData) {
+        applyRemoteSnapshot(remoteData, true);
+      } else if (currentRole === 'admin') {
+        saveAppData('✓ Đã đẩy dữ liệu lên đám mây');
+      }
+      updateSyncBadge('online', 'Live Sync');
+    })
+    .catch(() => updateSyncBadge('offline', 'Lỗi kết nối'));
+}
+
+function applyRemoteSnapshot(remoteData, notify = false) {
+  const incomingVersion = Number(remoteData.updatedAt || 0);
+  const incomingSender = remoteData.updatedBy || '';
+
+  // Bỏ qua echo từ chính tab này vừa gửi lên để tránh re-render đè thao tác đang bấm
+  if (incomingSender === clientSessionId && incomingVersion <= lastAppliedVersion) {
+    return;
+  }
+
+  const prevSelectedDate = appData.currentDate;
+  const openModalId = ['txModal', 'stockModal', 'addDateModal', 'aiModal', 'receiptModal']
+    .find(id => !document.getElementById(id)?.classList.contains('hidden'));
+
+  appData = normalizeAppData(remoteData);
+  lastAppliedVersion = incomingVersion || Date.now();
+
+  if (prevSelectedDate && appData.dates.includes(prevSelectedDate)) {
+    appData.currentDate = prevSelectedDate;
+  }
+
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+  } catch (e) {}
+
+  updateLastSyncSubtitle(appData.updatedAt);
+
+  // Render lại giao diện chính mà không làm đóng ngang modal người dùng đang mở
+  renderAll();
+  if (openModalId) {
+    document.getElementById(openModalId)?.classList.remove('hidden');
+  }
+
+  if (notify && incomingSender !== clientSessionId) {
+    showToast('🔄 Dữ liệu vừa được Admin cập nhật mới!');
   }
 }
 
 if (dbRef) {
+  // Theo dõi trạng thái kết nối thực tế của Firebase
+  firebase.database().ref('.info/connected').on('value', (snap) => {
+    if (snap.val() === true) {
+      if (!isSavingLocal) updateSyncBadge('online', 'Live Sync');
+    } else {
+      updateSyncBadge('offline', 'Mất mạng');
+    }
+  });
+
+  // Lắng nghe thay đổi real-time cho cả Admin và Viewer
   dbRef.on('value', (snapshot) => {
     const remoteData = snapshot.val();
     if (!remoteData) {
-      updateSyncBadge('syncing', 'Khởi tạo DB...');
-      dbRef.set(appData)
-        .then(() => updateSyncBadge('online', 'Live Sync'))
-        .catch(() => updateSyncBadge('offline', 'Lỗi quyền DB'));
+      if (currentRole === 'admin') {
+        updateSyncBadge('syncing', 'Khởi tạo DB...');
+        saveAppData('');
+      } else {
+        updateSyncBadge('online', 'Live Sync');
+      }
       return;
     }
 
-    isApplyingRemoteUpdate = true;
-    const prevSelectedDate = appData.currentDate;
-    appData = normalizeAppData(remoteData);
-    if (prevSelectedDate && appData.dates.includes(prevSelectedDate)) {
-      appData.currentDate = prevSelectedDate;
+    applyRemoteSnapshot(remoteData, true);
+    if (!isSavingLocal) {
+      updateSyncBadge('online', 'Live Sync');
     }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-    renderAll();
-    updateSyncBadge('online', 'Live Sync');
-    isApplyingRemoteUpdate = false;
   }, (error) => {
     console.error('Firebase listener error:', error);
-    updateSyncBadge('offline', 'Mất kết nối DB');
+    updateSyncBadge('offline', 'Lỗi quyền DB');
   });
 } else {
   updateSyncBadge('offline', 'Chế độ Offline');
@@ -1916,9 +1149,11 @@ const USER_ACCOUNTS = [
 
 function loginWithRole(role) {
   currentRole = role;
+  localStorage.setItem(SESSION_ROLE_KEY, role);
   document.getElementById('loginScreen').classList.add('hidden');
   applyRoleUI();
   renderAll();
+  forceSyncNow();
 }
 
 function handleCredentialLogin(e) {
@@ -1935,6 +1170,9 @@ function handleCredentialLogin(e) {
 }
 
 function logoutApp() {
+  localStorage.removeItem(SESSION_ROLE_KEY);
+  currentRole = '';
+  closeAllModals();
   const idEl = document.getElementById('loginIdInput');
   const passEl = document.getElementById('loginPassInput');
   if (idEl) idEl.value = '';
@@ -2128,7 +1366,7 @@ function renderLedger() {
   chipsRow.innerHTML = appData.dates.map(d => {
     const active = d === appData.currentDate;
     return `
-      <button onclick="selectLedgerDate('${d}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
+      <button type="button" onclick="selectLedgerDate('${d}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
         active ? 'brand-gradient text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
       }">${d}</button>
     `;
@@ -2137,7 +1375,10 @@ function renderLedger() {
   const d = appData.currentDate;
   const st = computeDayStats(d);
   document.getElementById('lblSelectedDate').textContent = d;
-  document.getElementById('openingBalanceInput').value = st.opening;
+  const openInput = document.getElementById('openingBalanceInput');
+  if (document.activeElement !== openInput) {
+    openInput.value = st.opening;
+  }
   document.getElementById('dayInTotal').textContent = '+' + formatVND(st.realIn);
   document.getElementById('dayOutTotal').textContent = '-' + formatVND(st.realOut);
   document.getElementById('dayClosingTotal').textContent = formatVND(st.closing);
@@ -2199,9 +1440,9 @@ function renderLedger() {
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-1.5 border-t border-slate-100">
-          ${t.type !== 'OUT' ? `<button onclick="openReceiptForTx('${t.id}')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold">🧾 Xuất phiếu</button>` : ''}
-          <button onclick="editTx('${t.id}')" class="admin-only px-2 py-1 rounded-lg bg-blue-50 text-blue-700 text-[10px] font-bold">Sửa</button>
-          <button onclick="deleteTx('${t.id}')" class="admin-only px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-bold">Xóa</button>
+          ${t.type !== 'OUT' ? `<button type="button" onclick="openReceiptForTx('${t.id}')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold">🧾 Xuất phiếu</button>` : ''}
+          <button type="button" onclick="editTx('${t.id}')" class="admin-only px-2 py-1 rounded-lg bg-blue-50 text-blue-700 text-[10px] font-bold">Sửa</button>
+          <button type="button" onclick="deleteTx('${t.id}')" class="admin-only px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-bold">Xóa</button>
         </div>
       </div>
     `;
@@ -2249,7 +1490,7 @@ function renderInventory() {
           <div class="text-[10px] text-slate-400">Giá nhập</div>
           <div class="mono-num text-xs font-extrabold text-slate-900">${formatVND(item.cost)}</div>
           ${item.status === 'IN_STOCK' ? `
-            <button onclick="quickSellStock('${item.id}')" class="admin-only px-2.5 py-1 rounded-lg brand-gradient text-white text-[10px] font-bold">
+            <button type="button" onclick="quickSellStock('${item.id}')" class="admin-only px-2.5 py-1 rounded-lg brand-gradient text-white text-[10px] font-bold">
               Bán máy →
             </button>
           ` : ''}
@@ -2290,11 +1531,11 @@ function renderCodPos() {
         </div>
 
         <div class="admin-only flex gap-2 pt-2 border-t border-slate-100">
-          <button onclick="settlePendingTx('${t.id}')" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold">
+          <button type="button" onclick="settlePendingTx('${t.id}')" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold">
             ✓ Chốt Tiền Về Quỹ (${appData.dates[appData.dates.length - 1]})
           </button>
           ${isCod ? `
-            <button onclick="returnCodToStock('${t.id}')" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold">
+            <button type="button" onclick="returnCodToStock('${t.id}')" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold">
               ↩ Hoàn Hàng Về Kho
             </button>
           ` : ''}
@@ -2332,6 +1573,7 @@ function switchTab(tab) {
 function selectLedgerDate(d) {
   appData.currentDate = d;
   renderLedger();
+  applyRoleUI();
 }
 
 function setStaffFilter(st) {
@@ -2343,19 +1585,37 @@ function setStaffFilter(st) {
       : 'staff-filter-btn px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold';
   });
   renderLedger();
+  applyRoleUI();
 }
 
 function updateOpeningBalance(val) {
   if (currentRole !== 'admin') return;
   appData.openingBalances[appData.currentDate] = Number(val || 0);
-  saveAppData();
   renderAll();
+  saveAppData('✓ Đã cập nhật tồn đầu ngày ' + appData.currentDate);
 }
 
 function openAddDateModal() {
-  const nextDay = prompt('Nhập ngày mới (định dạng DD/MM, ví dụ 11/12):', '11/12');
-  if (!nextDay) return;
-  const clean = nextDay.trim();
+  if (currentRole !== 'admin') return;
+  const inp = document.getElementById('newDateInput');
+  const lastDate = appData.dates[appData.dates.length - 1] || '10/12';
+  const parts = lastDate.split('/');
+  const nextDayNum = String(Number(parts[0] || 10) + 1).padStart(2, '0');
+  inp.value = `${nextDayNum}/${parts[1] || '12'}`;
+  document.getElementById('addDateModal').classList.remove('hidden');
+  setTimeout(() => inp.focus(), 50);
+}
+
+function closeAddDateModal() {
+  document.getElementById('addDateModal').classList.add('hidden');
+}
+
+function confirmAddNewDate(e) {
+  if (e) e.preventDefault();
+  if (currentRole !== 'admin') return;
+  const clean = (document.getElementById('newDateInput').value || '').trim();
+  closeAddDateModal();
+  if (!clean) return;
   if (!appData.dates.includes(clean)) {
     const prevDate = appData.dates[appData.dates.length - 1];
     const prevClosing = computeDayStats(prevDate).closing;
@@ -2363,11 +1623,12 @@ function openAddDateModal() {
     appData.openingBalances[clean] = prevClosing;
   }
   appData.currentDate = clean;
-  saveAppData();
   renderAll();
+  saveAppData('✓ Đã thêm ngày ' + clean);
 }
 
 function openTxModal(defaultType = 'IN') {
+  if (currentRole !== 'admin') return;
   document.getElementById('txModalTitle').textContent = 'Ghi Nhận Thu / Chi Mới';
   document.getElementById('txEditId').value = '';
   document.getElementById('txDesc').value = '';
@@ -2411,12 +1672,14 @@ function onSelectStockForSale() {
 }
 
 function quickSellStock(stockId) {
+  if (currentRole !== 'admin') return;
   openTxModal('IN');
   document.getElementById('txStockSelect').value = stockId;
   onSelectStockForSale();
 }
 
 function editTx(id) {
+  if (currentRole !== 'admin') return;
   const tx = (appData.transactions || []).find(t => t.id === id);
   if (!tx) return;
   openTxModal(tx.type);
@@ -2433,7 +1696,9 @@ function editTx(id) {
 }
 
 function saveTransaction(e) {
-  e.preventDefault();
+  if (e) e.preventDefault();
+  if (currentRole !== 'admin') return;
+
   const editId = document.getElementById('txEditId').value;
   const date = document.getElementById('txDate').value;
   const type = document.getElementById('txType').value;
@@ -2443,6 +1708,9 @@ function saveTransaction(e) {
   const cost = Number(document.getElementById('txCost').value || 0);
   const staff = document.getElementById('txStaff').value;
   const method = document.getElementById('txMethod').value;
+
+  // Đóng modal ngay lập tức để giải phóng giao diện trước khi cập nhật & sync
+  closeTxModal();
 
   if (editId) {
     const idx = appData.transactions.findIndex(t => t.id === editId);
@@ -2472,12 +1740,12 @@ function saveTransaction(e) {
   }
 
   appData.currentDate = date;
-  saveAppData();
-  closeTxModal();
   renderAll();
+  saveAppData(editId ? '✓ Đã cập nhật giao dịch' : '✓ Đã lưu giao dịch mới');
 }
 
 function deleteTx(id) {
+  if (currentRole !== 'admin') return;
   if (!confirm('Xóa giao dịch này khỏi sổ?')) return;
   const tx = appData.transactions.find(t => t.id === id);
   if (tx && tx.stockId) {
@@ -2489,8 +1757,8 @@ function deleteTx(id) {
     }
   }
   appData.transactions = appData.transactions.filter(t => t.id !== id);
-  saveAppData();
   renderAll();
+  saveAppData('✓ Đã xóa giao dịch');
 }
 
 function closeTxModal() {
@@ -2498,6 +1766,7 @@ function closeTxModal() {
 }
 
 function settlePendingTx(id) {
+  if (currentRole !== 'admin') return;
   const tx = appData.transactions.find(t => t.id === id);
   if (!tx) return;
   const latestDate = appData.dates[appData.dates.length - 1];
@@ -2515,12 +1784,12 @@ function settlePendingTx(id) {
       stItem.soldPrice = tx.amount;
     }
   }
-  saveAppData();
   renderAll();
-  alert(`Đã chốt ${formatVND(tx.amount)} vào Tiền Tồn Thực Tế ngày ${latestDate}!`);
+  saveAppData(`✓ Đã chốt ${formatVND(tx.amount)} về quỹ!`);
 }
 
 function returnCodToStock(id) {
+  if (currentRole !== 'admin') return;
   const tx = appData.transactions.find(t => t.id === id);
   if (!tx) return;
   if (!confirm(`Xác nhận hoàn đơn "${tx.desc}" về lại Kho IMEI?`)) return;
@@ -2533,19 +1802,26 @@ function returnCodToStock(id) {
     }
   }
   appData.transactions = appData.transactions.filter(t => t.id !== id);
-  saveAppData();
   renderAll();
+  saveAppData('✓ Đã hoàn máy về kho');
 }
 
 function openStockModal() {
+  if (currentRole !== 'admin') return;
+  document.getElementById('stName').value = '';
+  document.getElementById('stImei').value = '';
+  document.getElementById('stCost').value = '';
+  document.getElementById('stSource').value = '';
+  document.getElementById('stNote').value = '';
   document.getElementById('stockModal').classList.remove('hidden');
 }
 function closeStockModal() {
   document.getElementById('stockModal').classList.add('hidden');
 }
 function saveNewStock(e) {
-  e.preventDefault();
-  appData.inventory.unshift({
+  if (e) e.preventDefault();
+  if (currentRole !== 'admin') return;
+  const newItem = {
     id: 'st_' + Date.now(),
     name: document.getElementById('stName').value.trim(),
     imei: document.getElementById('stImei').value.trim(),
@@ -2553,10 +1829,11 @@ function saveNewStock(e) {
     source: document.getElementById('stSource').value.trim() || 'Cửa hàng nhập',
     note: document.getElementById('stNote').value.trim() || 'Sẵn sàng bán',
     status: 'IN_STOCK'
-  });
-  saveAppData();
+  };
   closeStockModal();
+  appData.inventory.unshift(newItem);
   renderAll();
+  saveAppData('✓ Đã nhập máy mới vào kho');
 }
 
 function openReceiptForTx(id) {
@@ -2584,7 +1861,7 @@ function copyReceiptText() {
 • Phụ trách: ${document.getElementById('rcpStaff').textContent}
 ✅ Bao test 5 ngày lỗi đổi trả. Cảm ơn quý khách đã ủng hộ NGON PHONE!`;
   navigator.clipboard?.writeText(txt);
-  alert('Đã copy nội dung phiếu gửi Zalo!');
+  showToast('✓ Đã copy nội dung phiếu gửi Zalo');
 }
 
 // ==================== BỘ NÃO TRỢ LÝ AI THÔNG MINH ====================
@@ -2889,13 +2166,18 @@ function downloadBackupJson() {
 }
 
 function resetDemoData() {
+  if (currentRole !== 'admin') return;
   if (!confirm('Khôi phục lại dữ liệu mẫu gốc từ 01/12 đến 10/12 và đồng bộ lên Firebase?')) return;
   appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
-  saveAppData();
   renderAll();
+  saveAppData('✓ Đã khôi phục dữ liệu gốc');
 }
 
-// Khởi chạy
+// Khởi chạy phiên đăng nhập nếu đã lưu trước đó
+if (currentRole === 'admin' || currentRole === 'viewer') {
+  document.getElementById('loginScreen').classList.add('hidden');
+  applyRoleUI();
+}
 renderAll();
 </script>
 </body>
