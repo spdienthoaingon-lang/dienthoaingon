@@ -9,6 +9,8 @@
   <title>NGON PHONE — Hệ Thống Quản Lý Cửa Hàng (Light Pro v4 (Chuẩn Sổ T12))</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -38,7 +40,6 @@
       overflow-x: hidden;
     }
 
-    /* Giữ dáng App Điện Thoại chuẩn 430px trên cả màn hình ngang / tablet / desktop */
     .phone-viewport-wrapper {
       min-height: 100dvh;
       width: 100%;
@@ -92,7 +93,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Custom Scrollbar tinh gọn */
     ::-webkit-scrollbar {
       width: 4px;
       height: 4px;
@@ -137,7 +137,6 @@
       box-shadow: 0 10px 25px -5px rgba(225, 29, 72, 0.12);
     }
 
-    /* Nguồn khách badges chuẩn nhận diện */
     .badge-tuan { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
     .badge-ha { background: #FDF2F8; color: #BE185D; border: 1px solid #FBCFE8; }
     .badge-khang { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
@@ -175,7 +174,6 @@
     <!-- ==================== LOGIN OVERLAY ==================== -->
     <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
       <div class="w-full max-w-[390px] bg-white rounded-3xl p-6 shadow-2xl border border-slate-200">
-        <!-- Logo NGON PHONE -->
         <div class="flex flex-col items-center text-center mb-6">
           <div class="w-16 h-16 rounded-full brand-gradient flex flex-col items-center justify-center text-white shadow-lg shadow-rose-500/30 mb-3 relative">
             <span class="text-2xl font-extrabold tracking-tighter leading-none">N</span>
@@ -214,9 +212,12 @@
           <span class="text-[5px] text-amber-300 leading-none mt-0.5">★★★★★</span>
         </div>
         <div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
             <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold tracking-wide">NGON PHONE</span>
             <span id="roleBadge" class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">ADMIN</span>
+            <span id="syncStatusBadge" class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[9px] font-bold">
+              <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping"></span>Kết nối...
+            </span>
           </div>
           <div class="text-[11px] text-slate-500 font-medium mt-0.5">Sổ Quỹ & Kho Tháng 12/2026</div>
         </div>
@@ -238,7 +239,6 @@
 
       <!-- ==================== TAB 1: TỔNG QUAN ==================== -->
       <section id="tab-overview" class="space-y-4">
-        <!-- Hero Card: Tiền Tồn Mặt & CK Thực Tế -->
         <div class="brand-hero-card rounded-3xl p-4 relative overflow-hidden">
           <div class="flex items-start justify-between gap-2">
             <div>
@@ -258,7 +258,6 @@
             </button>
           </div>
 
-          <!-- 3 Chỉ số phụ nhanh -->
           <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-rose-200/70">
             <div onclick="switchTab('cod')" class="bg-white/85 rounded-xl p-2 border border-amber-200/80 cursor-pointer active:scale-95 transition">
               <div class="text-[10px] font-semibold text-amber-700">🚚 Treo CoD</div>
@@ -278,7 +277,6 @@
           </div>
         </div>
 
-        <!-- Gợi ý hỏi nhanh Trợ lý AI ngay trên màn chính -->
         <div class="card-light p-3.5">
           <div class="flex items-center justify-between mb-2">
             <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
@@ -303,18 +301,14 @@
           </div>
         </div>
 
-        <!-- Doanh số & Lợi nhuận theo nguồn khách -->
         <div class="card-light p-4">
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Phân Bổ Nguồn Khách Tháng 12</h3>
             <span id="totalProfitBadge" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200">Lãi ròng: 0 ₫</span>
           </div>
-          <div class="grid grid-cols-2 gap-2.5" id="staffAttributionGrid">
-            <!-- Render JS -->
-          </div>
+          <div class="grid grid-cols-2 gap-2.5" id="staffAttributionGrid"></div>
         </div>
 
-        <!-- Bảng Lũy Kế Quỹ Từng Ngày (01/12 -> Hiện tại) -->
         <div class="card-light p-4">
           <div class="flex items-center justify-between mb-3">
             <div>
@@ -325,15 +319,12 @@
               Đối soát tất cả
             </button>
           </div>
-          <div class="space-y-2" id="dailyAuditList">
-            <!-- Render JS -->
-          </div>
+          <div class="space-y-2" id="dailyAuditList"></div>
         </div>
       </section>
 
       <!-- ==================== TAB 2: SỔ THU CHI ==================== -->
       <section id="tab-ledger" class="space-y-3 hidden">
-        <!-- Thanh chọn ngày + tạo ngày mới -->
         <div class="card-light p-3.5 space-y-3">
           <div class="flex items-center justify-between">
             <div class="text-xs font-extrabold text-slate-700 uppercase">Chọn Ngày Làm Việc</div>
@@ -342,14 +333,11 @@
             </button>
           </div>
 
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" id="dateChipsRow">
-            <!-- Render JS -->
-          </div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" id="dateChipsRow"></div>
 
-          <!-- Tồn đầu ngày & Tóm tắt ngày đang chọn -->
           <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80 space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-600">Tồn đầu ngày <b id="lblSelectedDate" class="text-slate-900">11/12</b>:</span>
+              <span class="text-xs font-semibold text-slate-600">Tồn đầu ngày <b id="lblSelectedDate" class="text-slate-900">10/12</b>:</span>
               <div class="flex items-center gap-1.5">
                 <input id="openingBalanceInput" type="number" step="1000" onchange="updateOpeningBalance(this.value)"
                   class="mono-num w-32 text-right px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-900 focus:outline-none focus:border-rose-500" />
@@ -373,7 +361,6 @@
             </div>
           </div>
 
-          <!-- Lọc theo nguồn khách -->
           <div class="flex items-center justify-between gap-2">
             <div class="flex gap-1 overflow-x-auto no-scrollbar" id="staffFilterRow">
               <button onclick="setStaffFilter('ALL')" data-filter="ALL" class="staff-filter-btn px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold">Tất cả</button>
@@ -387,10 +374,7 @@
           </div>
         </div>
 
-        <!-- Danh sách giao dịch trong ngày -->
-        <div class="space-y-2" id="ledgerTxList">
-          <!-- Render JS -->
-        </div>
+        <div class="space-y-2" id="ledgerTxList"></div>
       </section>
 
       <!-- ==================== TAB 3: KHO IMEI ==================== -->
@@ -417,9 +401,7 @@
           </div>
         </div>
 
-        <div class="space-y-2" id="inventoryList">
-          <!-- Render JS -->
-        </div>
+        <div class="space-y-2" id="inventoryList"></div>
       </section>
 
       <!-- ==================== TAB 4: COD & POS ==================== -->
@@ -447,14 +429,11 @@
           </div>
         </div>
 
-        <div class="space-y-2" id="codPosList">
-          <!-- Render JS -->
-        </div>
+        <div class="space-y-2" id="codPosList"></div>
       </section>
 
       <!-- ==================== TAB 5: THUẾ & EXCEL ==================== -->
       <section id="tab-tools" class="space-y-3 hidden">
-        <!-- Xuất Excel chuẩn mẫu -->
         <div class="card-light p-4 space-y-3">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center text-xl font-bold">
@@ -470,7 +449,6 @@
           </button>
         </div>
 
-        <!-- Tính Thuế Hộ Kinh Doanh 2026 -->
         <div class="card-light p-4 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-extrabold uppercase text-slate-800">Dự Tính Thuế Hộ Kinh Doanh (2026)</h3>
@@ -496,9 +474,8 @@
           </div>
         </div>
 
-        <!-- Sao lưu / Khôi phục dữ liệu JSON -->
         <div class="card-light p-4 space-y-2.5">
-          <h3 class="text-xs font-extrabold uppercase text-slate-800">Sao Lưu & Đồng Bộ Dữ Liệu</h3>
+          <h3 class="text-xs font-extrabold uppercase text-slate-800">Sao Lưu & Đồng Bộ Đám Mây</h3>
           <div class="grid grid-cols-2 gap-2">
             <button onclick="downloadBackupJson()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">
               💾 Lưu File Backup
@@ -540,7 +517,6 @@
     <!-- ==================== MODAL: TRỢ LÝ AI THÔNG MINH ==================== -->
     <div id="aiModal" class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs hidden flex items-end sm:items-center justify-center">
       <div class="w-full max-w-[430px] h-[86dvh] bg-white rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-        <!-- Header AI -->
         <div class="px-4 py-3.5 bg-gradient-to-r from-indigo-600 to-blue-600 text-white flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <div class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center text-lg">🤖</div>
@@ -552,7 +528,6 @@
           <button onclick="closeAiModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold">✕</button>
         </div>
 
-        <!-- Gợi ý câu hỏi nhanh -->
         <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0">
           <button onclick="sendAiQuestion('kiểm tra tiền ngày 6/12 có đúng không ?')" class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:border-indigo-400">
             Kiểm tra tiền 6/12?
@@ -571,12 +546,8 @@
           </button>
         </div>
 
-        <!-- Khung chat -->
-        <div id="aiChatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/60">
-          <!-- Messages render JS -->
-        </div>
+        <div id="aiChatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/60"></div>
 
-        <!-- Ô nhập câu hỏi -->
         <div class="p-3 bg-white border-t border-slate-200 flex gap-2 shrink-0">
           <input id="aiInput" type="text" placeholder="Ví dụ: kiểm tra tiền 7/12, tìm máy Vivo, tiền POS..."
             class="flex-1 px-3.5 py-2.5 rounded-2xl bg-slate-100 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -718,7 +689,7 @@
             </div>
             <div class="text-right">
               <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold">PHIẾU BÁN HÀNG</span>
-              <div id="rcpDate" class="text-[10px] text-slate-500 mt-1">11/12/2026</div>
+              <div id="rcpDate" class="text-[10px] text-slate-500 mt-1">10/12/2026</div>
             </div>
           </div>
           <div class="space-y-1.5 py-1">
@@ -743,6 +714,47 @@
 </div>
 
 <script>
+// ==================== CẤU HÌNH FIREBASE REALTIME DATABASE ====================
+const firebaseConfig = {
+  apiKey: "AIzaSyDEZi_3mzZH0CwxKzST39DdJdU4KVV2VW0",
+  authDomain: "thuchingon.firebaseapp.com",
+  databaseURL: "https://thuchingon-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "thuchingon",
+  storageBucket: "thuchingon.firebasestorage.app",
+  messagingSenderId: "870878558071",
+  appId: "1:870878558071:web:1b712dfe3ad7ee3f93d372",
+  measurementId: "G-468CDJN6MM"
+};
+
+let dbRef = null;
+let isApplyingRemoteUpdate = false;
+
+function updateSyncBadge(status, label) {
+  const badge = document.getElementById('syncStatusBadge');
+  if (!badge) return;
+  if (status === 'online') {
+    badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold';
+    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>${label || 'Live Sync'}`;
+  } else if (status === 'syncing') {
+    badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[9px] font-bold';
+    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping"></span>${label || 'Đang đồng bộ...'}`;
+  } else {
+    badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[9px] font-bold';
+    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>${label || 'Offline'}`;
+  }
+}
+
+try {
+  if (typeof firebase !== 'undefined') {
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    dbRef = firebase.database().ref('ngon_phone/t12_2026');
+  }
+} catch (err) {
+  console.error('Lỗi khởi tạo Firebase:', err);
+}
+
 // ==================== DỮ LIỆU CHUẨN THÁNG 12/2026 (NGON PHONE) ====================
 const STORAGE_KEY = 'NGON_PHONE_V4_EXACT_T12_DATA';
 
@@ -1822,16 +1834,66 @@ let currentRole = 'admin';
 let activeTab = 'overview';
 let staffFilter = 'ALL';
 
+function normalizeAppData(raw) {
+  const base = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  if (!raw || typeof raw !== 'object') return base;
+  return {
+    currentDate: raw.currentDate || base.currentDate,
+    dates: Array.isArray(raw.dates) && raw.dates.length ? raw.dates : base.dates,
+    openingBalances: raw.openingBalances || base.openingBalances,
+    transactions: Array.isArray(raw.transactions) ? raw.transactions : [],
+    inventory: Array.isArray(raw.inventory) ? raw.inventory : []
+  };
+}
+
 function loadAppData() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) return normalizeAppData(JSON.parse(raw));
   } catch (e) {}
   return JSON.parse(JSON.stringify(DEFAULT_DATA));
 }
 
 function saveAppData() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+  if (!isApplyingRemoteUpdate && dbRef && currentRole === 'admin') {
+    updateSyncBadge('syncing', 'Đang lưu...');
+    dbRef.set(appData)
+      .then(() => updateSyncBadge('online', 'Live Sync'))
+      .catch((err) => {
+        console.error('Lỗi ghi Firebase:', err);
+        updateSyncBadge('offline', 'Lỗi lưu DB');
+      });
+  }
+}
+
+if (dbRef) {
+  dbRef.on('value', (snapshot) => {
+    const remoteData = snapshot.val();
+    if (!remoteData) {
+      updateSyncBadge('syncing', 'Khởi tạo DB...');
+      dbRef.set(appData)
+        .then(() => updateSyncBadge('online', 'Live Sync'))
+        .catch(() => updateSyncBadge('offline', 'Lỗi quyền DB'));
+      return;
+    }
+
+    isApplyingRemoteUpdate = true;
+    const prevSelectedDate = appData.currentDate;
+    appData = normalizeAppData(remoteData);
+    if (prevSelectedDate && appData.dates.includes(prevSelectedDate)) {
+      appData.currentDate = prevSelectedDate;
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    renderAll();
+    updateSyncBadge('online', 'Live Sync');
+    isApplyingRemoteUpdate = false;
+  }, (error) => {
+    console.error('Firebase listener error:', error);
+    updateSyncBadge('offline', 'Mất kết nối DB');
+  });
+} else {
+  updateSyncBadge('offline', 'Chế độ Offline');
 }
 
 function formatVND(num) {
@@ -1900,8 +1962,8 @@ function applyRoleUI() {
 
 // ==================== TÍNH TOÁN NGHIỆP VỤ QUỸ & ĐỐI SOÁT ====================
 function computeDayStats(dateStr) {
-  const opening = Number(appData.openingBalances[dateStr] || 0);
-  const txs = appData.transactions.filter(t => t.date === dateStr);
+  const opening = Number((appData.openingBalances && appData.openingBalances[dateStr]) || 0);
+  const txs = (appData.transactions || []).filter(t => t.date === dateStr);
   let realIn = 0, realOut = 0, codPending = 0, posPending = 0, profit = 0;
 
   txs.forEach(t => {
@@ -1927,16 +1989,15 @@ function getGlobalMetrics() {
   const latestDate = appData.dates[appData.dates.length - 1];
   const latestStats = computeDayStats(latestDate);
 
-  const codTxs = appData.transactions.filter(t => t.type === 'COD');
-  const posTxs = appData.transactions.filter(t => t.type === 'POS');
+  const codTxs = (appData.transactions || []).filter(t => t.type === 'COD');
+  const posTxs = (appData.transactions || []).filter(t => t.type === 'POS');
 
   const totalCod = codTxs.reduce((s, t) => s + Number(t.amount || 0), 0);
   const totalPos = posTxs.reduce((s, t) => s + Number(t.amount || 0), 0);
 
-  const inStockItems = appData.inventory.filter(i => i.status === 'IN_STOCK');
+  const inStockItems = (appData.inventory || []).filter(i => i.status === 'IN_STOCK');
   const stockCostTotal = inStockItems.reduce((s, i) => s + Number(i.cost || 0), 0);
 
-  // Thống kê theo nguồn khách
   const staffList = ['Khách Tuấn', 'Khách C Hà', 'Khách Khang', 'Cửa hàng'];
   const staffStats = {};
   staffList.forEach(st => staffStats[st] = { revenue: 0, profit: 0, count: 0 });
@@ -1944,7 +2005,7 @@ function getGlobalMetrics() {
   let totalRevenue = 0;
   let totalProfit = 0;
 
-  appData.transactions.forEach(t => {
+  (appData.transactions || []).forEach(t => {
     if (t.type === 'IN' || t.type === 'COD' || t.type === 'POS') {
       const amt = Number(t.amount || 0);
       const cost = Number(t.cost || 0);
@@ -1977,7 +2038,6 @@ function getGlobalMetrics() {
 function renderAll() {
   const m = getGlobalMetrics();
 
-  // Hero Overview
   document.getElementById('heroRealCash').textContent = formatVND(m.realCash);
   document.getElementById('heroCodTotal').textContent = formatVND(m.totalCod);
   document.getElementById('heroCodCount').textContent = `${m.codTxs.length} đơn đang đi`;
@@ -1987,7 +2047,6 @@ function renderAll() {
   document.getElementById('heroStockValue').textContent = `Vốn ${formatShortM(m.stockCostTotal)}`;
   document.getElementById('totalProfitBadge').textContent = `Lãi gộp: ${formatVND(m.totalProfit)}`;
 
-  // Nav badge CoD + POS
   const pendingCount = m.codTxs.length + m.posTxs.length;
   const navBadge = document.getElementById('navCodBadge');
   if (pendingCount > 0) {
@@ -1997,7 +2056,6 @@ function renderAll() {
     navBadge.classList.add('hidden');
   }
 
-  // Staff Attribution Grid
   const staffGrid = document.getElementById('staffAttributionGrid');
   const staffMeta = [
     { name: 'Khách Tuấn', cls: 'badge-tuan', icon: '🔵' },
@@ -2019,9 +2077,8 @@ function renderAll() {
     `;
   }).join('');
 
-  // Daily Audit List
   const auditList = document.getElementById('dailyAuditList');
-  auditList.innerHTML = [...appData.dates].reverse().map((d, idx, arr) => {
+  auditList.innerHTML = [...appData.dates].reverse().map((d) => {
     const st = computeDayStats(d);
     const origIdx = appData.dates.indexOf(d);
     let checkBadge = '<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">✓ Khớp</span>';
@@ -2155,11 +2212,11 @@ function renderInventory() {
   const q = (document.getElementById('invSearchInput')?.value || '').toLowerCase().trim();
   const stFilter = document.getElementById('invStatusFilter')?.value || 'IN_STOCK';
 
-  const inStockAll = appData.inventory.filter(i => i.status === 'IN_STOCK');
+  const inStockAll = (appData.inventory || []).filter(i => i.status === 'IN_STOCK');
   const totalCost = inStockAll.reduce((s, i) => s + Number(i.cost || 0), 0);
   document.getElementById('invSummaryLine').textContent = `Còn ${inStockAll.length} máy trong kho • Tổng vốn: ${formatVND(totalCost)}`;
 
-  const list = appData.inventory.filter(item => {
+  const list = (appData.inventory || []).filter(item => {
     if (stFilter !== 'ALL' && item.status !== stFilter) return false;
     if (!q) return true;
     return item.name.toLowerCase().includes(q) || item.imei.toLowerCase().includes(q) || (item.source || '').toLowerCase().includes(q);
@@ -2296,7 +2353,7 @@ function updateOpeningBalance(val) {
 }
 
 function openAddDateModal() {
-  const nextDay = prompt('Nhập ngày mới (định dạng DD/MM, ví dụ 12/12):', '12/12');
+  const nextDay = prompt('Nhập ngày mới (định dạng DD/MM, ví dụ 11/12):', '11/12');
   if (!nextDay) return;
   const clean = nextDay.trim();
   if (!appData.dates.includes(clean)) {
@@ -2329,7 +2386,7 @@ function openTxModal(defaultType = 'IN') {
 
 function populateStockDropdown(selectedId = '') {
   const sel = document.getElementById('txStockSelect');
-  const available = appData.inventory.filter(i => i.status === 'IN_STOCK' || i.id === selectedId);
+  const available = (appData.inventory || []).filter(i => i.status === 'IN_STOCK' || i.id === selectedId);
   sel.innerHTML = '<option value="">-- Nhập tay / Không chọn từ kho --</option>' + available.map(i =>
     `<option value="${i.id}" ${i.id === selectedId ? 'selected' : ''}>${i.name} (IMEI: ${i.imei.slice(-6)} | Vốn ${formatShortM(i.cost)})</option>`
   ).join('');
@@ -2346,7 +2403,7 @@ function onTxTypeChange() {
 function onSelectStockForSale() {
   const stockId = document.getElementById('txStockSelect').value;
   if (!stockId) return;
-  const item = appData.inventory.find(i => i.id === stockId);
+  const item = (appData.inventory || []).find(i => i.id === stockId);
   if (item) {
     document.getElementById('txDesc').value = `Bán ${item.name} (IMEI ${item.imei.slice(-6)})`;
     document.getElementById('txCost').value = item.cost;
@@ -2360,7 +2417,7 @@ function quickSellStock(stockId) {
 }
 
 function editTx(id) {
-  const tx = appData.transactions.find(t => t.id === id);
+  const tx = (appData.transactions || []).find(t => t.id === id);
   if (!tx) return;
   openTxModal(tx.type);
   document.getElementById('txModalTitle').textContent = 'Chỉnh Sửa Giao Dịch';
@@ -2399,7 +2456,6 @@ function saveTransaction(e) {
     });
   }
 
-  // Cập nhật trạng thái máy trong kho IMEI nếu có chọn máy
   if (stockId) {
     const stItem = appData.inventory.find(i => i.id === stockId);
     if (stItem) {
@@ -2441,7 +2497,6 @@ function closeTxModal() {
   document.getElementById('txModal').classList.add('hidden');
 }
 
-// Tất toán CoD / POS về quỹ thực tế
 function settlePendingTx(id) {
   const tx = appData.transactions.find(t => t.id === id);
   if (!tx) return;
@@ -2465,7 +2520,6 @@ function settlePendingTx(id) {
   alert(`Đã chốt ${formatVND(tx.amount)} vào Tiền Tồn Thực Tế ngày ${latestDate}!`);
 }
 
-// Hoàn hàng CoD về kho
 function returnCodToStock(id) {
   const tx = appData.transactions.find(t => t.id === id);
   if (!tx) return;
@@ -2483,7 +2537,6 @@ function returnCodToStock(id) {
   renderAll();
 }
 
-// Kho IMEI
 function openStockModal() {
   document.getElementById('stockModal').classList.remove('hidden');
 }
@@ -2506,7 +2559,6 @@ function saveNewStock(e) {
   renderAll();
 }
 
-// Phiếu bán hàng
 function openReceiptForTx(id) {
   const tx = appData.transactions.find(t => t.id === id);
   if (!tx) return;
@@ -2535,7 +2587,7 @@ function copyReceiptText() {
   alert('Đã copy nội dung phiếu gửi Zalo!');
 }
 
-// ==================== BỘ NÃO TRỢ LÝ AI THÔNG MINH (VIEWER & ADMIN) ====================
+// ==================== BỘ NÃO TRỢ LÝ AI THÔNG MINH ====================
 let aiChatHistory = [
   {
     sender: 'ai',
@@ -2601,7 +2653,7 @@ function renderAiMessages() {
 
 function normalizeVietnamese(str) {
   return str.toLowerCase()
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/đ/g, 'd');
 }
 
@@ -2617,7 +2669,6 @@ function generateSmartAiResponse(rawQ) {
   const m = getGlobalMetrics();
   const latestDate = m.latestDate;
 
-  // 1. Bắt định dạng ngày DD/MM hoặc D/M (ví dụ: 6/12, 06/12, ngày 8/12)
   const dateMatch = q.match(/(?:ngay\s*)?(\d{1,2})\s*[\/\-]\s*(\d{1,2})/);
   if (dateMatch && (q.includes('kiem tra') || q.includes('tien') || q.includes('dung') || q.includes('lech') || q.includes('so') || q.includes('ngay'))) {
     const dayStr = dateMatch[1].padStart(2, '0') + '/' + dateMatch[2].padStart(2, '0');
@@ -2675,7 +2726,6 @@ function generateSmartAiResponse(rawQ) {
     `;
   }
 
-  // 2. Kiểm tra toàn bộ các ngày có bị lệch không
   if (q.includes('toan bo') || (q.includes('tat ca') && q.includes('ngay'))) {
     let errors = [];
     for (let i = 1; i < appData.dates.length; i++) {
@@ -2691,7 +2741,6 @@ function generateSmartAiResponse(rawQ) {
     return `⚠️ <b>Phát hiện ${errors.length} điểm lệch quỹ:</b><br/>${errors.join('<br/>')}`;
   }
 
-  // 3. Hỏi về tiền CoD / POS hiện tại
   if (q.includes('cod') || q.includes('pos') || q.includes('treo')) {
     const codListHtml = m.codTxs.length
       ? m.codTxs.map(t => `• Ngày ${t.date}: <b>${t.desc}</b> — <b class="text-amber-700">${formatVND(t.amount)}</b> (${t.staff})`).join('<br/>')
@@ -2712,7 +2761,6 @@ function generateSmartAiResponse(rawQ) {
     `;
   }
 
-  // 4. Hỏi máy nào hôm nay bán rồi
   if (q.includes('hom nay') || q.includes('ban roi') || q.includes('da ban')) {
     const targetDate = latestDate;
     const soldTxs = appData.transactions.filter(t => t.date === targetDate && (t.type === 'IN' || t.type === 'COD' || t.type === 'POS'));
@@ -2732,7 +2780,6 @@ function generateSmartAiResponse(rawQ) {
     `;
   }
 
-  // 5. Hỏi kho bao nhiêu máy hoặc tìm máy cụ thể trong kho
   if (q.includes('kho') || q.includes('ton may') || q.includes('imei') || q.includes('tim may') || q.includes('con may')) {
     const keywords = ['iphone', 'samsung', 's24', 's25', 'xiaomi', 'pura', 'huawei', 'mate', 'vivo', 'oppo', 'honor', 'realme', 'redmi', 'pixel', 'oneplus', 'iqoo', 'redmagic'];
     const matchedBrand = keywords.find(k => q.includes(k));
@@ -2755,7 +2802,6 @@ function generateSmartAiResponse(rawQ) {
     `;
   }
 
-  // 6. Hỏi doanh số nhân viên (Tuấn, C Hà, Khang)
   if (q.includes('tuan') || q.includes('ha') || q.includes('khang') || q.includes('nhan vien') || q.includes('doanh so')) {
     const rows = ['Khách Tuấn', 'Khách C Hà', 'Khách Khang', 'Cửa hàng'].map(name => {
       const s = m.staffStats[name];
@@ -2768,7 +2814,6 @@ function generateSmartAiResponse(rawQ) {
     `;
   }
 
-  // 7. Mặc định: Tóm tắt nhanh tiền tồn hiện tại
   return `
     <div class="font-extrabold text-slate-900">💰 Tóm Tắt Nhanh Quỹ NGON PHONE (${latestDate}/2026)</div>
     <div class="bg-emerald-50/70 p-2.5 rounded-xl border border-emerald-200 space-y-1">
@@ -2789,7 +2834,6 @@ function exportFullExcel() {
   }
   const wb = XLSX.utils.book_new();
 
-  // Sheet 1: Sổ Thu Chi Chi Tiết
   const txRows = appData.transactions.map((t, i) => ({
     'STT': i + 1,
     'Ngày': t.date + '/2026',
@@ -2804,7 +2848,6 @@ function exportFullExcel() {
   const wsTx = XLSX.utils.json_to_sheet(txRows);
   XLSX.utils.book_append_sheet(wb, wsTx, 'So_Thu_Chi_T12');
 
-  // Sheet 2: Lũy Kế Tồn Quỹ Từng Ngày
   const dailyRows = appData.dates.map(d => {
     const st = computeDayStats(d);
     return {
@@ -2820,7 +2863,6 @@ function exportFullExcel() {
   const wsDaily = XLSX.utils.json_to_sheet(dailyRows);
   XLSX.utils.book_append_sheet(wb, wsDaily, 'Luy_Ke_Ton_Quy');
 
-  // Sheet 3: Kho IMEI
   const invRows = appData.inventory.map((item, i) => ({
     'STT': i + 1,
     'Tên máy': item.name,
@@ -2847,7 +2889,7 @@ function downloadBackupJson() {
 }
 
 function resetDemoData() {
-  if (!confirm('Khôi phục lại dữ liệu mẫu gốc từ 01/12 đến 10/12?')) return;
+  if (!confirm('Khôi phục lại dữ liệu mẫu gốc từ 01/12 đến 10/12 và đồng bộ lên Firebase?')) return;
   appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
   saveAppData();
   renderAll();
