@@ -56,40 +56,50 @@
     .mobile-app-shell {
       width: 100%;
       max-width: 430px;
-      min-height: 100dvh;
+      height: 100dvh;
+      max-height: 100dvh;
       background: var(--bg-app);
       position: relative;
       display: flex;
       flex-direction: column;
       box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(148, 163, 184, 0.35);
+      overflow: hidden;
+    }
+
+    .app-scroll-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
       overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      touch-action: pan-y;
     }
 
     @media (min-width: 500px) {
       .phone-viewport-wrapper {
         padding: 14px 0;
+        height: 100dvh;
+        overflow: hidden;
       }
       .mobile-app-shell {
-        min-height: calc(100dvh - 28px);
+        height: calc(100dvh - 28px);
         max-height: max(640px, calc(100dvh - 28px));
         border-radius: 34px;
-        overflow: hidden;
         border: 4px solid #FFFFFF;
-      }
-      .app-scroll-body {
-        overflow-y: auto;
-        flex: 1;
       }
     }
 
     @media (max-width: 499px) {
       .mobile-app-shell {
         max-width: 100%;
+        width: 100vw;
+        height: 100dvh;
+        max-height: 100dvh;
         border-radius: 0;
       }
       .app-scroll-body {
-        flex: 1;
-        padding-bottom: calc(92px + env(safe-area-inset-bottom));
+        padding-bottom: calc(28px + env(safe-area-inset-bottom));
       }
     }
 
@@ -122,20 +132,17 @@
     }
 
     .bottom-nav-bar {
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.98);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border-top: 1px solid rgba(226, 232, 240, 0.9);
       padding-bottom: max(10px, env(safe-area-inset-bottom));
-      position: sticky;
-      bottom: 0;
-      left: 0;
-      right: 0;
+      position: relative;
       width: 100%;
+      flex: 0 0 auto;
       flex-shrink: 0;
       z-index: 35;
       transform: translate3d(0, 0, 0);
-      will-change: transform;
     }
 
     /* Thanh gạch chân chạy theo tab */
@@ -273,7 +280,7 @@
       position: relative;
       z-index: 2;
       transition: transform 0.28s var(--spring-ease);
-      touch-action: pan-y;
+      touch-action: pan-y pinch-zoom;
     }
     .swipe-card-fg.swiping {
       transition: none;
@@ -1309,126 +1316,1126 @@ const DEFAULT_DATA = {
     "04/12": 12741000,
     "05/12": 4241000,
     "06/12": 13641000,
-    "07/12": 34641000,
-    "08/12": -24259000,
-    "09/12": -8459000,
-    "10/12": 8341000
+    "07/12": 34891000,
+    "08/12": -24009000,
+    "09/12": -8209000,
+    "10/12": 8591000
   },
   "transactions": [
-    { "id": "t01", "date": "01/12", "type": "IN", "desc": "Mi 15 Pro", "amount": 9500000, "cost": 0, "staff": "Khách C Hà", "method": "Tiền mặt / CK" },
-    { "id": "t02", "date": "01/12", "type": "IN", "desc": "Mi 10s", "amount": 3000000, "cost": 0, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
-    { "id": "t03", "date": "01/12", "type": "IN", "desc": "Z60 Ultra", "amount": 6200000, "cost": 0, "staff": "Khách Khang", "method": "Tiền mặt / CK" },
-    { "id": "t04", "date": "01/12", "type": "IN", "desc": "K90 Pro Max", "amount": 11000000, "cost": 0, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
-    { "id": "t05", "date": "01/12", "type": "IN", "desc": "XFold 6", "amount": 25500000, "cost": 0, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
-    { "id": "t06", "date": "01/12", "type": "IN", "desc": "Magic 6", "amount": 6700000, "cost": 0, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
-    { "id": "t07", "date": "01/12", "type": "OUT", "desc": "[Nhập máy] 17 Pro (Shop)", "amount": 12200000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / Quỹ" },
-    { "id": "t08", "date": "01/12", "type": "OUT", "desc": "[Nhập máy] iPhone 13 VN/A (ip 13 vna) (Shop)", "amount": 6000000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / Quỹ" },
-    { "id": "t09", "date": "01/12", "type": "OUT", "desc": "[Chuyển khoản đối tác] Chuyển khoản Thịnh", "amount": 10800000, "cost": 0, "staff": "Cửa hàng", "method": "Chuyển khoản" },
-    { "id": "t10", "date": "01/12", "type": "OUT", "desc": "[Nhập máy] iQOO 15T (Shop)", "amount": 11000000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / Quỹ" },
-    { "id": "t11", "date": "01/12", "type": "OUT", "desc": "[Nhập máy] Magic 9 Super (Shop)", "amount": 15000000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / Quỹ" },
-    { "id": "t12", "date": "02/12", "type": "IN", "desc": "Vivo X100 Pro", "amount": 6800000, "cost": 0, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
-    { "id": "t13", "date": "02/12", "type": "IN", "desc": "iPad", "amount": 1000000, "cost": 0, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
-    { "id": "t14", "date": "02/12", "type": "OUT", "desc": "[Nhập máy] Find X8 (Dũng)", "amount": 8400000, "cost": 0, "staff": "Cửa hàng", "method": "Chuyển khoản (Dũng)" },
-    { "id": "t15", "date": "02/12", "type": "OUT", "desc": "[Nhập máy] Mi 13 Ultra (Dũng)", "amount": 6200000, "cost": 0, "staff": "Cửa hàng", "method": "Chuyển khoản (Dũng)" },
-    { "id": "t16", "date": "02/12", "type": "OUT", "desc": "[Nhập máy] Mi 17 (Shop)", "amount": 11000000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / Quỹ" },
-    { "id": "t17", "date": "02/12", "type": "OUT", "desc": "[Nhập máy] Redmagic 8s Pro (Hậu)", "amount": 6000000, "cost": 0, "staff": "Cửa hàng", "method": "Chuyển khoản (Hậu)" },
-    { "id": "t18", "date": "02/12", "type": "OUT", "desc": "[Nhập máy] ROG 2 (Hậu)", "amount": 1500000, "cost": 0, "staff": "Cửa hàng", "method": "Chuyển khoản (Hậu)" },
-    { "id": "t19", "date": "03/12", "type": "IN", "desc": "Mi 13 Ultra — Mi 13 Ultra (Khách Tuấn) — lãi +500k từ lô 02/12", "amount": 6700000, "cost": 6200000, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
-    { "id": "t20", "date": "03/12", "type": "IN", "desc": "Vivo X300 Pro", "amount": 14800000, "cost": 0, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
-    { "id": "t21", "date": "03/12", "type": "IN", "desc": "Turbo 4 Pro", "amount": 6200000, "cost": 0, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
-    { "id": "t22", "date": "03/12", "type": "OUT", "desc": "[Lương nhân viên] Lương Khang", "amount": 4500000, "cost": 0, "staff": "Khách Khang", "method": "Tiền mặt / CK" },
-    { "id": "t23", "date": "03/12", "type": "OUT", "desc": "[Chi phí sửa chữa] Thay cam 14T Pro + X300 Pro (Sửa chữa)", "amount": 100000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / Quỹ" },
-    { "id": "t24", "date": "03/12", "type": "OUT", "desc": "[Nhập máy] iQOO 13 (Shop)", "amount": 8500000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / Quỹ" },
-    { "id": "t25", "date": "03/12", "type": "OUT", "desc": "[Nhập máy] K60 Pro (Thông)", "amount": 3300000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / CK (Thông)" },
-    { "id": "t26", "date": "04/12", "type": "IN", "desc": "Mi 13", "amount": 4800000, "cost": 0, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
-    { "id": "t27", "date": "04/12", "type": "IN", "desc": "Mi 14T Pro", "amount": 6200000, "cost": 0, "staff": "Khách Khang", "method": "Tiền mặt / CK" },
-    { "id": "t28", "date": "04/12", "type": "COD_DONE", "desc": "Mi 17 Pro — Gửi CoD ngày 04/12 — tiền về quỹ ngày 06/12", "amount": 13500000, "cost": 0, "staff": "Khách Tuấn", "method": "Gửi CoD 04/12" },
-    { "id": "t29", "date": "04/12", "type": "COD_DONE", "desc": "X100 Pro cam — Gửi CoD ngày 04/12 — tiền về quỹ ngày 06/12", "amount": 7500000, "cost": 0, "staff": "Khách Tuấn", "method": "Gửi CoD 04/12" },
-    { "id": "t30", "date": "04/12", "type": "OUT", "desc": "[Nhập máy] 17 Ultra Leica (Khách)", "amount": 19500000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / Quỹ" },
-    { "id": "t31", "date": "05/12", "type": "IN", "desc": "K60 Pro — K60 Pro (Khách Tuấn) — lãi +500k từ lô Thông 03/12", "amount": 3800000, "cost": 3300000, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
-    { "id": "t32", "date": "05/12", "type": "IN", "desc": "Neo 9s Pro+", "amount": 5900000, "cost": 0, "staff": "Khách Khang", "method": "Tiền mặt / CK" },
-    { "id": "t33", "date": "05/12", "type": "IN", "desc": "iQOO Z10 Pro+", "amount": 7500000, "cost": 0, "staff": "Khách Khang", "method": "Tiền mặt / CK" },
-    { "id": "t34", "date": "05/12", "type": "OUT", "desc": "[Chuyển khoản khác] CK Phương Anh", "amount": 300000, "cost": 0, "staff": "Cửa hàng", "method": "Chuyển khoản" },
-    { "id": "t35", "date": "05/12", "type": "OUT", "desc": "[Chuyển khoản nhầm / Chờ hoàn] CK nhầm C Hà (Chị Hà)", "amount": 300000, "cost": 0, "staff": "Khách C Hà", "method": "Chuyển khoản" },
-    { "id": "t36", "date": "05/12", "type": "OUT", "desc": "[Nhập máy] K80 Ultra (Kim Thành)", "amount": 7200000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / CK (Kim Thành)" },
-    { "id": "t37", "date": "06/12", "type": "IN", "desc": "Mi 17 Pro — Tiền CoD Mi 17 Pro đơn 04/12 về quỹ (+13,5tr)", "amount": 13500000, "cost": 0, "staff": "Khách Tuấn", "method": "CoD đã xong" },
-    { "id": "t38", "date": "06/12", "type": "IN", "desc": "X100 Pro cam — Tiền CoD X100 Pro cam đơn 04/12 về quỹ (+7,5tr)", "amount": 7500000, "cost": 0, "staff": "Khách Tuấn", "method": "CoD đã xong" },
-    { "id": "t39", "date": "06/12", "type": "IN", "desc": "PDV POS 5022 — Khoản PDV POS 5022 (+250k)", "amount": 250000, "cost": 0, "staff": "Cửa hàng", "method": "POS 5022" },
-    { "id": "t40", "date": "06/12", "type": "POS", "desc": "X200 Ultra 256GB — Đã quẹt máy POS 14,8tr — KHÔNG cộng vô tiền tồn quỹ", "amount": 14800000, "cost": 0, "staff": "Khách Tuấn", "method": "Quẹt máy POS" },
-    { "id": "t41", "date": "06/12", "type": "COD_DONE", "desc": "Pura 90 Pro Max — Đơn CoD ngày 06/12 — đã hoàn về quỹ 10/12", "amount": 18000000, "cost": 0, "staff": "Khách Tuấn", "method": "CoD đã xong (hoàn 10/12)" },
-    { "id": "t42", "date": "07/12", "type": "IN", "desc": "ROG 2 — ROG 2 (Khách C Hà) — lô nhập từ Hậu 02/12 giá 1,5tr (lãi +700k)", "amount": 2200000, "cost": 1500000, "staff": "Khách C Hà", "method": "Tiền mặt / CK" },
-    { "id": "t43", "date": "07/12", "type": "OUT", "desc": "[Chuyển khoản đối tác] CK Việt Dũng", "amount": 34100000, "cost": 0, "staff": "Cửa hàng", "method": "Chuyển khoản" },
-    { "id": "t44", "date": "07/12", "type": "OUT", "desc": "[Nhập máy] iPhone 18 Pro Max Đen (Shop)", "amount": 27000000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / Quỹ" },
-    { "id": "t45", "date": "08/12", "type": "IN", "desc": "Redmi K80 Ultra 256GB — K80 Ultra (lãi +600k từ lô KimThành 7,2tr)", "amount": 7800000, "cost": 7200000, "staff": "Khách Tuấn", "method": "Tiền mặt / CK", "stockId": "s35" },
-    { "id": "t46", "date": "08/12", "type": "IN", "desc": "Mi 11 Ultra 256GB QTE — Mi 11 Ultra (lãi +300k từ lô Khách 3,4tr)", "amount": 3700000, "cost": 3400000, "staff": "Khách Tuấn", "method": "Tiền mặt / CK", "stockId": "s49" },
-    { "id": "t47", "date": "08/12", "type": "IN", "desc": "Realme GT 6 Đen — Realme GT6 (lỗ -200k từ lô Khách 5,5tr)", "amount": 5300000, "cost": 5500000, "staff": "Khách Tuấn", "method": "Tiền mặt / CK", "stockId": "s33" },
-    { "id": "t48", "date": "08/12", "type": "OUT", "desc": "[Sửa chữa] Sửa iPhone 12 Pro Max rớt nước (Bắp rang bơ)", "amount": 1000000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / CK" },
-    { "id": "t49", "date": "09/12", "type": "IN", "desc": "Pura 80 Ultra 16/512 QTE Vàng — Pura 80 Ultra (lãi +300k từ lô NghĩaBD 16,5tr)", "amount": 16800000, "cost": 16500000, "staff": "Cửa hàng", "method": "Tiền mặt / CK", "stockId": "s24" },
-    { "id": "t50", "date": "10/12", "type": "IN", "desc": "Pixel 9 QTE 128GB — Pixel 9 (lãi +500k từ lô NghĩaBD 8,5tr)", "amount": 9000000, "cost": 8500000, "staff": "Khách Tuấn", "method": "Tiền mặt / CK", "stockId": "s36" },
-    { "id": "t51", "date": "10/12", "type": "IN", "desc": "Find X8 — Find X8 (hòa vốn lô Dũng 02/12 giá 8,4tr)", "amount": 8400000, "cost": 8400000, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
-    { "id": "t52", "date": "10/12", "type": "IN", "desc": "Pura 90 Promax 18tr (CoD cũ về) — Tiền đơn CoD cũ (06/12) đã hoàn về quỹ ngày 10/12", "amount": 18000000, "cost": 0, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
-    { "id": "t53", "date": "10/12", "type": "OUT", "desc": "[CK đối tác] CK Dũng", "amount": 20900000, "cost": 0, "staff": "Cửa hàng", "method": "Chuyển khoản" }
+    {
+      "id": "t01",
+      "date": "01/12",
+      "type": "IN",
+      "desc": "Mi 15 Pro",
+      "amount": 9500000,
+      "cost": 0,
+      "staff": "Khách C Hà",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t02",
+      "date": "01/12",
+      "type": "IN",
+      "desc": "Mi 10s",
+      "amount": 3000000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t03",
+      "date": "01/12",
+      "type": "IN",
+      "desc": "Z60 Ultra",
+      "amount": 6200000,
+      "cost": 0,
+      "staff": "Khách Khang",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t04",
+      "date": "01/12",
+      "type": "IN",
+      "desc": "K90 Pro Max",
+      "amount": 11000000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t05",
+      "date": "01/12",
+      "type": "IN",
+      "desc": "XFold 6",
+      "amount": 25500000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t06",
+      "date": "01/12",
+      "type": "IN",
+      "desc": "Magic 6",
+      "amount": 6700000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t07",
+      "date": "01/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] 17 Pro (Shop)",
+      "amount": 12200000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / Quỹ"
+    },
+    {
+      "id": "t08",
+      "date": "01/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] iPhone 13 VN/A (ip 13 vna) (Shop)",
+      "amount": 6000000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / Quỹ"
+    },
+    {
+      "id": "t09",
+      "date": "01/12",
+      "type": "OUT",
+      "desc": "[Chuyển khoản đối tác] Chuyển khoản Thịnh",
+      "amount": 10800000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Chuyển khoản"
+    },
+    {
+      "id": "t10",
+      "date": "01/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] iQOO 15T (Shop)",
+      "amount": 11000000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / Quỹ"
+    },
+    {
+      "id": "t11",
+      "date": "01/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] Magic 9 Super (Shop)",
+      "amount": 15000000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / Quỹ"
+    },
+    {
+      "id": "t12",
+      "date": "02/12",
+      "type": "IN",
+      "desc": "Vivo X100 Pro",
+      "amount": 6800000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t13",
+      "date": "02/12",
+      "type": "IN",
+      "desc": "iPad",
+      "amount": 1000000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t14",
+      "date": "02/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] Find X8 (Dũng)",
+      "amount": 8400000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Chuyển khoản (Dũng)"
+    },
+    {
+      "id": "t15",
+      "date": "02/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] Mi 13 Ultra (Dũng)",
+      "amount": 6200000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Chuyển khoản (Dũng)"
+    },
+    {
+      "id": "t16",
+      "date": "02/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] Mi 17 (Shop)",
+      "amount": 11000000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / Quỹ"
+    },
+    {
+      "id": "t17",
+      "date": "02/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] Redmagic 8s Pro (Hậu)",
+      "amount": 6000000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Chuyển khoản (Hậu)"
+    },
+    {
+      "id": "t18",
+      "date": "02/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] ROG 2 (Hậu)",
+      "amount": 1500000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Chuyển khoản (Hậu)"
+    },
+    {
+      "id": "t19",
+      "date": "03/12",
+      "type": "IN",
+      "desc": "Mi 13 Ultra — Mi 13 Ultra (Khách Tuấn) — lãi +500k từ lô 02/12",
+      "amount": 6700000,
+      "cost": 6200000,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t20",
+      "date": "03/12",
+      "type": "IN",
+      "desc": "Vivo X300 Pro",
+      "amount": 14800000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t21",
+      "date": "03/12",
+      "type": "IN",
+      "desc": "Turbo 4 Pro",
+      "amount": 6200000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t22",
+      "date": "03/12",
+      "type": "OUT",
+      "desc": "[Lương nhân viên] Lương Khang",
+      "amount": 4500000,
+      "cost": 0,
+      "staff": "Khách Khang",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t23",
+      "date": "03/12",
+      "type": "OUT",
+      "desc": "[Chi phí sửa chữa] Thay cam 14T Pro + X300 Pro (Sửa chữa)",
+      "amount": 100000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / Quỹ"
+    },
+    {
+      "id": "t24",
+      "date": "03/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] iQOO 13 (Shop)",
+      "amount": 8500000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / Quỹ"
+    },
+    {
+      "id": "t25",
+      "date": "03/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] K60 Pro (Thông)",
+      "amount": 3300000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / CK (Thông)"
+    },
+    {
+      "id": "t26",
+      "date": "04/12",
+      "type": "IN",
+      "desc": "Mi 13",
+      "amount": 4800000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t27",
+      "date": "04/12",
+      "type": "IN",
+      "desc": "Mi 14T Pro",
+      "amount": 6200000,
+      "cost": 0,
+      "staff": "Khách Khang",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t28",
+      "date": "04/12",
+      "type": "COD_DONE",
+      "desc": "Mi 17 Pro — Gửi CoD ngày 04/12 — tiền về quỹ ngày 06/12",
+      "amount": 13500000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Gửi CoD 04/12"
+    },
+    {
+      "id": "t29",
+      "date": "04/12",
+      "type": "COD_DONE",
+      "desc": "X100 Pro cam — Gửi CoD ngày 04/12 — tiền về quỹ ngày 06/12",
+      "amount": 7500000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Gửi CoD 04/12"
+    },
+    {
+      "id": "t30",
+      "date": "04/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] 17 Ultra Leica (Khách)",
+      "amount": 19500000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / Quỹ"
+    },
+    {
+      "id": "t31",
+      "date": "05/12",
+      "type": "IN",
+      "desc": "K60 Pro — K60 Pro (Khách Tuấn) — lãi +500k từ lô Thông 03/12",
+      "amount": 3800000,
+      "cost": 3300000,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t32",
+      "date": "05/12",
+      "type": "IN",
+      "desc": "Neo 9s Pro+",
+      "amount": 5900000,
+      "cost": 0,
+      "staff": "Khách Khang",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t33",
+      "date": "05/12",
+      "type": "IN",
+      "desc": "iQOO Z10 Pro+",
+      "amount": 7500000,
+      "cost": 0,
+      "staff": "Khách Khang",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t34",
+      "date": "05/12",
+      "type": "OUT",
+      "desc": "[Chuyển khoản khác] CK Phương Anh",
+      "amount": 300000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Chuyển khoản"
+    },
+    {
+      "id": "t35",
+      "date": "05/12",
+      "type": "OUT",
+      "desc": "[Chuyển khoản nhầm / Chờ hoàn] CK nhầm C Hà (Chị Hà)",
+      "amount": 300000,
+      "cost": 0,
+      "staff": "Khách C Hà",
+      "method": "Chuyển khoản"
+    },
+    {
+      "id": "t36",
+      "date": "05/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] K80 Ultra (Kim Thành)",
+      "amount": 7200000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / CK (Kim Thành)"
+    },
+    {
+      "id": "t37",
+      "date": "06/12",
+      "type": "IN",
+      "desc": "Mi 17 Pro — Tiền CoD Mi 17 Pro đơn 04/12 về quỹ (+13,5tr)",
+      "amount": 13500000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "CoD đã xong"
+    },
+    {
+      "id": "t38",
+      "date": "06/12",
+      "type": "IN",
+      "desc": "X100 Pro cam — Tiền CoD X100 Pro cam đơn 04/12 về quỹ (+7,5tr)",
+      "amount": 7500000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "CoD đã xong"
+    },
+    {
+      "id": "t39",
+      "date": "06/12",
+      "type": "IN",
+      "desc": "PDV POS 5022 — Khoản PDV POS 5022 (+250k)",
+      "amount": 250000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "POS 5022"
+    },
+    {
+      "id": "t40",
+      "date": "06/12",
+      "type": "POS",
+      "desc": "X200 Ultra 256GB — Đã quẹt máy POS 14,8tr — KHÔNG cộng vô tiền tồn quỹ",
+      "amount": 14800000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Quẹt máy POS"
+    },
+    {
+      "id": "t41",
+      "date": "06/12",
+      "type": "COD_DONE",
+      "desc": "Pura 90 Pro Max — Đơn CoD ngày 06/12 — đã hoàn về quỹ 10/12",
+      "amount": 18000000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "CoD đã xong (hoàn 10/12)"
+    },
+    {
+      "id": "t42",
+      "date": "07/12",
+      "type": "IN",
+      "desc": "ROG 2 — ROG 2 (Khách C Hà) — lô nhập từ Hậu 02/12 giá 1,5tr (lãi +700k)",
+      "amount": 2200000,
+      "cost": 1500000,
+      "staff": "Khách C Hà",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t43",
+      "date": "07/12",
+      "type": "OUT",
+      "desc": "[Chuyển khoản đối tác] CK Việt Dũng",
+      "amount": 34100000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Chuyển khoản"
+    },
+    {
+      "id": "t44",
+      "date": "07/12",
+      "type": "OUT",
+      "desc": "[Nhập máy] iPhone 18 Pro Max Đen (Shop)",
+      "amount": 27000000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / Quỹ"
+    },
+    {
+      "id": "t45",
+      "date": "08/12",
+      "type": "IN",
+      "desc": "Redmi K80 Ultra 256GB — K80 Ultra (lãi +600k từ lô KimThành 7,2tr)",
+      "amount": 7800000,
+      "cost": 7200000,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK",
+      "stockId": "s35"
+    },
+    {
+      "id": "t46",
+      "date": "08/12",
+      "type": "IN",
+      "desc": "Mi 11 Ultra 256GB QTE — Mi 11 Ultra (lãi +300k từ lô Khách 3,4tr)",
+      "amount": 3700000,
+      "cost": 3400000,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK",
+      "stockId": "s49"
+    },
+    {
+      "id": "t47",
+      "date": "08/12",
+      "type": "IN",
+      "desc": "Realme GT 6 Đen — Realme GT6 (lỗ -200k từ lô Khách 5,5tr)",
+      "amount": 5300000,
+      "cost": 5500000,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK",
+      "stockId": "s33"
+    },
+    {
+      "id": "t48",
+      "date": "08/12",
+      "type": "OUT",
+      "desc": "[Sửa chữa] Sửa iPhone 12 Pro Max rớt nước (Bắp rang bơ)",
+      "amount": 1000000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t49",
+      "date": "09/12",
+      "type": "IN",
+      "desc": "Pura 80 Ultra 16/512 QTE Vàng — Pura 80 Ultra (lãi +300k từ lô NghĩaBD 16,5tr)",
+      "amount": 16800000,
+      "cost": 16500000,
+      "staff": "Cửa hàng",
+      "method": "Tiền mặt / CK",
+      "stockId": "s24"
+    },
+    {
+      "id": "t50",
+      "date": "10/12",
+      "type": "IN",
+      "desc": "Pixel 9 QTE 128GB — Pixel 9 (lãi +500k từ lô NghĩaBD 8,5tr)",
+      "amount": 9000000,
+      "cost": 8500000,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK",
+      "stockId": "s36"
+    },
+    {
+      "id": "t51",
+      "date": "10/12",
+      "type": "IN",
+      "desc": "Find X8 — Find X8 (hòa vốn lô Dũng 02/12 giá 8,4tr)",
+      "amount": 8400000,
+      "cost": 8400000,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t52",
+      "date": "10/12",
+      "type": "IN",
+      "desc": "Pura 90 Promax 18tr (CoD cũ về) — Tiền đơn CoD cũ (06/12) đã hoàn về quỹ ngày 10/12",
+      "amount": 18000000,
+      "cost": 0,
+      "staff": "Khách Tuấn",
+      "method": "Tiền mặt / CK"
+    },
+    {
+      "id": "t53",
+      "date": "10/12",
+      "type": "OUT",
+      "desc": "[CK đối tác] CK Dũng",
+      "amount": 20900000,
+      "cost": 0,
+      "staff": "Cửa hàng",
+      "method": "Chuyển khoản"
+    }
   ],
   "inventory": [
-    { "id": "s01", "name": "Iphone 13 VNA", "imei": "354789232408625", "cost": 6000000, "source": "Khách", "status": "IN_STOCK", "consigned": false, "note": "6000000" },
-    { "id": "s02", "name": "Iphone 8", "imei": "354789232406452", "cost": 900000, "source": "Khách", "status": "IN_STOCK", "consigned": false, "note": "900000" },
-    { "id": "s03", "name": "Iphone 8", "imei": "354789230401183", "cost": 900000, "source": "Khách", "status": "IN_STOCK", "consigned": false, "note": "900000" },
-    { "id": "s04", "name": "Iphone 7", "imei": "354765232887655", "cost": 600000, "source": "Khách", "status": "IN_STOCK", "consigned": false, "note": "600000" },
-    { "id": "s05", "name": "Iphone 15 Promax xanh", "imei": "352033760552757", "cost": 11200000, "source": "NghĩaBD", "status": "IN_STOCK", "consigned": false, "note": "11200000" },
-    { "id": "s06", "name": "Iphone 14 Promax tím", "imei": "358057915260127", "cost": 9000000, "source": "Khách", "status": "IN_STOCK", "consigned": false, "note": "9000000" },
-    { "id": "s07", "name": "Iphone 14 Promax tím", "imei": "Chưa ghi IMEI", "cost": 0, "source": "Chưa ghi nguồn", "status": "IN_STOCK", "consigned": false, "note": "0" },
-    { "id": "s08", "name": "iphone 14 plus xanh", "imei": "Chưa ghi IMEI", "cost": 0, "source": "Chưa ghi nguồn", "status": "IN_STOCK", "consigned": false, "note": "0" },
-    { "id": "s09", "name": "iphone 13 Trắng VNA", "imei": "Chưa ghi IMEI", "cost": 0, "source": "Chưa ghi nguồn", "status": "IN_STOCK", "consigned": false, "note": "0" },
-    { "id": "s10", "name": "Iphone 14 Promax đen", "imei": "350636597227856", "cost": 8500000, "source": "Khách", "status": "IN_STOCK", "consigned": false, "note": "8500000" },
-    { "id": "s11", "name": "Iphone 16 Promax vàng CH/A", "imei": "351166043566615", "cost": 0, "source": "Dũng", "status": "IN_STOCK", "consigned": true, "note": "Ký gửi Dũng" },
-    { "id": "s12", "name": "Iphone 17 Promax ZP cam", "imei": "356889616243917", "cost": 25000000, "source": "NghĩaBD", "status": "IN_STOCK", "consigned": false, "note": "25000000" },
-    { "id": "s13", "name": "Iphone 18 Promax Lock đen", "imei": "Chưa ghi IMEI", "cost": 0, "source": "Chưa ghi nguồn", "status": "IN_STOCK", "consigned": false, "note": "0" },
-    { "id": "s14", "name": "Iphone 12 promax lock màn lô hư tùm lum", "imei": "354741668485411", "cost": 2600000, "source": "Huy", "status": "IN_STOCK", "consigned": false, "note": "2600000" },
-    { "id": "s15", "name": "S25 Ultra SSVN", "imei": "354237927552307", "cost": 15000000, "source": "NghĩaBD", "status": "IN_STOCK", "consigned": false, "note": "15000000" },
-    { "id": "s16", "name": "Honor Magic 7 Pro 16/512", "imei": "865913070512866", "cost": 10400000, "source": "Dũng", "status": "IN_STOCK", "consigned": false, "note": "10400000" },
-    { "id": "s17", "name": "Honor Magic 8 pro 16/512", "imei": "860334082265077", "cost": 15000000, "source": "Khách", "status": "IN_STOCK", "consigned": false, "note": "15000000" },
-    { "id": "s18", "name": "Honor Magic 9 Promax 256GB", "imei": "861089081188113", "cost": 22500000, "source": "NghĩaBD", "status": "IN_STOCK", "consigned": false, "note": "22500000" },
-    { "id": "s19", "name": "Vivo X100 Ultra 16/512", "imei": "863046076803450", "cost": 9500000, "source": "Khách", "status": "IN_STOCK", "consigned": false, "note": "9500000" },
-    { "id": "s20", "name": "Xiaomi 14 16/12", "imei": "864795068531987", "cost": 6200000, "source": "Dũng", "status": "IN_STOCK", "consigned": false, "note": "6200000" },
-    { "id": "s21", "name": "Honor WinRT 256GB Trắng", "imei": "865864085713256", "cost": 9000000, "source": "Khách", "status": "IN_STOCK", "consigned": false, "note": "9000000" },
-    { "id": "s22", "name": "Honor WinRT 256GB Trắng", "imei": "865864086040055", "cost": 9500000, "source": "Khách", "status": "IN_STOCK", "consigned": false, "note": "9500000" },
-    { "id": "s23", "name": "Vivo X100 12/256 cam", "imei": "862201074371635", "cost": 6200000, "source": "NgânMinh", "status": "IN_STOCK", "consigned": false, "note": "6200000" },
-    { "id": "s24", "name": "Pura 80Ultra 16/512 QTE Vàng", "imei": "860337070294850", "cost": 16500000, "source": "NghĩaBD", "status": "SOLD", "soldDate": "09/12", "soldPrice": 16800000, "consigned": false, "note": "0" },
-    { "id": "s25", "name": "Pura 90 Promax 256GB", "imei": "862875087584134", "cost": 17400000, "source": "Dũng", "status": "IN_STOCK", "consigned": false, "note": "17400000" },
-    { "id": "s26", "name": "Mi 14 Pro 256GB Trắng", "imei": "99002099071305", "cost": 6000000, "source": "Dũng", "status": "IN_STOCK", "consigned": false, "note": "6000000" },
-    { "id": "s27", "name": "Mi 17 Ultra Leica 16/512 đen", "imei": "863072081068111", "cost": 19500000, "source": "Khách", "status": "IN_STOCK", "consigned": false, "note": "19500000" },
-    { "id": "s28", "name": "IQOO 15T 256GB Trắng", "imei": "865654083049856", "cost": 11000000, "source": "Khách", "status": "IN_STOCK", "consigned": false, "note": "11000000" },
-    { "id": "s29", "name": "Xiaomi 12S Ultra 256GB", "imei": "869013064011256", "cost": 4100000, "source": "Dũng", "status": "IN_STOCK", "consigned": false, "note": "4100000" },
-    { "id": "s30", "name": "Xiaomi Mi 15 QTE 256GB", "imei": "862741076988027", "cost": 8300000, "source": "Khách", "status": "IN_STOCK", "consigned": false, "note": "8300000" },
-    { "id": "s31", "name": "Xiaomi 14 Ultra 16/512 QTE", "imei": "860136060934503", "cost": 9000000, "source": "Khách", "status": "IN_STOCK", "consigned": false, "note": "9000000" },
-    { "id": "s32", "name": "Mi 14 Ultra 256GB QTE", "imei": "860136060650372", "cost": 9000000, "source": "Khách", "status": "IN_STOCK", "consigned": false, "note": "9000000" },
-    { "id": "s33", "name": "Realme GT 6 Đen", "imei": "864290074651292", "cost": 5500000, "source": "Khách", "status": "SOLD", "soldDate": "08/12", "soldPrice": 5300000, "consigned": false, "note": "0" },
-    { "id": "s34", "name": "Honor Magic 6 Pro 256GB Đen", "imei": "867132069804964", "cost": 6800000, "source": "Huy", "status": "IN_STOCK", "consigned": false, "note": "6800000" },
-    { "id": "s35", "name": "Redmi K80 Ultra 256GB", "imei": "865787085431324", "cost": 7200000, "source": "KimThành", "status": "SOLD", "soldDate": "08/12", "soldPrice": 7800000, "consigned": false, "note": "0" },
-    { "id": "s36", "name": "Pixel 9 QTE 128GB", "imei": "355624191825460", "cost": 8500000, "source": "NghĩaBD", "status": "SOLD", "soldDate": "10/12", "soldPrice": 9000000, "consigned": false, "note": "0" },
-    { "id": "s37", "name": "Mi 17 256GB ND", "imei": "862157071024728", "cost": 11000000, "source": "Khách", "status": "IN_STOCK", "consigned": false, "note": "11000000" },
-    { "id": "s38", "name": "Mi 17 Pro", "imei": "862763082573387", "cost": 12200000, "source": "NghĩaBD", "status": "IN_STOCK", "consigned": false, "note": "12200000" },
-    { "id": "s39", "name": "Mi 17 Promax", "imei": "865221071078980", "cost": 15500000, "source": "Dũng", "status": "IN_STOCK", "consigned": false, "note": "15500000" },
-    { "id": "s40", "name": "Remi 17 CH", "imei": "86690508376556", "cost": 4000000, "source": "Khách", "status": "IN_STOCK", "consigned": false, "note": "4000000" },
-    { "id": "s41", "name": "Samsung S23FE", "imei": "350389910804221", "cost": 4000000, "source": "Cường", "status": "IN_STOCK", "consigned": false, "note": "4000000" },
-    { "id": "s42", "name": "IQOO 12", "imei": "861004066882879", "cost": 7300000, "source": "NgọcTrắng", "status": "IN_STOCK", "consigned": false, "note": "7300000" },
-    { "id": "s43", "name": "IQOO 13", "imei": "867122076940216", "cost": 8500000, "source": "Khách", "status": "IN_STOCK", "consigned": false, "note": "8500000" },
-    { "id": "s44", "name": "K100 Pro 256GB Đỏ", "imei": "867936982925527", "cost": 11700000, "source": "MLýHồngHoàng", "status": "IN_STOCK", "consigned": false, "note": "11700000" },
-    { "id": "s45", "name": "Mate 50 Pro đen 256GB", "imei": "866215069073242", "cost": 3300000, "source": "Hậu", "status": "IN_STOCK", "consigned": false, "note": "3300000" },
-    { "id": "s46", "name": "Honor Win 12/512 xanh", "imei": "868247081450403", "cost": 13200000, "source": "PhúThịnh", "status": "IN_STOCK", "consigned": false, "note": "13200000" },
-    { "id": "s47", "name": "Mi 13 256GB ND Đen", "imei": "868947065367040", "cost": 4100000, "source": "Dũng", "status": "IN_STOCK", "consigned": false, "note": "4100000" },
-    { "id": "s48", "name": "Find X6 Pro 256GB", "imei": "866727064047898", "cost": 6200000, "source": "Dũng", "status": "IN_STOCK", "consigned": false, "note": "6200000" },
-    { "id": "s49", "name": "Mi 11 Ultra 256GB QTE", "imei": "867869055210397", "cost": 3400000, "source": "Khách", "status": "SOLD", "soldDate": "08/12", "soldPrice": 3700000, "consigned": false, "note": "0" },
-    { "id": "s50", "name": "Realme GT 8 Pro 256GB Trắng", "imei": "8616230", "cost": 12800000, "source": "NghĩaBD", "status": "IN_STOCK", "consigned": false, "note": "12800000" },
-    { "id": "s51", "name": "RedMagic 8sPro 256GB", "imei": "27011318651550", "cost": 6000000, "source": "Hậu", "status": "IN_STOCK", "consigned": false, "note": "6000000" },
-    { "id": "s52", "name": "Oppo Find N", "imei": "860596053892077", "cost": 2700000, "source": "Hậu", "status": "IN_STOCK", "consigned": false, "note": "2700000" },
-    { "id": "s53", "name": "Honor Magic 9 Super", "imei": "865913082582832", "cost": 15000000, "source": "Khách", "status": "IN_STOCK", "consigned": false, "note": "15000000" },
-    { "id": "s54", "name": "Vivo X100 Pro 16/512 đen", "imei": "869614076779998", "cost": 0, "source": "NgânMinh", "status": "IN_STOCK", "consigned": true, "note": "Ký gửi NgânMinh" },
-    { "id": "s55", "name": "Vivo X200 Ultra 16/512 đỏ", "imei": "865640074272615", "cost": 16400000, "source": "NghĩaBD", "status": "IN_STOCK", "consigned": false, "note": "16400000" },
-    { "id": "s56", "name": "TurBo 3 ND", "imei": "86973070332645", "cost": 3800000, "source": "Khách", "status": "IN_STOCK", "consigned": false, "note": "3800000" }
+    {
+      "id": "s01",
+      "name": "Iphone 13 VNA",
+      "imei": "354789232408625",
+      "cost": 6000000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "6000000"
+    },
+    {
+      "id": "s02",
+      "name": "Iphone 8",
+      "imei": "354789232406452",
+      "cost": 900000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "900000"
+    },
+    {
+      "id": "s03",
+      "name": "Iphone 8",
+      "imei": "354789230401183",
+      "cost": 900000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "900000"
+    },
+    {
+      "id": "s04",
+      "name": "Iphone 7",
+      "imei": "354765232887655",
+      "cost": 600000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "600000"
+    },
+    {
+      "id": "s05",
+      "name": "Iphone 15 Promax xanh",
+      "imei": "352033760552757",
+      "cost": 11200000,
+      "source": "NghĩaBD",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "11200000"
+    },
+    {
+      "id": "s06",
+      "name": "Iphone 14 Promax tím",
+      "imei": "358057915260127",
+      "cost": 9000000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "9000000"
+    },
+    {
+      "id": "s07",
+      "name": "Iphone 14 Promax tím",
+      "imei": "Chưa ghi IMEI",
+      "cost": 0,
+      "source": "Chưa ghi nguồn",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "0"
+    },
+    {
+      "id": "s08",
+      "name": "iphone 14 plus xanh",
+      "imei": "Chưa ghi IMEI",
+      "cost": 0,
+      "source": "Chưa ghi nguồn",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "0"
+    },
+    {
+      "id": "s09",
+      "name": "iphone 13 Trắng VNA",
+      "imei": "Chưa ghi IMEI",
+      "cost": 0,
+      "source": "Chưa ghi nguồn",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "0"
+    },
+    {
+      "id": "s10",
+      "name": "Iphone 14 Promax đen",
+      "imei": "350636597227856",
+      "cost": 8500000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "8500000"
+    },
+    {
+      "id": "s11",
+      "name": "Iphone 16 Promax vàng CH/A",
+      "imei": "351166043566615",
+      "cost": 0,
+      "source": "Dũng",
+      "status": "IN_STOCK",
+      "consigned": true,
+      "note": "Ký gửi Dũng"
+    },
+    {
+      "id": "s12",
+      "name": "Iphone 17 Promax ZP cam",
+      "imei": "356889616243917",
+      "cost": 25000000,
+      "source": "NghĩaBD",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "25000000"
+    },
+    {
+      "id": "s13",
+      "name": "Iphone 18 Promax Lock đen",
+      "imei": "Chưa ghi IMEI",
+      "cost": 0,
+      "source": "Chưa ghi nguồn",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "0"
+    },
+    {
+      "id": "s14",
+      "name": "Iphone 12 promax lock màn lô hư tùm lum",
+      "imei": "354741668485411",
+      "cost": 2600000,
+      "source": "Huy",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "2600000"
+    },
+    {
+      "id": "s15",
+      "name": "S25 Ultra SSVN",
+      "imei": "354237927552307",
+      "cost": 15000000,
+      "source": "NghĩaBD",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "15000000"
+    },
+    {
+      "id": "s16",
+      "name": "Honor Magic 7 Pro 16/512",
+      "imei": "865913070512866",
+      "cost": 10400000,
+      "source": "Dũng",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "10400000"
+    },
+    {
+      "id": "s17",
+      "name": "Honor Magic 8 pro 16/512",
+      "imei": "860334082265077",
+      "cost": 15000000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "15000000"
+    },
+    {
+      "id": "s18",
+      "name": "Honor Magic 9 Promax 256GB",
+      "imei": "861089081188113",
+      "cost": 22500000,
+      "source": "NghĩaBD",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "22500000"
+    },
+    {
+      "id": "s19",
+      "name": "Vivo X100 Ultra 16/512",
+      "imei": "863046076803450",
+      "cost": 9500000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "9500000"
+    },
+    {
+      "id": "s20",
+      "name": "Xiaomi 14 16/12",
+      "imei": "864795068531987",
+      "cost": 6200000,
+      "source": "Dũng",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "6200000"
+    },
+    {
+      "id": "s21",
+      "name": "Honor WinRT 256GB Trắng",
+      "imei": "865864085713256",
+      "cost": 9000000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "9000000"
+    },
+    {
+      "id": "s22",
+      "name": "Honor WinRT 256GB Trắng",
+      "imei": "865864086040055",
+      "cost": 9500000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "9500000"
+    },
+    {
+      "id": "s23",
+      "name": "Vivo X100 12/256 cam",
+      "imei": "862201074371635",
+      "cost": 6200000,
+      "source": "NgânMinh",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "6200000"
+    },
+    {
+      "id": "s24",
+      "name": "Pura 80Ultra 16/512 QTE Vàng",
+      "imei": "860337070294850",
+      "cost": 16500000,
+      "source": "NghĩaBD",
+      "status": "SOLD",
+      "soldDate": "09/12",
+      "soldPrice": 16800000,
+      "consigned": false,
+      "note": "0"
+    },
+    {
+      "id": "s25",
+      "name": "Pura 90 Promax 256GB",
+      "imei": "862875087584134",
+      "cost": 17400000,
+      "source": "Dũng",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "17400000"
+    },
+    {
+      "id": "s26",
+      "name": "Mi 14 Pro 256GB Trắng",
+      "imei": "99002099071305",
+      "cost": 6000000,
+      "source": "Dũng",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "6000000"
+    },
+    {
+      "id": "s27",
+      "name": "Mi 17 Ultra Leica 16/512 đen",
+      "imei": "863072081068111",
+      "cost": 19500000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "19500000"
+    },
+    {
+      "id": "s28",
+      "name": "IQOO 15T 256GB Trắng",
+      "imei": "865654083049856",
+      "cost": 11000000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "11000000"
+    },
+    {
+      "id": "s29",
+      "name": "Xiaomi 12S Ultra 256GB",
+      "imei": "869013064011256",
+      "cost": 4100000,
+      "source": "Dũng",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "4100000"
+    },
+    {
+      "id": "s30",
+      "name": "Xiaomi Mi 15 QTE 256GB",
+      "imei": "862741076988027",
+      "cost": 8300000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "8300000"
+    },
+    {
+      "id": "s31",
+      "name": "Xiaomi 14 Ultra 16/512 QTE",
+      "imei": "860136060934503",
+      "cost": 9000000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "9000000"
+    },
+    {
+      "id": "s32",
+      "name": "Mi 14 Ultra 256GB QTE",
+      "imei": "860136060650372",
+      "cost": 9000000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "9000000"
+    },
+    {
+      "id": "s33",
+      "name": "Realme GT 6 Đen",
+      "imei": "864290074651292",
+      "cost": 5500000,
+      "source": "Khách",
+      "status": "SOLD",
+      "soldDate": "08/12",
+      "soldPrice": 5300000,
+      "consigned": false,
+      "note": "0"
+    },
+    {
+      "id": "s34",
+      "name": "Honor Magic 6 Pro 256GB Đen",
+      "imei": "867132069804964",
+      "cost": 6800000,
+      "source": "Huy",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "6800000"
+    },
+    {
+      "id": "s35",
+      "name": "Redmi K80 Ultra 256GB",
+      "imei": "865787085431324",
+      "cost": 7200000,
+      "source": "KimThành",
+      "status": "SOLD",
+      "soldDate": "08/12",
+      "soldPrice": 7800000,
+      "consigned": false,
+      "note": "0"
+    },
+    {
+      "id": "s36",
+      "name": "Pixel 9 QTE 128GB",
+      "imei": "355624191825460",
+      "cost": 8500000,
+      "source": "NghĩaBD",
+      "status": "SOLD",
+      "soldDate": "10/12",
+      "soldPrice": 9000000,
+      "consigned": false,
+      "note": "0"
+    },
+    {
+      "id": "s37",
+      "name": "Mi 17 256GB ND",
+      "imei": "862157071024728",
+      "cost": 11000000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "11000000"
+    },
+    {
+      "id": "s38",
+      "name": "Mi 17 Pro",
+      "imei": "862763082573387",
+      "cost": 12200000,
+      "source": "NghĩaBD",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "12200000"
+    },
+    {
+      "id": "s39",
+      "name": "Mi 17 Promax",
+      "imei": "865221071078980",
+      "cost": 15500000,
+      "source": "Dũng",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "15500000"
+    },
+    {
+      "id": "s40",
+      "name": "Remi 17 CH",
+      "imei": "86690508376556",
+      "cost": 4000000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "4000000"
+    },
+    {
+      "id": "s41",
+      "name": "Samsung S23FE",
+      "imei": "350389910804221",
+      "cost": 4000000,
+      "source": "Cường",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "4000000"
+    },
+    {
+      "id": "s42",
+      "name": "IQOO 12",
+      "imei": "861004066882879",
+      "cost": 7300000,
+      "source": "NgọcTrắng",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "7300000"
+    },
+    {
+      "id": "s43",
+      "name": "IQOO 13",
+      "imei": "867122076940216",
+      "cost": 8500000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "8500000"
+    },
+    {
+      "id": "s44",
+      "name": "K100 Pro 256GB Đỏ",
+      "imei": "867936982925527",
+      "cost": 11700000,
+      "source": "MLýHồngHoàng",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "11700000"
+    },
+    {
+      "id": "s45",
+      "name": "Mate 50 Pro đen 256GB",
+      "imei": "866215069073242",
+      "cost": 3300000,
+      "source": "Hậu",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "3300000"
+    },
+    {
+      "id": "s46",
+      "name": "Honor Win 12/512 xanh",
+      "imei": "868247081450403",
+      "cost": 13200000,
+      "source": "PhúThịnh",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "13200000"
+    },
+    {
+      "id": "s47",
+      "name": "Mi 13 256GB ND Đen",
+      "imei": "868947065367040",
+      "cost": 4100000,
+      "source": "Dũng",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "4100000"
+    },
+    {
+      "id": "s48",
+      "name": "Find X6 Pro 256GB",
+      "imei": "866727064047898",
+      "cost": 6200000,
+      "source": "Dũng",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "6200000"
+    },
+    {
+      "id": "s49",
+      "name": "Mi 11 Ultra 256GB QTE",
+      "imei": "867869055210397",
+      "cost": 3400000,
+      "source": "Khách",
+      "status": "SOLD",
+      "soldDate": "08/12",
+      "soldPrice": 3700000,
+      "consigned": false,
+      "note": "0"
+    },
+    {
+      "id": "s50",
+      "name": "Realme GT 8 Pro 256GB Trắng",
+      "imei": "8616230",
+      "cost": 12800000,
+      "source": "NghĩaBD",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "12800000"
+    },
+    {
+      "id": "s51",
+      "name": "RedMagic 8sPro 256GB",
+      "imei": "27011318651550",
+      "cost": 6000000,
+      "source": "Hậu",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "6000000"
+    },
+    {
+      "id": "s52",
+      "name": "Oppo Find N",
+      "imei": "860596053892077",
+      "cost": 2700000,
+      "source": "Hậu",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "2700000"
+    },
+    {
+      "id": "s53",
+      "name": "Honor Magic 9 Super",
+      "imei": "865913082582832",
+      "cost": 15000000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "15000000"
+    },
+    {
+      "id": "s54",
+      "name": "Vivo X100 Pro 16/512 đen",
+      "imei": "869614076779998",
+      "cost": 0,
+      "source": "NgânMinh",
+      "status": "IN_STOCK",
+      "consigned": true,
+      "note": "Ký gửi NgânMinh"
+    },
+    {
+      "id": "s55",
+      "name": "Vivo X200 Ultra 16/512 đỏ",
+      "imei": "865640074272615",
+      "cost": 16400000,
+      "source": "NghĩaBD",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "16400000"
+    },
+    {
+      "id": "s56",
+      "name": "TurBo 3 ND",
+      "imei": "86973070332645",
+      "cost": 3800000,
+      "source": "Khách",
+      "status": "IN_STOCK",
+      "consigned": false,
+      "note": "3800000"
+    }
   ],
   "auditLogs": [
-    { "time": "12/12 23:55", "actor": "ADMIN", "action": "Nâng cấp giao diện động NGON PHONE v8.0 (Motion UI, Biểu đồ quỹ, Vuốt thẻ nhanh)" }
+    {
+      "time": "12/12 23:55",
+      "actor": "ADMIN",
+      "action": "Nâng cấp giao diện động NGON PHONE v8.0 (Motion UI, Biểu đồ quỹ, Vuốt thẻ nhanh)"
+    }
   ]
 };
 
@@ -2302,17 +3309,28 @@ function switchTab(tab) {
     }
   }, { passive: true });
 
-  let startX = 0, startY = 0, activeSwipeCard = null, isPulling = false;
+  let startX = 0, startY = 0, activeSwipeCard = null, isPulling = false, isCardDragging = false;
+
+  function resetOtherSwipeCards(exceptEl) {
+    mainEl.querySelectorAll('.swipe-card-fg').forEach(el => {
+      if (el !== exceptEl && el.style.transform && el.style.transform !== 'translateX(0px)') {
+        el.classList.remove('swiping');
+        el.style.transform = 'translateX(0px)';
+      }
+    });
+  }
 
   mainEl.addEventListener('touchstart', (e) => {
     if (e.touches.length !== 1) return;
     startX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
+    isCardDragging = false;
 
     const cardFg = e.target.closest('.swipe-card-fg');
+    resetOtherSwipeCards(cardFg);
+
     if (cardFg && currentRole === 'admin') {
       activeSwipeCard = cardFg;
-      activeSwipeCard.classList.add('swiping');
     } else {
       activeSwipeCard = null;
     }
@@ -2325,16 +3343,18 @@ function switchTab(tab) {
     const dx = e.touches[0].clientX - startX;
     const dy = e.touches[0].clientY - startY;
 
-    // Vuốt ngang thẻ giao dịch (chỉ kích hoạt khi dịch chuyển ngang rõ rệt > 10px)
-    if (activeSwipeCard && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.25 && dx < 0) {
-      const clampedX = Math.max(-124, dx + 10);
+    // Vuốt ngang thẻ giao dịch (chỉ kích hoạt khi dịch chuyển ngang rõ rệt > 12px)
+    if (activeSwipeCard && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+      isCardDragging = true;
+      activeSwipeCard.classList.add('swiping');
+      const clampedX = dx < 0 ? Math.max(-124, dx + 10) : Math.min(0, dx - 10);
       activeSwipeCard.style.transform = `translateX(${clampedX}px)`;
       return;
     }
 
     // Kéo xuống ở đỉnh trang để đồng bộ Firestore
-    if (isPulling && dy > 16 && Math.abs(dy) > Math.abs(dx) * 1.4 && ptrBanner) {
-      const pullH = Math.min(46, Math.round(dy * 0.45));
+    if (isPulling && !isCardDragging && dy > 20 && Math.abs(dy) > Math.abs(dx) * 1.5 && ptrBanner) {
+      const pullH = Math.min(46, Math.round(dy * 0.42));
       ptrBanner.style.height = pullH + 'px';
       if (ptrSpinner) ptrSpinner.style.transform = `rotate(${dy * 2}deg)`;
       if (ptrText) ptrText.textContent = pullH >= 40 ? 'Thả tay để đồng bộ ngay!' : 'Kéo xuống để đồng bộ Firestore...';
@@ -2349,13 +3369,17 @@ function switchTab(tab) {
 
     if (activeSwipeCard) {
       activeSwipeCard.classList.remove('swiping');
-      if (dx < -55) {
-        activeSwipeCard.style.transform = 'translateX(-118px)';
-      } else {
-        activeSwipeCard.style.transform = 'translateX(0px)';
+      if (isCardDragging) {
+        if (dx < -55) {
+          activeSwipeCard.style.transform = 'translateX(-118px)';
+        } else {
+          activeSwipeCard.style.transform = 'translateX(0px)';
+        }
       }
+      const wasDragging = isCardDragging;
       activeSwipeCard = null;
-      return;
+      isCardDragging = false;
+      if (wasDragging) return;
     }
 
     // Hoàn tất Pull-to-refresh
@@ -2369,11 +3393,23 @@ function switchTab(tab) {
 
     // Chống trôi ngang khung app làm che mất thanh menu dưới
     mainEl.scrollLeft = 0;
+    window.scrollTo(0, 0);
     const shellEl = document.getElementById('appRoot');
-    if (shellEl) shellEl.scrollLeft = 0;
+    if (shellEl) {
+      shellEl.scrollLeft = 0;
+      shellEl.scrollTop = 0;
+    }
+    const navBar = document.querySelector('.bottom-nav-bar');
+    if (navBar) {
+      navBar.style.display = 'flex';
+      navBar.style.visibility = 'visible';
+      navBar.style.opacity = '1';
+      navBar.style.transform = 'translate3d(0, 0, 0)';
+    }
 
-    // Vuốt chuyển Tab (chỉ khi không chạm vào vùng cuộn ngang chip/button hoặc thẻ đang vuốt)
-    if (!e.target.closest('.no-scrollbar') && !e.target.closest('.swipe-card-wrapper') && Math.abs(dx) > 84 && Math.abs(dx) > Math.abs(dy) * 2.0) {
+    // Vuốt chuyển Tab (chỉ khi không chạm vào vùng cuộn ngang chip/button/input hoặc thẻ giao dịch)
+    const isInteractiveZone = e.target.closest('.no-scrollbar, .swipe-card-wrapper, input, select, textarea, button');
+    if (!isInteractiveZone && Math.abs(dx) > 90 && Math.abs(dx) > Math.abs(dy) * 2.1) {
       const currIdx = TAB_ORDER.indexOf(activeTab);
       if (dx < 0 && currIdx < TAB_ORDER.length - 1) {
         switchTab(TAB_ORDER[currIdx + 1]);
