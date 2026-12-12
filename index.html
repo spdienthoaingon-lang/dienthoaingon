@@ -6,11 +6,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#FFFFFF" />
-  <title>NGON PHONE — Hệ Thống Quản Lý Cửa Hàng</title>
+  <title>NGON PHONE — Hệ Thống Quản Lý Cửa Hàng (Firestore Live Sync v5.0)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -155,7 +155,6 @@
       animation: pulseSoft 2.6s infinite ease-in-out;
     }
 
-    /* Đảm bảo modal ẩn hoàn toàn khỏi luồng sự kiện chuột/chạm khi đóng */
     .modal-overlay.hidden {
       display: none !important;
       pointer-events: none !important;
@@ -222,11 +221,11 @@
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold tracking-wide">NGON PHONE</span>
             <span id="roleBadge" class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">ADMIN</span>
-            <span id="syncStatusBadge" onclick="forceSyncNow()" title="Bấm để đồng bộ ngay" class="cursor-pointer inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[9px] font-bold">
+            <span id="syncStatusBadge" onclick="forceSyncNow()" title="Bấm để đồng bộ Firestore ngay" class="cursor-pointer inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[9px] font-bold">
               <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping"></span>Kết nối...
             </span>
           </div>
-          <div id="lastUpdatedSubtitle" class="text-[11px] text-slate-500 font-medium mt-0.5">Sổ Quỹ & Kho Tháng 12/2026</div>
+          <div id="lastUpdatedSubtitle" class="text-[11px] text-slate-500 font-medium mt-0.5">Firestore Live • Sổ Quỹ & Kho T12/2026</div>
         </div>
       </div>
 
@@ -748,7 +747,7 @@
 </div>
 
 <script>
-// ==================== CẤU HÌNH FIREBASE REALTIME DATABASE ====================
+// ==================== CẤU HÌNH CLOUD FIRESTORE (PROJECT: Thuchingon) ====================
 const firebaseConfig = {
   apiKey: "AIzaSyDEZi_3mzZH0CwxKzST39DdJdU4KVV2VW0",
   authDomain: "thuchingon.firebaseapp.com",
@@ -760,8 +759,10 @@ const firebaseConfig = {
   measurementId: "G-468CDJN6MM"
 };
 
-let dbRef = null;
-let clientSessionId = 'client_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now();
+let firestoreDb = null;
+let firestoreDocRef = null;
+let unsubscribeFirestore = null;
+const clientSessionId = 'client_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now();
 let lastAppliedVersion = 0;
 let isSavingLocal = false;
 let pendingSaveTimer = null;
@@ -776,20 +777,20 @@ function showToast(msg) {
   toast._timer = setTimeout(() => {
     toast.classList.remove('opacity-100');
     toast.classList.add('opacity-0');
-  }, 2200);
+  }, 2400);
 }
 
 function updateSyncBadge(status, label) {
   const badge = document.getElementById('syncStatusBadge');
   if (!badge) return;
   if (status === 'online') {
-    badge.className = 'cursor-pointer inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold';
-    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>${label || 'Live Sync'}`;
+    badge.className = 'cursor-pointer inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold';
+    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>${label || 'Firestore Live'}`;
   } else if (status === 'syncing') {
-    badge.className = 'cursor-pointer inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[9px] font-bold';
+    badge.className = 'cursor-pointer inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[9px] font-bold';
     badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping"></span>${label || 'Đang đồng bộ...'}`;
   } else {
-    badge.className = 'cursor-pointer inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[9px] font-bold';
+    badge.className = 'cursor-pointer inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[9px] font-bold';
     badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>${label || 'Offline'}`;
   }
 }
@@ -799,14 +800,15 @@ try {
     if (!firebase.apps.length) {
       firebase.initializeApp(firebaseConfig);
     }
-    dbRef = firebase.database().ref('ngon_phone/t12_2026');
+    firestoreDb = firebase.firestore();
+    firestoreDocRef = firestoreDb.collection('ngon_phone').doc('t12_2026');
   }
 } catch (err) {
-  console.error('Lỗi khởi tạo Firebase:', err);
+  console.error('Lỗi khởi tạo Cloud Firestore:', err);
 }
 
 // ==================== DỮ LIỆU CHUẨN THÁNG 12/2026 (NGON PHONE) ====================
-const STORAGE_KEY = 'NGON_PHONE_V4_EXACT_T12_DATA';
+const STORAGE_KEY = 'NGON_PHONE_V5_FIRESTORE_T12_DATA';
 const SESSION_ROLE_KEY = 'NGON_PHONE_ACTIVE_ROLE';
 
 const DEFAULT_DATA = {
@@ -878,7 +880,7 @@ const DEFAULT_DATA = {
     { "id": "t38", "date": "06/12", "type": "IN", "desc": "X100 Pro cam — Tiền CoD X100 Pro cam đơn 04/12 về quỹ (+7,5tr)", "amount": 7500000, "cost": 0, "staff": "Khách Tuấn", "method": "CoD đã xong" },
     { "id": "t39", "date": "06/12", "type": "IN", "desc": "PDV POS 5022 — Khoản PDV POS 5022 (+250k)", "amount": 250000, "cost": 0, "staff": "Cửa hàng", "method": "POS 5022" },
     { "id": "t40", "date": "06/12", "type": "POS", "desc": "X200 Ultra 256GB — Đã quẹt máy POS 14,8tr — KHÔNG cộng vô tiền tồn quỹ", "amount": 14800000, "cost": 0, "staff": "Khách Tuấn", "method": "Quẹt máy POS" },
-    { "id": "t41", "date": "06/12", "type": "COD_DONE", "desc": "Pura 90 Pro Max — Đơn CoD đang vận chuyển — chưa về tiền", "amount": 18000000, "cost": 0, "staff": "Khách Tuấn", "method": "Treo CoD vận chuyển" },
+    { "id": "t41", "date": "06/12", "type": "COD_DONE", "desc": "Pura 90 Pro Max — Đơn CoD ngày 06/12 — đã hoàn về quỹ 10/12", "amount": 18000000, "cost": 0, "staff": "Khách Tuấn", "method": "CoD đã xong (hoàn 10/12)" },
     { "id": "t42", "date": "07/12", "type": "IN", "desc": "ROG 2 — ROG 2 (Khách C Hà) — lô nhập từ Hậu 02/12 giá 1,5tr (lãi +700k)", "amount": 2200000, "cost": 1500000, "staff": "Khách C Hà", "method": "Tiền mặt / CK" },
     { "id": "t43", "date": "07/12", "type": "OUT", "desc": "[Chuyển khoản đối tác] CK Việt Dũng", "amount": 34100000, "cost": 0, "staff": "Cửa hàng", "method": "Chuyển khoản" },
     { "id": "t44", "date": "07/12", "type": "OUT", "desc": "[Nhập máy] iPhone 18 Pro Max Đen (Shop)", "amount": 27000000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / Quỹ" },
@@ -889,7 +891,7 @@ const DEFAULT_DATA = {
     { "id": "t49", "date": "09/12", "type": "IN", "desc": "Pura 80 Ultra 16/512 QTE Vàng — Pura 80 Ultra (lãi +300k từ lô NghĩaBD 16,5tr)", "amount": 16800000, "cost": 16500000, "staff": "Cửa hàng", "method": "Tiền mặt / CK", "stockId": "s24" },
     { "id": "t50", "date": "10/12", "type": "IN", "desc": "Pixel 9 QTE 128GB — Pixel 9 (lãi +500k từ lô NghĩaBD 8,5tr)", "amount": 9000000, "cost": 8500000, "staff": "Khách Tuấn", "method": "Tiền mặt / CK", "stockId": "s36" },
     { "id": "t51", "date": "10/12", "type": "IN", "desc": "Find X8 — Find X8 (hòa vốn lô Dũng 02/12 giá 8,4tr)", "amount": 8400000, "cost": 8400000, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
-    { "id": "t52", "date": "10/12", "type": "IN", "desc": "Pura 90 Promax 18tr (CoD cũ về) — Tiền đơn CoD cũ (06/12) đã hoàn về quỹ ngày 10/12", "amount": 18000000, "cost": 0, "staff": "Cửa hàng", "method": "Tiền mặt / CK" },
+    { "id": "t52", "date": "10/12", "type": "IN", "desc": "Pura 90 Promax 18tr (CoD cũ về) — Tiền đơn CoD cũ (06/12) đã hoàn về quỹ ngày 10/12", "amount": 18000000, "cost": 0, "staff": "Khách Tuấn", "method": "Tiền mặt / CK" },
     { "id": "t53", "date": "10/12", "type": "OUT", "desc": "[CK đối tác] CK Dũng", "amount": 20900000, "cost": 0, "staff": "Cửa hàng", "method": "Chuyển khoản" }
   ],
   "inventory": [
@@ -979,7 +981,6 @@ function loadAppData() {
   return JSON.parse(JSON.stringify(DEFAULT_DATA));
 }
 
-// Đảm bảo đóng sạch mọi modal overlay để không bao giờ bị đứng khung hình
 function closeAllModals() {
   ['aiModal', 'txModal', 'stockModal', 'addDateModal', 'receiptModal'].forEach(id => {
     const el = document.getElementById(id);
@@ -992,18 +993,18 @@ function updateLastSyncSubtitle(ts) {
   const el = document.getElementById('lastUpdatedSubtitle');
   if (!el) return;
   if (!ts) {
-    el.textContent = 'Sổ Quỹ & Kho Tháng 12/2026';
+    el.textContent = 'Firestore Live • Sổ Quỹ & Kho T12/2026';
     return;
   }
   const d = new Date(ts);
   const hh = String(d.getHours()).padStart(2, '0');
   const mm = String(d.getMinutes()).padStart(2, '0');
   const ss = String(d.getSeconds()).padStart(2, '0');
-  el.textContent = `Cập nhật lúc ${hh}:${mm}:${ss} • Sổ T12/2026`;
+  el.textContent = `Cập nhật ${hh}:${mm}:${ss} • Firestore T12/2026`;
 }
 
-// Ghi dữ liệu bất đồng bộ (non-blocking) lên Firebase để không khóa luồng UI
-function saveAppData(toastText = '✓ Đã lưu & đồng bộ') {
+// ==================== ĐỒNG BỘ GHI LÊN CLOUD FIRESTORE ====================
+function saveAppData(toastText = '✓ Đã lưu & đồng bộ Firestore') {
   const now = Date.now();
   appData.updatedAt = now;
   appData.updatedBy = clientSessionId;
@@ -1015,7 +1016,7 @@ function saveAppData(toastText = '✓ Đã lưu & đồng bộ') {
 
   updateLastSyncSubtitle(now);
 
-  if (!dbRef || currentRole !== 'admin') return;
+  if (!firestoreDocRef || currentRole !== 'admin') return;
 
   isSavingLocal = true;
   updateSyncBadge('syncing', 'Đang lưu...');
@@ -1023,45 +1024,52 @@ function saveAppData(toastText = '✓ Đã lưu & đồng bộ') {
   clearTimeout(pendingSaveTimer);
   pendingSaveTimer = setTimeout(() => {
     const payload = JSON.parse(JSON.stringify(appData));
-    dbRef.set(payload)
+    firestoreDocRef.set(payload)
       .then(() => {
         isSavingLocal = false;
-        updateSyncBadge('online', 'Live Sync');
+        updateSyncBadge('online', 'Firestore Live');
         if (toastText) showToast(toastText);
       })
       .catch((err) => {
         isSavingLocal = false;
-        console.error('Lỗi ghi Firebase:', err);
+        console.error('Lỗi ghi Cloud Firestore:', err);
         updateSyncBadge('offline', 'Lỗi lưu DB');
-        showToast('⚠️ Lỗi đồng bộ mạng, đã lưu tạm trên máy');
+        showToast('⚠️ Lỗi lưu Firestore, kiểm tra mạng/Rules');
       });
-  }, 60);
+  }, 50);
 }
 
 function forceSyncNow() {
-  if (!dbRef) {
-    showToast('Chưa kết nối Firebase');
+  if (!firestoreDocRef) {
+    showToast('Chưa kết nối Cloud Firestore');
     return;
   }
-  updateSyncBadge('syncing', 'Đang tải...');
-  dbRef.once('value')
-    .then((snapshot) => {
-      const remoteData = snapshot.val();
-      if (remoteData) {
-        applyRemoteSnapshot(remoteData, true);
+  updateSyncBadge('syncing', 'Đang đồng bộ...');
+  firestoreDocRef.get()
+    .then((docSnap) => {
+      if (docSnap.exists) {
+        applyRemoteSnapshot(docSnap.data(), true);
+        updateSyncBadge('online', 'Firestore Live');
+        showToast('✓ Đã đồng bộ mới nhất từ Firestore');
       } else if (currentRole === 'admin') {
-        saveAppData('✓ Đã đẩy dữ liệu lên đám mây');
+        saveAppData('✓ Đã khởi tạo dữ liệu lên Firestore');
+      } else {
+        updateSyncBadge('online', 'Firestore Live');
       }
-      updateSyncBadge('online', 'Live Sync');
     })
-    .catch(() => updateSyncBadge('offline', 'Lỗi kết nối'));
+    .catch((err) => {
+      console.error('Lỗi tải Firestore:', err);
+      updateSyncBadge('offline', 'Lỗi kết nối');
+      showToast('⚠️ Không thể kết nối Firestore');
+    });
 }
 
 function applyRemoteSnapshot(remoteData, notify = false) {
+  if (!remoteData) return;
   const incomingVersion = Number(remoteData.updatedAt || 0);
   const incomingSender = remoteData.updatedBy || '';
 
-  // Bỏ qua echo từ chính tab này vừa gửi lên để tránh re-render đè thao tác đang bấm
+  // Bỏ qua echo từ chính tab này nếu version không mới hơn
   if (incomingSender === clientSessionId && incomingVersion <= lastAppliedVersion) {
     return;
   }
@@ -1083,51 +1091,61 @@ function applyRemoteSnapshot(remoteData, notify = false) {
 
   updateLastSyncSubtitle(appData.updatedAt);
 
-  // Render lại giao diện chính mà không làm đóng ngang modal người dùng đang mở
   renderAll();
   if (openModalId) {
     document.getElementById(openModalId)?.classList.remove('hidden');
   }
 
   if (notify && incomingSender !== clientSessionId) {
-    showToast('🔄 Dữ liệu vừa được Admin cập nhật mới!');
+    showToast('🔄 Dữ liệu vừa cập nhật realtime từ Admin!');
   }
 }
 
-if (dbRef) {
-  // Theo dõi trạng thái kết nối thực tế của Firebase
-  firebase.database().ref('.info/connected').on('value', (snap) => {
-    if (snap.val() === true) {
-      if (!isSavingLocal) updateSyncBadge('online', 'Live Sync');
-    } else {
-      updateSyncBadge('offline', 'Mất mạng');
-    }
-  });
+function startFirestoreListener() {
+  if (!firestoreDocRef) {
+    updateSyncBadge('offline', 'Chế độ Offline');
+    return;
+  }
+  if (unsubscribeFirestore) {
+    unsubscribeFirestore();
+  }
 
-  // Lắng nghe thay đổi real-time cho cả Admin và Viewer
-  dbRef.on('value', (snapshot) => {
-    const remoteData = snapshot.val();
-    if (!remoteData) {
-      if (currentRole === 'admin') {
-        updateSyncBadge('syncing', 'Khởi tạo DB...');
-        saveAppData('');
-      } else {
-        updateSyncBadge('online', 'Live Sync');
+  updateSyncBadge('syncing', 'Đang kết nối...');
+  unsubscribeFirestore = firestoreDocRef.onSnapshot(
+    { includeMetadataChanges: false },
+    (docSnap) => {
+      if (!docSnap.exists) {
+        if (currentRole === 'admin') {
+          updateSyncBadge('syncing', 'Khởi tạo DB...');
+          saveAppData('✓ Đã đồng bộ dữ liệu lên Cloud Firestore');
+        } else {
+          updateSyncBadge('online', 'Firestore Live');
+        }
+        return;
       }
-      return;
-    }
 
-    applyRemoteSnapshot(remoteData, true);
-    if (!isSavingLocal) {
-      updateSyncBadge('online', 'Live Sync');
+      applyRemoteSnapshot(docSnap.data(), true);
+      if (!isSavingLocal) {
+        updateSyncBadge('online', 'Firestore Live');
+      }
+    },
+    (error) => {
+      console.error('Firestore onSnapshot error:', error);
+      updateSyncBadge('offline', 'Lỗi quyền DB');
+      showToast('⚠️ Lỗi đọc Firestore: ' + (error.code || 'permission'));
     }
-  }, (error) => {
-    console.error('Firebase listener error:', error);
-    updateSyncBadge('offline', 'Lỗi quyền DB');
-  });
-} else {
-  updateSyncBadge('offline', 'Chế độ Offline');
+  );
 }
+
+startFirestoreListener();
+
+window.addEventListener('online', () => {
+  updateSyncBadge('syncing', 'Kết nối lại...');
+  forceSyncNow();
+});
+window.addEventListener('offline', () => {
+  updateSyncBadge('offline', 'Mất mạng');
+});
 
 function formatVND(num) {
   const n = Number(num) || 0;
@@ -1415,7 +1433,7 @@ function renderLedger() {
       amtColor = 'text-cyan-700';
       prefix = '💳 ';
     } else if (t.type === 'COD_DONE') {
-      typeBadge = '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-extrabold">CoD ĐÃ CHUYỂN THU</span>';
+      typeBadge = '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-extrabold">CoD ĐÃ TẤT TOÁN</span>';
       amtColor = 'text-slate-500';
       prefix = '📦 ';
     }
@@ -1709,7 +1727,6 @@ function saveTransaction(e) {
   const staff = document.getElementById('txStaff').value;
   const method = document.getElementById('txMethod').value;
 
-  // Đóng modal ngay lập tức để giải phóng giao diện trước khi cập nhật & sync
   closeTxModal();
 
   if (editId) {
@@ -1741,7 +1758,7 @@ function saveTransaction(e) {
 
   appData.currentDate = date;
   renderAll();
-  saveAppData(editId ? '✓ Đã cập nhật giao dịch' : '✓ Đã lưu giao dịch mới');
+  saveAppData(editId ? '✓ Đã cập nhật & đồng bộ Firestore' : '✓ Đã lưu & đồng bộ Firestore');
 }
 
 function deleteTx(id) {
@@ -1982,7 +1999,7 @@ function generateSmartAiResponse(rawQ) {
     }
 
     const txLines = st.txs.map(t => {
-      const tag = t.type === 'IN' ? '🟢 Thu' : (t.type === 'OUT' ? '🔴 Chi' : (t.type === 'COD' ? '🟠 Treo CoD' : '🔵 Chờ POS'));
+      const tag = t.type === 'IN' ? '🟢 Thu' : (t.type === 'OUT' ? '🔴 Chi' : (t.type === 'COD' ? '🟠 Treo CoD' : (t.type === 'POS' ? '🔵 Chờ POS' : '⚪ CoD xong')));
       return `• ${tag}: ${t.desc} — <b>${formatVND(t.amount)}</b> (${t.staff})`;
     }).join('<br/>');
 
@@ -2106,7 +2123,7 @@ function generateSmartAiResponse(rawQ) {
 // ==================== XUẤT EXCEL (.XLSX) & BACKUP ====================
 function exportFullExcel() {
   if (typeof XLSX === 'undefined') {
-    alert('Thư viện Excel đang tải, vui lòng thử lại sau 2 giây.');
+    showToast('Thư viện Excel đang tải, thử lại sau 2 giây');
     return;
   }
   const wb = XLSX.utils.book_new();
@@ -2114,7 +2131,7 @@ function exportFullExcel() {
   const txRows = appData.transactions.map((t, i) => ({
     'STT': i + 1,
     'Ngày': t.date + '/2026',
-    'Loại': t.type === 'IN' ? 'Thu thực tế' : (t.type === 'OUT' ? 'Chi tiền' : (t.type === 'COD' ? 'Treo CoD' : 'Chờ POS')),
+    'Loại': t.type === 'IN' ? 'Thu thực tế' : (t.type === 'OUT' ? 'Chi tiền' : (t.type === 'COD' ? 'Treo CoD' : (t.type === 'POS' ? 'Chờ POS' : 'CoD đã tất toán'))),
     'Nội dung / Sản phẩm': t.desc,
     'Nguồn khách': t.staff,
     'Số tiền (VNĐ)': Number(t.amount || 0),
@@ -2167,13 +2184,12 @@ function downloadBackupJson() {
 
 function resetDemoData() {
   if (currentRole !== 'admin') return;
-  if (!confirm('Khôi phục lại dữ liệu mẫu gốc từ 01/12 đến 10/12 và đồng bộ lên Firebase?')) return;
+  if (!confirm('Khôi phục lại dữ liệu mẫu gốc từ 01/12 đến 10/12 và đồng bộ lên Cloud Firestore?')) return;
   appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
   renderAll();
-  saveAppData('✓ Đã khôi phục dữ liệu gốc');
+  saveAppData('✓ Đã khôi phục dữ liệu gốc lên Firestore');
 }
 
-// Khởi chạy phiên đăng nhập nếu đã lưu trước đó
 if (currentRole === 'admin' || currentRole === 'viewer') {
   document.getElementById('loginScreen').classList.add('hidden');
   applyRoleUI();
