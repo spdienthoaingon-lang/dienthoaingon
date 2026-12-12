@@ -69,7 +69,7 @@
       }
       .mobile-app-shell {
         min-height: calc(100dvh - 28px);
-        max-height: calc(100dvh - 28px);
+        max-height: max(640px, calc(100dvh - 28px));
         border-radius: 34px;
         overflow: hidden;
         border: 4px solid #FFFFFF;
@@ -1159,13 +1159,21 @@ function animateNumber(el, targetVal, formatter, duration = 480) {
   activeCounters.set(el, requestAnimationFrame(step));
 }
 
+const modalCloseTimers = new WeakMap();
+
 function openAnimatedModal(id) {
   const el = document.getElementById(id);
   if (!el) return;
+  if (modalCloseTimers.has(el)) {
+    clearTimeout(modalCloseTimers.get(el));
+    modalCloseTimers.delete(el);
+  }
   el.classList.remove('hidden');
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
-      el.classList.add('is-open');
+      if (!el.classList.contains('hidden')) {
+        el.classList.add('is-open');
+      }
     });
   });
 }
@@ -1173,12 +1181,18 @@ function openAnimatedModal(id) {
 function closeAnimatedModal(id) {
   const el = document.getElementById(id);
   if (!el) return;
+  if (modalCloseTimers.has(el)) {
+    clearTimeout(modalCloseTimers.get(el));
+    modalCloseTimers.delete(el);
+  }
   el.classList.remove('is-open');
-  setTimeout(() => {
+  const timer = setTimeout(() => {
     if (!el.classList.contains('is-open')) {
       el.classList.add('hidden');
     }
+    modalCloseTimers.delete(el);
   }, 240);
+  modalCloseTimers.set(el, timer);
 }
 
 // ==================== CẤU HÌNH CLOUD FIRESTORE (PROJECT: Thuchingon) ====================
@@ -1198,8 +1212,10 @@ let firestoreDocRef = null;
 let unsubscribeFirestore = null;
 const clientSessionId = 'client_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now();
 let lastAppliedVersion = 0;
-let isSavingLocal = false;
+let activeWritesCount = 0;
 let pendingSaveTimer = null;
+let pendingToastText = '';
+let pendingLogAction = '';
 
 function showToast(msg) {
   const toast = document.getElementById('liveToast');
@@ -1260,6 +1276,16 @@ function parseMoneyString(val) {
 function formatMoneyInputEl(el) {
   if (!el) return;
   el.value = formatMoneyString(el.value);
+}
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 // ==================== DỮ LIỆU CHUẨN THÁNG 12/2026 (NGON PHONE) ====================
@@ -1490,7 +1516,7 @@ function updateLastSyncSubtitle(ts) {
 function saveAppData(toastText = '✓ Đã lưu & đồng bộ Firestore', logAction = '') {
   if (logAction) appendAuditLog(logAction);
 
-  const now = Date.now();
+  const now = Math.max(Date.now(), lastAppliedVersion + 1);
   appData.updatedAt = now;
   appData.updatedBy = clientSessionId;
   lastAppliedVersion = now;
@@ -1503,25 +1529,50 @@ function saveAppData(toastText = '✓ Đã lưu & đồng bộ Firestore', logAc
 
   if (!firestoreDocRef || currentRole !== 'admin') return;
 
-  isSavingLocal = true;
+  pendingToastText = toastText;
+  pendingLogAction = logAction;
   updateSyncBadge('syncing', 'Đang lưu...');
 
   clearTimeout(pendingSaveTimer);
   pendingSaveTimer = setTimeout(() => {
     const payload = JSON.parse(JSON.stringify(appData));
-    firestoreDocRef.set(payload)
+    const currentToast = pendingToastText;
+    activeWritesCount += 1;
+
+    const writePromise = (typeof firestoreDb.runTransaction === 'function')
+      ? firestoreDb.runTransaction(async (tx) => {
+          const snap = await tx.get(firestoreDocRef);
+          if (snap.exists) {
+            const remoteVer = Number(snap.data()?.updatedAt || 0);
+            const remoteBy = snap.data()?.updatedBy || '';
+            if (remoteVer > payload.updatedAt && remoteBy !== clientSessionId) {
+              payload.updatedAt = Math.max(Date.now(), remoteVer + 1);
+              appData.updatedAt = payload.updatedAt;
+              lastAppliedVersion = payload.updatedAt;
+            }
+          }
+          tx.set(firestoreDocRef, payload);
+        })
+      : firestoreDocRef.set(payload);
+
+    writePromise
       .then(() => {
-        isSavingLocal = false;
-        updateSyncBadge('online', 'Firestore Live');
-        if (toastText) showToast(toastText);
+        activeWritesCount = Math.max(0, activeWritesCount - 1);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        } catch (e) {}
+        if (activeWritesCount === 0) {
+          updateSyncBadge('online', 'Firestore Live');
+        }
+        if (currentToast) showToast(currentToast);
       })
       .catch((err) => {
-        isSavingLocal = false;
+        activeWritesCount = Math.max(0, activeWritesCount - 1);
         console.error('Lỗi ghi Cloud Firestore:', err);
         updateSyncBadge('offline', 'Lỗi lưu DB');
         showToast('⚠️ Lỗi lưu Firestore, kiểm tra mạng/Rules');
       });
-  }, 50);
+  }, 60);
 }
 
 function forceSyncNow() {
@@ -1557,13 +1608,16 @@ function applyRemoteSnapshot(remoteData, notify = false) {
   if (incomingSender === clientSessionId && incomingVersion <= lastAppliedVersion) {
     return;
   }
+  if (incomingVersion > 0 && incomingVersion < lastAppliedVersion && incomingSender !== clientSessionId) {
+    return;
+  }
 
   const prevSelectedDate = appData.currentDate;
   const openModalId = ['txModal', 'stockModal', 'addDateModal', 'aiModal', 'receiptModal', 'auditLogModal']
     .find(id => !document.getElementById(id)?.classList.contains('hidden'));
 
   appData = normalizeAppData(remoteData);
-  lastAppliedVersion = incomingVersion || Date.now();
+  lastAppliedVersion = Math.max(lastAppliedVersion, incomingVersion || Date.now());
 
   if (prevSelectedDate && appData.dates.includes(prevSelectedDate)) {
     appData.currentDate = prevSelectedDate;
@@ -1599,7 +1653,7 @@ function startFirestoreListener() {
     { includeMetadataChanges: false },
     (docSnap) => {
       if (!docSnap.exists) {
-        if (currentRole === 'admin') {
+        if (currentRole === 'admin' && !localStorage.getItem(STORAGE_KEY)) {
           updateSyncBadge('syncing', 'Khởi tạo DB...');
           saveAppData('✓ Đã đồng bộ dữ liệu lên Cloud Firestore');
         } else {
@@ -1609,7 +1663,7 @@ function startFirestoreListener() {
       }
 
       applyRemoteSnapshot(docSnap.data(), true);
-      if (!isSavingLocal) {
+      if (activeWritesCount === 0) {
         updateSyncBadge('online', 'Firestore Live');
       }
     },
@@ -1655,7 +1709,9 @@ function loginWithRole(role) {
   closeAnimatedModal('loginScreen');
   applyRoleUI();
   renderAll();
-  forceSyncNow();
+  if (!unsubscribeFirestore) {
+    startFirestoreListener();
+  }
 }
 
 function handleCredentialLogin(e) {
@@ -1708,6 +1764,16 @@ function classifyChannel(methodStr) {
   return 'MIXED';
 }
 
+function isSaleRevenueTx(t) {
+  if (!t || !['IN', 'COD', 'POS'].includes(t.type)) return false;
+  const descLower = String(t.desc || '').toLowerCase();
+  const methodLower = String(t.method || '').toLowerCase();
+  if (descLower.includes('cod cũ về') || descLower.includes('tiền cod') || methodLower.includes('cod đã xong')) {
+    return false;
+  }
+  return true;
+}
+
 function computeDayStats(dateStr) {
   const opening = Number((appData.openingBalances && appData.openingBalances[dateStr]) || 0);
   const txs = (appData.transactions || []).filter(t => t.date === dateStr);
@@ -1718,8 +1784,10 @@ function computeDayStats(dateStr) {
     const cost = Number(t.cost || 0);
     if (t.type === 'IN') {
       realIn += amt;
-      soldCount += 1;
-      if (cost > 0) profit += (amt - cost);
+      if (isSaleRevenueTx(t)) {
+        soldCount += 1;
+        if (cost > 0) profit += (amt - cost);
+      }
     } else if (t.type === 'OUT') {
       realOut += amt;
     } else if (t.type === 'COD') {
@@ -1778,7 +1846,7 @@ function getGlobalMetrics() {
   let totalProfit = 0;
 
   (appData.transactions || []).forEach(t => {
-    if (t.type === 'IN' || t.type === 'COD' || t.type === 'POS') {
+    if (isSaleRevenueTx(t)) {
       const amt = Number(t.amount || 0);
       const cost = Number(t.cost || 0);
       const pf = cost > 0 ? (amt - cost) : 0;
@@ -2040,11 +2108,11 @@ function renderLedger() {
                 <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${getStaffBadgeClass(t.staff)}">${t.staff}</span>
                 ${profitVal !== null ? `<span class="text-[10px] font-bold ${profitVal >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${profitVal >= 0 ? 'Lãi +' : 'Lỗ '}${formatShortM(profitVal)}</span>` : ''}
               </div>
-              <div class="text-xs font-bold text-slate-900 leading-snug">${t.desc}</div>
+              <div class="text-xs font-bold text-slate-900 leading-snug">${escapeHtml(t.desc)}</div>
             </div>
             <div class="text-right shrink-0">
               <div class="mono-num text-sm font-extrabold ${amtColor}">${prefix}${formatVND(t.amount)}</div>
-              <div class="text-[10px] text-slate-400">${t.method}</div>
+              <div class="text-[10px] text-slate-400">${escapeHtml(t.method)}</div>
             </div>
           </div>
 
@@ -2102,11 +2170,11 @@ function renderInventory() {
             ${statusTag}
             ${item.consigned ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[9px] font-extrabold">🤝 Ký gửi</span>' : ''}
             ${missingInfo ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-extrabold">⚠️ Bổ sung IMEI/Vốn</span>' : ''}
-            <span class="text-[10px] font-semibold text-slate-500">${item.source || ''}</span>
+            <span class="text-[10px] font-semibold text-slate-500">${escapeHtml(item.source || '')}</span>
           </div>
-          <div class="text-xs font-extrabold text-slate-900">${item.name}</div>
-          <div class="mono-num text-[11px] text-slate-500">IMEI: <b class="text-slate-700">${item.imei}</b></div>
-          ${item.note && item.note !== String(item.cost) && item.note !== '0' ? `<div class="text-[10px] text-slate-400">${item.note}</div>` : ''}
+          <div class="text-xs font-extrabold text-slate-900">${escapeHtml(item.name)}</div>
+          <div class="mono-num text-[11px] text-slate-500">IMEI: <b class="text-slate-700">${escapeHtml(item.imei)}</b></div>
+          ${item.note && item.note !== String(item.cost) && item.note !== '0' ? `<div class="text-[10px] text-slate-400">${escapeHtml(item.note)}</div>` : ''}
         </div>
         <div class="text-right shrink-0 space-y-1.5">
           <div class="text-[10px] text-slate-400">${item.consigned ? 'Giá nhận' : 'Giá nhập'}</div>
@@ -2257,9 +2325,9 @@ function switchTab(tab) {
     const dx = e.touches[0].clientX - startX;
     const dy = e.touches[0].clientY - startY;
 
-    // Vuốt ngang thẻ giao dịch
-    if (activeSwipeCard && Math.abs(dx) > Math.abs(dy) && dx < 0) {
-      const clampedX = Math.max(-124, dx);
+    // Vuốt ngang thẻ giao dịch (chỉ kích hoạt khi dịch chuyển ngang rõ rệt > 10px)
+    if (activeSwipeCard && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.25 && dx < 0) {
+      const clampedX = Math.max(-124, dx + 10);
       activeSwipeCard.style.transform = `translateX(${clampedX}px)`;
       return;
     }
@@ -2337,14 +2405,31 @@ function updateOpeningBalance(val) {
   saveAppData('✓ Đã cập nhật tồn đầu ngày ' + appData.currentDate, `Sửa tồn đầu ${appData.currentDate} = ${formatVND(num)}`);
 }
 
+function cascadeOpeningFromIndex(startIdx) {
+  let updated = 0;
+  for (let i = Math.max(1, startIdx); i < appData.dates.length; i++) {
+    const prevClosing = computeDayStats(appData.dates[i - 1]).closing;
+    const currDate = appData.dates[i];
+    if (Number(appData.openingBalances[currDate] || 0) !== prevClosing) {
+      appData.openingBalances[currDate] = prevClosing;
+      updated++;
+    }
+  }
+  return updated;
+}
+
 function fixSingleDayOpening(dateStr) {
   if (currentRole !== 'admin') return;
   const idx = appData.dates.indexOf(dateStr);
   if (idx <= 0) return;
   const prevClosing = computeDayStats(appData.dates[idx - 1]).closing;
   appData.openingBalances[dateStr] = prevClosing;
+  const cascaded = cascadeOpeningFromIndex(idx + 1);
   renderAll();
-  saveAppData(`✓ Đã khớp tồn đầu ${dateStr} = ${formatVND(prevClosing)}`, `Khớp tồn đầu ngày ${dateStr}`);
+  saveAppData(
+    `✓ Đã khớp tồn đầu ${dateStr} = ${formatVND(prevClosing)}${cascaded ? ` (+${cascaded} ngày sau)` : ''}`,
+    `Khớp tồn đầu ngày ${dateStr}`
+  );
 }
 
 function autoFixAllContinuity() {
@@ -2606,12 +2691,28 @@ function returnCodToStock(id) {
   if (!tx) return;
   if (!confirm(`Xác nhận hoàn đơn "${tx.desc}" về lại Kho IMEI?`)) return;
 
-  if (tx.stockId) {
-    const stItem = appData.inventory.find(i => i.id === tx.stockId);
-    if (stItem) {
-      stItem.status = 'IN_STOCK';
-      stItem.note = `Hoàn CoD ngày ${appData.dates[appData.dates.length - 1]}`;
+  const latestDate = appData.dates[appData.dates.length - 1];
+  let matchedItem = tx.stockId ? appData.inventory.find(i => i.id === tx.stockId) : null;
+  if (!matchedItem) {
+    const imeiMatch = String(tx.desc || '').match(/(\d{6,15})/);
+    if (imeiMatch) {
+      matchedItem = appData.inventory.find(i => String(i.imei || '').endsWith(imeiMatch[1]));
     }
+  }
+  if (matchedItem) {
+    matchedItem.status = 'IN_STOCK';
+    matchedItem.note = `Hoàn CoD ngày ${latestDate}`;
+  } else {
+    appData.inventory.unshift({
+      id: 'st_cod_' + Date.now(),
+      name: sanitizeMachineTitleForSlip(tx.desc) || 'Máy hoàn CoD',
+      imei: 'Chưa ghi IMEI',
+      cost: Number(tx.cost || 0),
+      source: tx.staff || 'Hoàn CoD',
+      status: 'IN_STOCK',
+      consigned: false,
+      note: `Hoàn CoD ngày ${latestDate} (kiểm tra lại vốn/IMEI)`
+    });
   }
   appData.transactions = appData.transactions.filter(t => t.id !== id);
   renderAll();
@@ -2671,6 +2772,13 @@ function saveNewStock(e) {
     renderAll();
     saveAppData('✓ Đã cập nhật thông tin máy', `Sửa kho IMEI: ${name} (${imei})`);
   } else {
+    const cleanImeiDigits = imei.replace(/\D/g, '');
+    if (cleanImeiDigits.length >= 6) {
+      const dup = (appData.inventory || []).find(i => String(i.imei || '').replace(/\D/g, '') === cleanImeiDigits);
+      if (dup) {
+        showToast(`⚠️ Lưu ý: IMEI ${imei} đã tồn tại (${dup.name})`);
+      }
+    }
     const newItem = {
       id: 'st_' + Date.now(),
       name, imei, cost, source, note, consigned,
