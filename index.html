@@ -1093,6 +1093,21 @@
           </div>
           <button type="button" onclick="closeAuditLogModal()" class="tap-bounce w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold">✕</button>
         </div>
+        <div class="px-3 py-2 bg-slate-100 border-b border-slate-200 flex gap-2 shrink-0">
+          <button type="button" id="tabLogActions" onclick="switchLogModalTab('actions')" class="tap-bounce flex-1 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold">
+            Thao tác sổ
+          </button>
+          <button type="button" id="tabLogLogins" onclick="switchLogModalTab('logins')" class="tap-bounce admin-only flex-1 py-1.5 rounded-xl bg-white text-slate-700 text-xs font-extrabold border border-slate-200">
+            Lịch sử đăng nhập
+          </button>
+        </div>
+        <div id="loginLogFilterBar" class="hidden px-3 py-1.5 bg-blue-50/70 border-b border-blue-100 flex items-center justify-between text-[11px] shrink-0">
+          <span class="font-bold text-blue-900">Lọc tài khoản:</span>
+          <div class="flex gap-1.5">
+            <button type="button" id="filterLogin0906" onclick="setLoginLogFilter('0906611599')" class="tap-bounce px-2 py-0.5 rounded-lg bg-blue-600 text-white font-bold">Chỉ 0906611599</button>
+            <button type="button" id="filterLoginAll" onclick="setLoginLogFilter('ALL')" class="tap-bounce px-2 py-0.5 rounded-lg bg-white text-slate-700 border border-slate-200 font-bold">Tất cả</button>
+          </div>
+        </div>
         <div id="auditLogList" class="flex-1 overflow-y-auto p-4 space-y-2 bg-slate-50"></div>
       </div>
     </div>
@@ -2722,6 +2737,7 @@ function handleCredentialLogin(e) {
   const matched = USER_ACCOUNTS.find(acc => acc.id.toLowerCase() === idVal && acc.pass === passVal);
   if (matched) {
     document.getElementById('loginErr').classList.add('hidden');
+    recordUserLogin(matched, 'FORM_LOGIN');
     loginWithRole(matched.role);
   } else {
     document.getElementById('loginErr').classList.remove('hidden');
@@ -3251,6 +3267,7 @@ function renderTaxTools(m) {
 }
 
 // ==================== THAO TÁC CHUYỂN TAB ĐỘNG (SLIDE + INDICATOR) ====================
+let lastViewerTabLogTs = 0;
 function switchTab(tab) {
   const prevIdx = TAB_ORDER.indexOf(activeTab);
   const nextIdx = TAB_ORDER.indexOf(tab);
@@ -3292,6 +3309,13 @@ function switchTab(tab) {
   }
 
   renderAll();
+  if (currentRole === 'viewer' && tab !== 'overview') {
+    const nowTs = Date.now();
+    if (nowTs - lastViewerTabLogTs > 8000) {
+      lastViewerTabLogTs = nowTs;
+      recordUserLogin({ id: '0906611599', role: 'viewer', label: 'VIEWER (CHỈ XEM)' }, 'TAB_VIEW', `Mở tab: ${TAB_LABELS_VI[tab] || tab}`);
+    }
+  }
 }
 
 // ==================== GESTURES: SWIPE TAB, SWIPE CARD & PULL TO REFRESH ====================
@@ -4093,23 +4117,223 @@ function closeImeiScanner() {
   closeAnimatedModal('scannerModal');
 }
 
-// ==================== NHẬT KÝ THAO TÁC ====================
-function openAuditLogModal() {
+// ==================== NHẬT KÝ THAO TÁC & LỊCH SỬ ĐĂNG NHẬP ====================
+const loginLogsDocRef = firestoreDb
+  ? firestoreDb.collection('ngon_phone').doc('login_logs')
+  : null;
+
+let loginLogsCache = [];
+let activeLogModalTab = 'actions';
+let loginLogUserFilter = '0906611599';
+
+function formatLoginTimestamp(now = new Date()) {
+  const dd = String(now.getDate()).padStart(2, '0');
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const yyyy = now.getFullYear();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const min = String(now.getMinutes()).padStart(2, '0');
+  const ss = String(now.getSeconds()).padStart(2, '0');
+  return `${hh}:${min}:${ss} ${dd}/${mm}/${yyyy}`;
+}
+
+function detectFriendlyDevice() {
+  const ua = navigator.userAgent || '';
+  let os = navigator.platform || 'Web';
+  if (/iPhone/i.test(ua)) os = 'iPhone (iOS)';
+  else if (/iPad/i.test(ua)) os = 'iPad (iPadOS)';
+  else if (/Android/i.test(ua)) {
+    const m = ua.match(/Android\s[\d.]+;\s*([^;)]+)/i);
+    os = m ? `Android (${m[1].trim()})` : 'Điện thoại Android';
+  } else if (/Windows/i.test(ua)) os = 'Máy tính Windows';
+  else if (/Mac OS X/i.test(ua)) os = 'MacBook / macOS';
+
+  let browser = 'Trình duyệt';
+  if (/Zalo/i.test(ua)) browser = 'Zalo App';
+  else if (/FBAN|FBAV/i.test(ua)) browser = 'Facebook App';
+  else if (/Edg/i.test(ua)) browser = 'Edge';
+  else if (/CriOS|Chrome/i.test(ua)) browser = 'Chrome';
+  else if (/Safari/i.test(ua)) browser = 'Safari';
+
+  const screenInfo = (typeof screen !== 'undefined') ? `${screen.width}x${screen.height}` : '';
+  return `${os} • ${browser}${screenInfo ? ' (' + screenInfo + ')' : ''}`;
+}
+
+const TAB_LABELS_VI = {
+  overview: 'Tổng quan',
+  ledger: 'Sổ Thu Chi',
+  inventory: 'Kho IMEI',
+  cod: 'CoD & POS',
+  tools: 'Thuế & Excel'
+};
+
+async function recordUserLogin(account, sourceType = 'FORM_LOGIN', extraNote = '') {
+  if (!loginLogsDocRef || !account) return;
+  const entry = {
+    id: 'login_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    sessionId: clientSessionId.slice(-6),
+    userId: account.id,
+    role: account.role,
+    roleLabel: account.label || account.role,
+    source: sourceType,
+    note: extraNote || (TAB_LABELS_VI[activeTab] ? `Đang xem tab: ${TAB_LABELS_VI[activeTab]}` : ''),
+    timeText: formatLoginTimestamp(),
+    timestamp: Date.now(),
+    device: detectFriendlyDevice(),
+    userAgent: (navigator.userAgent || '').slice(0, 120)
+  };
+
+  loginLogsCache = [entry, ...loginLogsCache].slice(0, 60);
+
+  try {
+    if (typeof firestoreDb.runTransaction === 'function') {
+      await firestoreDb.runTransaction(async (tx) => {
+        const snap = await tx.get(loginLogsDocRef);
+        const existing = snap.exists && Array.isArray(snap.data()?.logs) ? snap.data().logs : [];
+        const merged = [entry, ...existing].slice(0, 60);
+        tx.set(loginLogsDocRef, {
+          updatedAt: Date.now(),
+          logs: merged
+        });
+      });
+    } else {
+      await loginLogsDocRef.set({
+        updatedAt: Date.now(),
+        logs: loginLogsCache
+      });
+    }
+    if (activeLogModalTab === 'logins' && currentRole === 'admin') {
+      renderLoginLogsList();
+    }
+  } catch (err) {
+    console.error('Lỗi ghi lịch sử đăng nhập lên Firestore:', err);
+  }
+}
+
+async function fetchLoginLogsForAdmin() {
+  if (currentRole !== 'admin' || !loginLogsDocRef) return [];
+  try {
+    const snap = await loginLogsDocRef.get();
+    if (snap.exists && Array.isArray(snap.data()?.logs)) {
+      loginLogsCache = snap.data().logs;
+    }
+  } catch (err) {
+    console.error('Lỗi đọc lịch sử đăng nhập:', err);
+  }
+  return loginLogsCache;
+}
+
+function setLoginLogFilter(filterVal) {
+  loginLogUserFilter = filterVal;
+  const btn0906 = document.getElementById('filterLogin0906');
+  const btnAll = document.getElementById('filterLoginAll');
+  if (filterVal === '0906611599') {
+    if (btn0906) btn0906.className = 'tap-bounce px-2 py-0.5 rounded-lg bg-blue-600 text-white font-bold';
+    if (btnAll) btnAll.className = 'tap-bounce px-2 py-0.5 rounded-lg bg-white text-slate-700 border border-slate-200 font-bold';
+  } else {
+    if (btnAll) btnAll.className = 'tap-bounce px-2 py-0.5 rounded-lg bg-blue-600 text-white font-bold';
+    if (btn0906) btn0906.className = 'tap-bounce px-2 py-0.5 rounded-lg bg-white text-slate-700 border border-slate-200 font-bold';
+  }
+  renderLoginLogsList();
+}
+
+function renderLoginLogsList() {
   const listEl = document.getElementById('auditLogList');
+  if (!listEl) return;
+
+  if (currentRole !== 'admin') {
+    listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">Chỉ tài khoản ADMIN mới được xem lịch sử đăng nhập.</div>`;
+    return;
+  }
+
+  const filtered = loginLogUserFilter === 'ALL'
+    ? loginLogsCache
+    : loginLogsCache.filter(item => item.userId === loginLogUserFilter);
+
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Chưa có lượt đăng nhập nào được ghi nhận${loginLogUserFilter !== 'ALL' ? ' cho ' + escapeHtml(loginLogUserFilter) : ''}.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map((item, idx) => {
+    const isTargetUser = item.userId === '0906611599';
+    const srcMap = {
+      FORM_LOGIN: 'Đăng nhập mới',
+      SESSION_OPEN: 'Mở lại app',
+      TAB_VIEW: 'Chuyển tab xem'
+    };
+    const srcLabel = srcMap[item.source] || item.source || 'Đăng nhập';
+    return `
+      <div style="animation-delay: ${Math.min(idx * 25, 200)}ms" class="stagger-card p-3 rounded-2xl bg-white border ${isTargetUser ? 'border-blue-300 bg-blue-50/30' : 'border-slate-200'} space-y-1 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="mono-num px-2 py-0.5 rounded ${isTargetUser ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-800'} text-[11px] font-extrabold">
+              ${escapeHtml(item.userId)}
+            </span>
+            <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">
+              ${srcLabel}
+            </span>
+            ${item.sessionId ? `<span class="mono-num px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[9px] font-bold">#${escapeHtml(item.sessionId)}</span>` : ''}
+          </div>
+          <span class="mono-num text-[10px] font-bold text-slate-600 shrink-0">${escapeHtml(item.timeText)}</span>
+        </div>
+        <div class="text-[11px] font-bold text-slate-700">📱 ${escapeHtml(item.device)}</div>
+        ${item.note ? `<div class="text-[10px] text-indigo-600 font-semibold">📍 ${escapeHtml(item.note)}</div>` : ''}
+        <div class="text-[9px] text-slate-400 truncate">${escapeHtml(item.userAgent)}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderActionLogsList() {
+  const listEl = document.getElementById('auditLogList');
+  if (!listEl) return;
   const logs = appData.auditLogs || [];
   if (logs.length === 0) {
     listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Chưa có nhật ký thao tác nào.</div>`;
-  } else {
-    listEl.innerHTML = logs.map((l, idx) => `
-      <div style="animation-delay: ${Math.min(idx * 25, 200)}ms" class="stagger-card p-3 rounded-2xl bg-white border border-slate-200 flex items-start justify-between gap-2 text-xs">
-        <div>
-          <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-extrabold">${l.actor || 'ADMIN'}</span>
-          <div class="font-semibold text-slate-800 mt-1">${l.action}</div>
-        </div>
-        <span class="mono-num text-[10px] text-slate-400 shrink-0">${l.time}</span>
-      </div>
-    `).join('');
+    return;
   }
+  listEl.innerHTML = logs.map((l, idx) => `
+    <div style="animation-delay: ${Math.min(idx * 25, 200)}ms" class="stagger-card p-3 rounded-2xl bg-white border border-slate-200 flex items-start justify-between gap-2 text-xs">
+      <div>
+        <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-extrabold">${escapeHtml(l.actor || 'ADMIN')}</span>
+        <div class="font-semibold text-slate-800 mt-1">${escapeHtml(l.action)}</div>
+      </div>
+      <span class="mono-num text-[10px] text-slate-400 shrink-0">${escapeHtml(l.time)}</span>
+    </div>
+  `).join('');
+}
+
+async function switchLogModalTab(tab) {
+  activeLogModalTab = tab;
+  const btnActions = document.getElementById('tabLogActions');
+  const btnLogins = document.getElementById('tabLogLogins');
+  const filterBar = document.getElementById('loginLogFilterBar');
+
+  if (tab === 'logins') {
+    if (btnLogins) btnLogins.className = 'tap-bounce admin-only flex-1 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold';
+    if (btnActions) btnActions.className = 'tap-bounce flex-1 py-1.5 rounded-xl bg-white text-slate-700 text-xs font-extrabold border border-slate-200';
+    if (filterBar && currentRole === 'admin') filterBar.classList.remove('hidden');
+    const listEl = document.getElementById('auditLogList');
+    if (listEl) listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Đang tải lịch sử đăng nhập...</div>`;
+    await fetchLoginLogsForAdmin();
+    renderLoginLogsList();
+  } else {
+    if (btnActions) btnActions.className = 'tap-bounce flex-1 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold';
+    if (btnLogins) btnLogins.className = 'tap-bounce admin-only flex-1 py-1.5 rounded-xl bg-white text-slate-700 text-xs font-extrabold border border-slate-200';
+    if (filterBar) filterBar.classList.add('hidden');
+    renderActionLogsList();
+  }
+}
+
+function openAuditLogModal() {
+  activeLogModalTab = 'actions';
+  const btnActions = document.getElementById('tabLogActions');
+  const btnLogins = document.getElementById('tabLogLogins');
+  const filterBar = document.getElementById('loginLogFilterBar');
+  if (btnActions) btnActions.className = 'tap-bounce flex-1 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold';
+  if (btnLogins) btnLogins.className = 'tap-bounce admin-only flex-1 py-1.5 rounded-xl bg-white text-slate-700 text-xs font-extrabold border border-slate-200';
+  if (filterBar) filterBar.classList.add('hidden');
+  renderActionLogsList();
   openAnimatedModal('auditLogModal');
 }
 
@@ -4561,6 +4785,9 @@ if (currentRole === 'admin' || currentRole === 'viewer') {
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('loginScreen').classList.remove('is-open');
   applyRoleUI();
+  if (currentRole === 'viewer') {
+    recordUserLogin({ id: '0906611599', role: 'viewer', label: 'VIEWER (CHỈ XEM)' }, 'SESSION_OPEN');
+  }
 }
 renderAll();
 </script>
