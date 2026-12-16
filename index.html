@@ -6,13 +6,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#E11D48" />
-  <title>NGON PHONE — Hệ Thống Quản Lý Cửa Hàng (Motion UI v8.0)</title>
+  <title>NGON PHONE — Hệ Thống Quản Lý Cửa Hàng (Pro Max UI v10.0)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
+    
     :root {
       --bg-outer: #E2E8F0;
       --bg-app: #F8FAFC;
@@ -25,6 +26,175 @@
       --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
       --bounce-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
     }
+
+    html.dark-theme {
+      --bg-outer: #020617;
+      --bg-app: #090D16;
+      --bg-card: #111827;
+      --border-subtle: #1F2937;
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+    }
+
+    html.dark-theme .glass-header {
+      background: rgba(15, 23, 42, 0.88);
+      border-bottom-color: rgba(51, 65, 85, 0.7);
+    }
+    html.dark-theme .bottom-nav-bar {
+      background: rgba(15, 23, 42, 0.96);
+      border-top-color: rgba(51, 65, 85, 0.8);
+    }
+    html.dark-theme .card-light {
+      background: #111827;
+      border-color: #1F2937;
+      color: #F8FAFC;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    html.dark-theme .text-slate-900 { color: #F8FAFC !important; }
+    html.dark-theme .text-slate-800 { color: #E2E8F0 !important; }
+    html.dark-theme .text-slate-700 { color: #CBD5E1 !important; }
+    html.dark-theme .text-slate-600 { color: #94A3B8 !important; }
+    html.dark-theme .bg-slate-50,
+    html.dark-theme .bg-slate-50\/60,
+    html.dark-theme .bg-slate-100 {
+      background-color: #1E293B !important;
+      border-color: #334155 !important;
+    }
+    html.dark-theme input,
+    html.dark-theme select {
+      background-color: #1E293B !important;
+      border-color: #334155 !important;
+      color: #F8FAFC !important;
+    }
+    html.dark-theme .modal-sheet {
+      background-color: #0F172A !important;
+      border-color: #334155 !important;
+      color: #F8FAFC !important;
+    }
+
+
+    /* Privacy / Clean View Mode (Ẩn số nhạy cảm khi đưa khách xem) */
+    body.privacy-mode .sensitive-num {
+      filter: blur(6px);
+      user-select: none;
+      transition: filter 0.2s ease;
+    }
+    .sensitive-num {
+      transition: filter 0.2s ease;
+    }
+    button, a, input, select {
+      touch-action: manipulation;
+    }
+
+    /* Carbon-Red Flagship Hero Card */
+    .carbon-hero-card {
+      background: radial-gradient(circle at 100% 0%, rgba(225, 29, 72, 0.28) 0%, rgba(15, 23, 42, 0.98) 55%, #090D16 100%);
+      border: 1.5px solid rgba(244, 63, 94, 0.45);
+      box-shadow: 0 16px 34px -8px rgba(225, 29, 72, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      position: relative;
+      overflow: hidden;
+      color: #FFFFFF;
+    }
+    .carbon-hero-card::before {
+      content: '';
+      position: absolute;
+      top: -60%;
+      left: -40%;
+      width: 75%;
+      height: 190%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+      transform: rotate(22deg);
+      animation: heroShimmer 5.5s infinite ease-in-out;
+      pointer-events: none;
+    }
+    .carbon-hero-card::after {
+      content: '';
+      position: absolute;
+      right: -28px;
+      bottom: -28px;
+      width: 120px;
+      height: 120px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(225, 29, 72, 0.26) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Top Live Sync Progress Bar */
+    .sync-progress-track {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      overflow: hidden;
+      background: transparent;
+      pointer-events: none;
+    }
+    .sync-progress-bar {
+      height: 100%;
+      width: 38%;
+      background: linear-gradient(90deg, transparent, #E11D48, #F97316, transparent);
+      transform: translateX(-120%);
+      opacity: 0;
+    }
+    .sync-progress-track.is-active .sync-progress-bar {
+      opacity: 1;
+      animation: syncSlide 1.1s infinite linear;
+    }
+    @keyframes syncSlide {
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(320%); }
+    }
+
+    /* Flash highlight when numbers update */
+    @keyframes valueFlashPulse {
+      0% { text-shadow: 0 0 0 rgba(52, 211, 153, 0); transform: scale(1); }
+      35% { text-shadow: 0 0 18px rgba(52, 211, 153, 0.85); transform: scale(1.035); }
+      100% { text-shadow: 0 0 0 rgba(52, 211, 153, 0); transform: scale(1); }
+    }
+    .value-flash {
+      animation: valueFlashPulse 0.65s var(--spring-ease);
+    }
+
+    /* Floating Action Button (+) */
+    .fab-quick-add {
+      position: absolute;
+      right: 16px;
+      bottom: calc(68px + env(safe-area-inset-bottom));
+      z-index: 34;
+      width: 48px;
+      height: 48px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #E11D48 0%, #EA580C 100%);
+      color: #FFFFFF;
+      box-shadow: 0 10px 24px -4px rgba(225, 29, 72, 0.55), 0 0 0 2px rgba(255, 255, 255, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      transition: transform 0.25s var(--bounce-ease), box-shadow 0.25s ease;
+    }
+    .fab-quick-add:active {
+      transform: scale(0.9) rotate(45deg);
+    }
+    html.dark-theme .fab-quick-add {
+      box-shadow: 0 10px 24px -4px rgba(225, 29, 72, 0.65), 0 0 0 2px rgba(15, 23, 42, 0.9);
+    }
+
+    /* Expandable card drawer */
+    .card-expand-drawer {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 0.28s var(--spring-ease), opacity 0.22s ease, margin-top 0.22s ease;
+    }
+    .card-expand-drawer.is-expanded {
+      max-height: 160px;
+      opacity: 1;
+      margin-top: 8px;
+    }
+
 
     * {
       box-sizing: border-box;
@@ -369,7 +539,10 @@
     </div>
 
     <!-- ==================== STICKY TOP HEADER ==================== -->
-    <header id="topGlassHeader" class="glass-header sticky top-0 z-30 px-4 py-3 flex items-center justify-between">
+    <header id="topGlassHeader" class="glass-header sticky top-0 z-30 px-4 py-3 flex items-center justify-between relative">
+      <div id="syncProgressTrack" class="sync-progress-track">
+        <div class="sync-progress-bar"></div>
+      </div>
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-full brand-gradient flex flex-col items-center justify-center text-white shadow-sm shrink-0">
           <span class="text-sm font-extrabold leading-none">N</span>
@@ -383,12 +556,21 @@
               <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping"></span>Kết nối...
             </span>
           </div>
-          <div id="lastUpdatedSubtitle" class="text-[11px] text-slate-500 font-medium mt-0.5">Firestore Live v8 • Motion UI</div>
+          <div id="lastUpdatedSubtitle" class="text-[11px] text-slate-500 font-medium mt-0.5">Firestore Live v10 • Pro Max</div>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5">
-        <button type="button" onclick="openAuditLogModal()" title="Nhật ký thao tác" class="tap-bounce w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold">
+      <div class="flex items-center gap-1">
+        <button type="button" id="privacyToggleBtn" onclick="togglePrivacyMode()" title="Ẩn/Hiện số quỹ & giá vốn khi đưa khách xem" class="tap-bounce w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold">
+          👁️
+        </button>
+        <button type="button" id="soundToggleBtn" onclick="toggleSoundFx()" title="Bật/Tắt âm báo giao dịch" class="tap-bounce w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold">
+          🔔
+        </button>
+        <button type="button" id="themeToggleBtn" onclick="toggleDarkMode()" title="Đổi giao diện Sáng / Tối" class="tap-bounce w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold">
+          🌙
+        </button>
+        <button type="button" onclick="openAuditLogModal()" title="Nhật ký thao tác" class="tap-bounce w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold">
           🕒
         </button>
         <button type="button" onclick="openAiModal()" class="tap-bounce px-2.5 py-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-xs font-bold shadow-sm shadow-indigo-500/25 flex items-center gap-1">
@@ -417,73 +599,102 @@
 
       <!-- ==================== TAB 1: TỔNG QUAN ==================== -->
       <section id="tab-overview" class="space-y-4">
-        <div class="brand-hero-card rounded-3xl p-4">
+        <div class="carbon-hero-card rounded-3xl p-4">
           <div class="flex items-start justify-between gap-2 relative z-10">
             <div>
-              <div class="flex items-center gap-1.5 text-xs font-bold text-rose-700 uppercase tracking-wide">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+              <div class="flex items-center gap-1.5 text-[11px] font-extrabold text-rose-400 uppercase tracking-wider">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
                 <span>Tiền Tồn Thực Tế Hiện Tại</span>
               </div>
-              <div id="heroRealCash" class="mono-num text-3xl font-extrabold text-slate-900 mt-1 tracking-tight">
+              <div id="heroRealCash" class="sensitive-num mono-num text-3xl font-extrabold text-white mt-1.5 tracking-tight">
                 0 ₫
               </div>
-              <p class="text-[11px] text-slate-500 mt-1">
-                Đã trừ <b>treo CoD</b> & <b>chờ máy POS</b>
+              <p class="text-[11px] text-slate-300 mt-1">
+                Đã trừ <b class="text-amber-300">treo CoD</b> & <b class="text-cyan-300">chờ máy POS</b>
               </p>
             </div>
             <div class="flex flex-col gap-1.5 shrink-0">
-              <button type="button" onclick="triggerQuickCashAudit()" class="tap-bounce pulse-soft px-3 py-2 rounded-2xl brand-gradient text-white text-xs font-bold shadow-md shadow-rose-500/25">
+              <button type="button" onclick="triggerQuickCashAudit()" class="tap-bounce pulse-soft px-3 py-2 rounded-2xl brand-gradient text-white text-xs font-extrabold shadow-lg shadow-rose-600/35 border border-white/15">
                 Kiểm Tra<br/>Tiền Tồn
               </button>
-              <button type="button" onclick="copyDailyZaloReport()" class="tap-bounce px-2.5 py-1 rounded-xl bg-blue-600 text-white text-[10px] font-bold shadow-xs">
+              <button type="button" onclick="copyDailyZaloReport()" class="tap-bounce px-2.5 py-1 rounded-xl bg-white/12 hover:bg-white/20 text-white border border-white/15 text-[10px] font-bold backdrop-blur-xs">
                 📤 Gửi Zalo Ngày
               </button>
             </div>
           </div>
 
-
           <!-- Tóm tắt nhanh ngày mới nhất (Daily Briefing) -->
-          <div id="dailyBriefingBar" class="mt-2.5 px-3 py-2 rounded-2xl bg-white/90 border border-rose-200/60 flex items-center justify-between text-[11px] relative z-10">
+          <div id="dailyBriefingBar" class="mt-3 px-3 py-2 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-between text-[11px] relative z-10 backdrop-blur-xs">
             <div>
-              <span class="text-slate-500">Ngày <b id="briefDate" class="text-slate-800">--/--</b>:</span>
-              <span class="ml-1 font-bold text-slate-700" id="briefSoldCount">0 đơn</span>
+              <span class="text-slate-300">Ngày <b id="briefDate" class="text-white">--/--</b>:</span>
+              <span class="ml-1 font-bold text-rose-200" id="briefSoldCount">0 đơn</span>
             </div>
             <div class="font-extrabold">
-              <span class="text-slate-500 font-semibold">Lãi gộp ngày:</span>
-              <span id="briefDayProfit" class="text-emerald-700">+0 ₫</span>
+              <span class="text-slate-300 font-semibold">Lãi gộp ngày:</span>
+              <span id="briefDayProfit" class="sensitive-num text-emerald-400">+0 ₫</span>
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-2 mt-2.5 pt-2.5 border-t border-rose-200/70 relative z-10">
-            <div onclick="switchTab('cod')" class="tap-bounce bg-white/85 rounded-xl p-2 border border-amber-200/80 cursor-pointer">
-              <div class="text-[10px] font-semibold text-amber-700">🚚 Treo CoD</div>
-              <div id="heroCodTotal" class="mono-num text-xs font-extrabold text-slate-900 mt-0.5">0 ₫</div>
-              <div id="heroCodCount" class="text-[10px] text-slate-500">0 đơn đang đi</div>
+          <div class="grid grid-cols-3 gap-2 mt-2.5 pt-2.5 border-t border-white/15 relative z-10">
+            <div onclick="switchTab('cod')" class="tap-bounce bg-white/10 hover:bg-white/15 rounded-xl p-2 border border-amber-400/30 cursor-pointer backdrop-blur-xs">
+              <div class="text-[10px] font-bold text-amber-300">🚚 Treo CoD</div>
+              <div id="heroCodTotal" class="mono-num text-xs font-extrabold text-white mt-0.5">0 ₫</div>
+              <div id="heroCodCount" class="text-[10px] text-slate-300">0 đơn đang đi</div>
             </div>
-            <div onclick="switchTab('cod')" class="tap-bounce bg-white/85 rounded-xl p-2 border border-cyan-200/80 cursor-pointer">
-              <div class="text-[10px] font-semibold text-cyan-700">💳 Chờ POS</div>
-              <div id="heroPosTotal" class="mono-num text-xs font-extrabold text-slate-900 mt-0.5">0 ₫</div>
-              <div id="heroPosCount" class="text-[10px] text-slate-500">0 giao dịch</div>
+            <div onclick="switchTab('cod')" class="tap-bounce bg-white/10 hover:bg-white/15 rounded-xl p-2 border border-cyan-400/30 cursor-pointer backdrop-blur-xs">
+              <div class="text-[10px] font-bold text-cyan-300">💳 Chờ POS</div>
+              <div id="heroPosTotal" class="mono-num text-xs font-extrabold text-white mt-0.5">0 ₫</div>
+              <div id="heroPosCount" class="text-[10px] text-slate-300">0 giao dịch</div>
             </div>
-            <div onclick="switchTab('inventory')" class="tap-bounce bg-white/85 rounded-xl p-2 border border-slate-200 cursor-pointer">
-              <div class="text-[10px] font-semibold text-slate-600">📱 Kho Máy</div>
-              <div id="heroStockCount" class="mono-num text-xs font-extrabold text-slate-900 mt-0.5">0 máy</div>
-              <div id="heroStockValue" class="text-[10px] text-slate-500">Vốn 0tr</div>
+            <div onclick="switchTab('inventory')" class="tap-bounce bg-white/10 hover:bg-white/15 rounded-xl p-2 border border-white/20 cursor-pointer backdrop-blur-xs">
+              <div class="text-[10px] font-bold text-rose-300">📱 Kho Máy</div>
+              <div id="heroStockCount" class="mono-num text-xs font-extrabold text-white mt-0.5">0 máy</div>
+              <div id="heroStockValue" class="sensitive-num text-[10px] text-slate-300">Vốn 0tr</div>
             </div>
           </div>
         </div>
 
-        <!-- BIỂU ĐỒ BIẾN ĐỘNG QUỸ TỪNG NGÀY (INTERACTIVE MOTION CHART) -->
+        <!-- BIỂU ĐỒ TỒN QUỸ DẠNG CHỨNG KHOÁN PRO (MA3 + VOLUME THU/CHI + KHUNG NGÀY) -->
         <div class="card-light p-3.5">
-          <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center justify-between gap-1.5 mb-2">
             <div>
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Biểu Đồ Tồn Quỹ Tháng 12</h3>
-              <p id="chartSelectedReadout" class="text-[11px] text-rose-600 font-bold mt-0.5">Chạm vào cột ngày để xem chi tiết</p>
+              <div class="flex items-center gap-1.5">
+                <h3 id="chartTitleText" class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Biểu Đồ Tồn Quỹ</h3>
+                <span id="stockTrendBadge" class="sensitive-num mono-num px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">+0%</span>
+              </div>
+              <p id="chartSelectedReadout" class="sensitive-num text-[11px] text-rose-600 font-bold mt-0.5">Chạm/kéo trên biểu đồ để soi điểm • Bấm đúp mở sổ</p>
             </div>
-            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">Live Chart</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <div class="flex bg-slate-100 p-0.5 rounded-xl">
+                <button type="button" onclick="setStockChartStyle('area')" id="stockStyle-area" class="tap-bounce px-2 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-extrabold transition">📈 Đường</button>
+                <button type="button" onclick="setStockChartStyle('candle')" id="stockStyle-candle" class="tap-bounce px-2 py-1 rounded-lg text-slate-600 text-[10px] font-extrabold transition">🕯️ Nến</button>
+              </div>
+            </div>
           </div>
-          <div id="cashFlowChartBars" class="h-28 pt-3 px-1 flex items-end justify-between gap-1.5 border-b border-slate-200"></div>
-          <div id="cashFlowChartLabels" class="pt-1.5 px-1 flex items-center justify-between gap-1.5 text-[9px] font-bold text-slate-500 mono-num"></div>
+
+          <div class="flex items-center justify-between gap-1 mb-2">
+            <div class="flex bg-slate-100 p-0.5 rounded-lg text-[9px] font-extrabold">
+              <button type="button" onclick="setStockRange('7')" id="stockRange-7" class="tap-bounce px-2 py-0.5 rounded-md text-slate-600">7N</button>
+              <button type="button" onclick="setStockRange('14')" id="stockRange-14" class="tap-bounce px-2 py-0.5 rounded-md text-slate-600">14N</button>
+              <button type="button" onclick="setStockRange('ALL')" id="stockRange-ALL" class="tap-bounce px-2 py-0.5 rounded-md bg-rose-600 text-white">Tất cả</button>
+            </div>
+            <div class="flex items-center gap-1 text-[9px] font-extrabold">
+              <button type="button" onclick="toggleStockMa()" id="stockMaToggleBtn" class="tap-bounce px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">〰️ MA3: Bật</button>
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">📊 Vol Thu/Chi</span>
+            </div>
+          </div>
+
+          <div class="sensitive-num flex items-center justify-between gap-2 mb-2 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70 text-[10px] mono-num">
+            <div>Đầu: <b id="stockOhlcOpen" class="text-slate-700">0</b></div>
+            <div>Cao: <b id="stockOhlcHigh" class="text-emerald-600">0</b></div>
+            <div>Thấp: <b id="stockOhlcLow" class="text-rose-600">0</b></div>
+            <div>Cuối: <b id="stockOhlcClose" class="text-slate-900">0</b></div>
+          </div>
+
+          <div id="stockChartWrapper" class="sensitive-num relative w-full h-44 select-none touch-pan-y">
+            <svg id="stockChartSvg" viewBox="0 0 360 168" preserveAspectRatio="none" class="w-full h-full overflow-visible cursor-crosshair"></svg>
+          </div>
+          <div id="cashFlowChartLabels" class="pt-1.5 px-1 flex items-center justify-between text-[9px] font-bold text-slate-500 mono-num"></div>
         </div>
 
         <!-- Thao tác nhanh Phiếu Xuất / Phiếu Thu Máy -->
@@ -540,7 +751,7 @@
         <div class="card-light p-4">
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Phân Bổ Nguồn Khách Tháng 12</h3>
-            <span id="totalProfitBadge" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200">Lãi gộp: 0 ₫</span>
+            <span id="totalProfitBadge" class="sensitive-num px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200">Lãi gộp: 0 ₫</span>
           </div>
           <div class="grid grid-cols-2 gap-2.5" id="staffAttributionGrid"></div>
         </div>
@@ -637,6 +848,11 @@
             <button type="button" onclick="openStockModal()" class="tap-bounce admin-only px-3 py-1.5 rounded-xl brand-gradient text-white text-xs font-bold shadow-sm">
               + Nhập Máy
             </button>
+          </div>
+
+          <div id="invMissingAlertBanner" onclick="document.getElementById('invStatusFilter').value='INCOMPLETE'; renderInventory();" class="hidden tap-bounce cursor-pointer px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between text-[11px] text-amber-800 font-bold">
+            <span id="invMissingAlertText">⚠️ Có 0 máy thiếu IMEI hoặc vốn 0đ</span>
+            <span class="underline">Lọc ngay →</span>
           </div>
 
           <div class="flex gap-1.5">
@@ -753,6 +969,11 @@
       </section>
 
     </main>
+
+    <!-- ==================== FLOATING QUICK ADD BUTTON (ADMIN) ==================== -->
+    <button type="button" onclick="openTxModal('IN')" title="Ghi nhanh Thu / Chi / Nhập máy" class="admin-only fab-quick-add">
+      +
+    </button>
 
     <!-- ==================== FIXED BOTTOM NAVIGATION (5 TABS + SLIDING INDICATOR) ==================== -->
     <nav class="bottom-nav-bar sticky bottom-0 z-30 px-1 pt-2 flex items-center justify-around relative">
@@ -887,7 +1108,7 @@
           </div>
 
           <div id="txProfitPreviewBox" class="hidden px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs">
-            <span class="font-semibold text-emerald-800">Lãi gộp ước tính đơn này:</span>
+            <span id="txProfitPreviewLabel" class="font-semibold text-emerald-800">Lãi gộp ước tính đơn này:</span>
             <b id="txProfitPreviewVal" class="mono-num text-emerald-700">+0 ₫</b>
           </div>
 
@@ -1159,6 +1380,10 @@ function animateNumber(el, targetVal, formatter, duration = 480) {
     cancelAnimationFrame(activeCounters.get(el));
   }
 
+  el.classList.remove('value-flash');
+  void el.offsetWidth;
+  el.classList.add('value-flash');
+
   const startTime = performance.now();
   const step = (now) => {
     const progress = Math.min((now - startTime) / duration, 1);
@@ -1246,8 +1471,84 @@ function showToast(msg) {
   }, 2500);
 }
 
+function triggerHaptic(ms = 12) {
+  try {
+    if (navigator.vibrate) navigator.vibrate(ms);
+  } catch (e) {}
+}
+
+
+// ==================== CHẾ ĐỘ ẨN SỐ NHẠY CẢM (PRIVACY MODE) & ÂM THANH WEB AUDIO ====================
+let isSoundEnabled = localStorage.getItem('NGON_PHONE_SOUND_FX') !== '0';
+
+function togglePrivacyMode() {
+  triggerHaptic(15);
+  const isPriv = document.body.classList.toggle('privacy-mode');
+  const btn = document.getElementById('privacyToggleBtn');
+  if (btn) btn.textContent = isPriv ? '🙈' : '👁️';
+  showToast(isPriv ? '🙈 Đã ẩn số quỹ & giá vốn (Chế độ tiếp khách)' : '👁️ Đã hiện đầy đủ số liệu');
+}
+
+function toggleSoundFx() {
+  isSoundEnabled = !isSoundEnabled;
+  localStorage.setItem('NGON_PHONE_SOUND_FX', isSoundEnabled ? '1' : '0');
+  const btn = document.getElementById('soundToggleBtn');
+  if (btn) btn.textContent = isSoundEnabled ? '🔔' : '🔕';
+  if (isSoundEnabled) playSuccessChime();
+  showToast(isSoundEnabled ? '🔔 Đã bật âm báo giao dịch' : '🔕 Đã tắt âm báo');
+}
+
+function playSuccessChime() {
+  if (!isSoundEnabled) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.11);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.16);
+  } catch (e) {}
+}
+
+(function initSoundBtnState() {
+  window.addEventListener('DOMContentLoaded', () => {
+    const btn = document.getElementById('soundToggleBtn');
+    if (btn) btn.textContent = isSoundEnabled ? '🔔' : '🔕';
+  });
+})();
+
+function toggleDarkMode() {
+  triggerHaptic(15);
+  const isDark = document.documentElement.classList.toggle('dark-theme');
+  localStorage.setItem('NGON_PHONE_DARK_MODE', isDark ? '1' : '0');
+  const btn = document.getElementById('themeToggleBtn');
+  if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+}
+
+(function initThemePreference() {
+  if (localStorage.getItem('NGON_PHONE_DARK_MODE') === '1') {
+    document.documentElement.classList.add('dark-theme');
+    window.addEventListener('DOMContentLoaded', () => {
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.textContent = '☀️';
+    });
+  }
+})();
+
 function updateSyncBadge(status, label) {
   const badge = document.getElementById('syncStatusBadge');
+  const track = document.getElementById('syncProgressTrack');
+  if (track) {
+    track.classList.toggle('is-active', status === 'syncing');
+  }
   if (!badge) return;
   if (status === 'online') {
     badge.className = 'tap-bounce cursor-pointer inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold';
@@ -2518,14 +2819,14 @@ function updateLastSyncSubtitle(ts) {
   const el = document.getElementById('lastUpdatedSubtitle');
   if (!el) return;
   if (!ts) {
-    el.textContent = 'Firestore Live v8 • Motion UI';
+    el.textContent = 'Firestore Live v10 • Pro Max';
     return;
   }
   const d = new Date(ts);
   const hh = String(d.getHours()).padStart(2, '0');
   const mm = String(d.getMinutes()).padStart(2, '0');
   const ss = String(d.getSeconds()).padStart(2, '0');
-  el.textContent = `Cập nhật ${hh}:${mm}:${ss} • Firestore v8`;
+  el.textContent = `Cập nhật ${hh}:${mm}:${ss} • Firestore v10`;
 }
 
 // ==================== ĐỒNG BỘ GHI LÊN CLOUD FIRESTORE ====================
@@ -2580,7 +2881,7 @@ function saveAppData(toastText = '✓ Đã lưu & đồng bộ Firestore', logAc
         if (activeWritesCount === 0) {
           updateSyncBadge('online', 'Firestore Live');
         }
-        if (currentToast) showToast(currentToast);
+        if (currentToast) { showToast(currentToast); playSuccessChime(); }
       })
       .catch((err) => {
         activeWritesCount = Math.max(0, activeWritesCount - 1);
@@ -2897,51 +3198,302 @@ function getGlobalMetrics() {
   };
 }
 
-// ==================== BIỂU ĐỒ TỒN QUỸ ĐỘNG ====================
+// ==================== BIỂU ĐỒ TỒN QUỸ DẠNG CHỨNG KHOÁN PRO (MA3 + VOLUME THU/CHI + KHUNG NGÀY) ====================
+let stockChartStyle = 'area'; // 'area' | 'candle'
+let stockChartRange = 'ALL'; // '7' | '14' | 'ALL'
+let showStockMa3 = true;
+
+function setStockChartStyle(style) {
+  triggerHaptic(10);
+  stockChartStyle = style;
+  ['area', 'candle'].forEach(s => {
+    const btn = document.getElementById('stockStyle-' + s);
+    if (!btn) return;
+    btn.className = (s === style)
+      ? 'tap-bounce px-2 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-extrabold transition'
+      : 'tap-bounce px-2 py-1 rounded-lg text-slate-600 text-[10px] font-extrabold transition';
+  });
+  renderCashFlowChart();
+}
+
+function setStockRange(rng) {
+  triggerHaptic(10);
+  stockChartRange = rng;
+  ['7', '14', 'ALL'].forEach(r => {
+    const btn = document.getElementById('stockRange-' + r);
+    if (!btn) return;
+    btn.className = (r === rng)
+      ? 'tap-bounce px-2 py-0.5 rounded-md bg-rose-600 text-white'
+      : 'tap-bounce px-2 py-0.5 rounded-md text-slate-600';
+  });
+  renderCashFlowChart();
+}
+
+function toggleStockMa() {
+  triggerHaptic(10);
+  showStockMa3 = !showStockMa3;
+  const btn = document.getElementById('stockMaToggleBtn');
+  if (btn) {
+    btn.textContent = showStockMa3 ? '〰️ MA3: Bật' : '〰️ MA3: Tắt';
+    btn.className = showStockMa3
+      ? 'tap-bounce px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200'
+      : 'tap-bounce px-2 py-0.5 rounded-lg bg-slate-100 text-slate-500 border border-slate-200';
+  }
+  renderCashFlowChart();
+}
+
+function getVisibleChartDates() {
+  if (stockChartRange === '7') return appData.dates.slice(-7);
+  if (stockChartRange === '14') return appData.dates.slice(-14);
+  return appData.dates;
+}
+
+function computeDayOhlc(st) {
+  const open = st.opening;
+  let running = open;
+  let high = open;
+  let low = open;
+  st.txs.forEach(t => {
+    const amt = Number(t.amount || 0);
+    if (t.type === 'IN') running += amt;
+    else if (t.type === 'OUT') running -= amt;
+    if (running > high) high = running;
+    if (running < low) low = running;
+  });
+  const close = st.closing;
+  if (close > high) high = close;
+  if (close < low) low = close;
+  return {
+    date: st.date, open, high, low, close,
+    realIn: st.realIn, realOut: st.realOut,
+    volume: st.realIn + st.realOut,
+    profit: st.profit
+  };
+}
+
 function renderCashFlowChart() {
-  const barsEl = document.getElementById('cashFlowChartBars');
+  const svg = document.getElementById('stockChartSvg');
   const labelsEl = document.getElementById('cashFlowChartLabels');
   const readoutEl = document.getElementById('chartSelectedReadout');
-  if (!barsEl || !labelsEl) return;
+  const trendBadge = document.getElementById('stockTrendBadge');
+  if (!svg || !labelsEl) return;
 
-  const statsArr = appData.dates.map(d => computeDayStats(d));
-  const maxAbs = Math.max(...statsArr.map(s => Math.abs(s.closing)), 1);
-  const activeChartDate = selectedChartDate && appData.dates.includes(selectedChartDate)
+  const visDates = getVisibleChartDates();
+  const series = visDates.map(d => computeDayOhlc(computeDayStats(d)));
+  if (!series.length) return;
+
+  const activeChartDate = selectedChartDate && visDates.includes(selectedChartDate)
     ? selectedChartDate
-    : appData.dates[appData.dates.length - 1];
+    : visDates[visDates.length - 1];
+  const activeIdx = Math.max(0, visDates.indexOf(activeChartDate));
 
-  barsEl.innerHTML = statsArr.map(st => {
-    const pct = Math.max(12, Math.round((Math.abs(st.closing) / maxAbs) * 92));
-    const isNeg = st.closing < 0;
-    const isSelected = st.date === activeChartDate;
-    const barColor = isNeg
-      ? (isSelected ? 'bg-amber-500 ring-2 ring-amber-300' : 'bg-amber-400/75')
-      : (isSelected ? 'brand-gradient ring-2 ring-rose-300' : 'bg-rose-400/75 hover:bg-rose-500');
+  // Trend percentage
+  const firstOpen = series[0].open || 1;
+  const lastClose = series[series.length - 1].close;
+  const deltaTotal = lastClose - firstOpen;
+  const pctChange = ((deltaTotal / Math.abs(firstOpen)) * 100).toFixed(1);
+  if (trendBadge) {
+    const isUpOverall = deltaTotal >= 0;
+    trendBadge.textContent = `${isUpOverall ? '▲ +' : '▼ '}${pctChange}%`;
+    trendBadge.className = `sensitive-num mono-num px-1.5 py-0.5 rounded text-[10px] font-extrabold ${
+      isUpOverall ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'
+    }`;
+  }
 
-    return `
-      <div onclick="selectChartDay('${st.date}')" class="flex-1 h-full flex flex-col justify-end items-center cursor-pointer group">
-        <div class="text-[8px] mono-num font-bold mb-1 ${isSelected ? 'text-rose-600' : 'text-slate-400 opacity-0 group-hover:opacity-100'} transition">
-          ${formatShortM(st.closing)}
-        </div>
-        <div style="height: ${pct}%" class="chart-bar-fill w-full max-w-[22px] rounded-t-lg ${barColor}"></div>
-      </div>
+  let minVal = Math.min(...series.map(s => stockChartStyle === 'candle' ? s.low : s.close), 0);
+  let maxVal = Math.max(...series.map(s => stockChartStyle === 'candle' ? s.high : s.close), 1);
+  const padRange = Math.max((maxVal - minVal) * 0.14, 2000000);
+  minVal -= padRange * 0.5;
+  maxVal += padRange * 0.5;
+
+  // Layout: Top 128px for Price/Candles, Bottom 28px for Volume (Thu/Chi)
+  const W = 360, H = 168;
+  const padL = 8, padR = 8, padT = 16, priceBottom = 128, volTop = 136, volBottom = 164;
+  const plotW = W - padL - padR;
+  const plotH = priceBottom - padT;
+  const volH = volBottom - volTop;
+  const n = series.length;
+
+  const getX = (i) => n === 1 ? W / 2 : padL + (i / (n - 1)) * plotW;
+  const getY = (v) => padT + ((maxVal - v) / (maxVal - minVal)) * plotH;
+
+  let gridSvg = '';
+  [0.15, 0.5, 0.85].forEach(ratio => {
+    const gy = padT + ratio * plotH;
+    const gVal = maxVal - ratio * (maxVal - minVal);
+    gridSvg += `
+      <line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W - padR}" y2="${gy.toFixed(1)}" stroke="#94A3B8" stroke-opacity="0.22" stroke-dasharray="3 3" stroke-width="1" />
+      <text x="${W - padR}" y="${(gy - 3).toFixed(1)}" text-anchor="end" fill="#94A3B8" font-size="8" font-family="JetBrains Mono, monospace" font-weight="700">${formatShortM(gVal)}</text>
     `;
+  });
+
+  if (minVal < 0 && maxVal > 0) {
+    const zeroY = getY(0);
+    gridSvg += `<line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}" stroke="#F59E0B" stroke-opacity="0.55" stroke-dasharray="4 2" stroke-width="1.2" />`;
+  }
+
+  // Volume separator line
+  gridSvg += `<line x1="${padL}" y1="${volTop - 3}" x2="${W - padR}" y2="${volTop - 3}" stroke="#94A3B8" stroke-opacity="0.18" stroke-width="1" />`;
+
+  let dataSvg = '';
+  const selItem = series[activeIdx];
+  const selX = getX(activeIdx);
+  const selY = getY(selItem.close);
+  const isSelUp = selItem.close >= selItem.open;
+  const accentColor = isSelUp ? '#10B981' : '#E11D48';
+
+  // Volume (Thu/Chi) sub-chart bars at bottom
+  const maxVol = Math.max(...series.map(s => s.volume), 1);
+  const barW = Math.min(12, Math.max(5, (plotW / n) * 0.44));
+  series.forEach((s, i) => {
+    const cx = getX(i);
+    const vh = Math.max(2, (s.volume / maxVol) * volH);
+    const isBull = s.close >= s.open;
+    const isAct = i === activeIdx;
+    dataSvg += `
+      <rect x="${(cx - barW / 2).toFixed(1)}" y="${(volBottom - vh).toFixed(1)}" width="${barW.toFixed(1)}" height="${vh.toFixed(1)}" rx="1.5"
+        fill="${isBull ? '#10B981' : '#E11D48'}" fill-opacity="${isAct ? '0.9' : '0.35'}" />
+    `;
+  });
+
+  if (stockChartStyle === 'area') {
+    const pts = series.map((s, i) => `${getX(i).toFixed(1)},${getY(s.close).toFixed(1)}`);
+    const linePath = 'M ' + pts.join(' L ');
+    const areaPath = `${linePath} L ${getX(n - 1).toFixed(1)},${priceBottom} L ${getX(0).toFixed(1)},${priceBottom} Z`;
+    const mainStroke = lastClose >= firstOpen ? '#10B981' : '#E11D48';
+
+    dataSvg += `
+      <defs>
+        <linearGradient id="stockAreaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${mainStroke}" stop-opacity="0.34" />
+          <stop offset="100%" stop-color="${mainStroke}" stop-opacity="0.01" />
+        </linearGradient>
+      </defs>
+      <path d="${areaPath}" fill="url(#stockAreaGrad)" />
+      <path d="${linePath}" fill="none" stroke="${mainStroke}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    `;
+
+    series.forEach((s, i) => {
+      const cx = getX(i);
+      const cy = getY(s.close);
+      const up = s.close >= s.open;
+      const isAct = i === activeIdx;
+      dataSvg += `
+        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isAct ? 5 : 2.8}"
+          fill="${isAct ? accentColor : '#FFFFFF'}" stroke="${up ? '#10B981' : '#E11D48'}" stroke-width="${isAct ? 2.5 : 1.8}" />
+      `;
+    });
+  } else {
+    const candleW = Math.min(16, Math.max(8, (plotW / n) * 0.52));
+    series.forEach((s, i) => {
+      const cx = getX(i);
+      const yOpen = getY(s.open);
+      const yClose = getY(s.close);
+      const yHigh = getY(s.high);
+      const yLow = getY(s.low);
+      const isBull = s.close >= s.open;
+      const color = isBull ? '#10B981' : '#E11D48';
+      const bodyTop = Math.min(yOpen, yClose);
+      const bodyH = Math.max(3, Math.abs(yClose - yOpen));
+      const isAct = i === activeIdx;
+
+      dataSvg += `
+        <line x1="${cx.toFixed(1)}" y1="${yHigh.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yLow.toFixed(1)}" stroke="${color}" stroke-width="${isAct ? 2.2 : 1.5}" />
+        <rect x="${(cx - candleW / 2).toFixed(1)}" y="${bodyTop.toFixed(1)}" width="${candleW.toFixed(1)}" height="${bodyH.toFixed(1)}" rx="2"
+          fill="${color}" stroke="${isAct ? '#0F172A' : color}" stroke-width="${isAct ? 1.5 : 0}" />
+      `;
+    });
+  }
+
+  // MA3 Moving Average Line
+  if (showStockMa3 && series.length >= 2) {
+    const maPts = series.map((s, i) => {
+      const start = Math.max(0, i - 2);
+      const slice = series.slice(start, i + 1);
+      const avg = slice.reduce((acc, item) => acc + item.close, 0) / slice.length;
+      return `${getX(i).toFixed(1)},${getY(avg).toFixed(1)}`;
+    });
+    dataSvg += `<path d="M ${maPts.join(' L ')}" fill="none" stroke="#F59E0B" stroke-width="1.6" stroke-dasharray="3 2" stroke-linecap="round" />`;
+  }
+
+  // Crosshair
+  const crosshairSvg = `
+    <line x1="${selX.toFixed(1)}" y1="${padT - 4}" x2="${selX.toFixed(1)}" y2="${volBottom}" stroke="${accentColor}" stroke-width="1.2" stroke-dasharray="2.5 2.5" />
+    <line x1="${padL}" y1="${selY.toFixed(1)}" x2="${W - padR}" y2="${selY.toFixed(1)}" stroke="${accentColor}" stroke-width="1" stroke-dasharray="2.5 2.5" stroke-opacity="0.7" />
+    <g transform="translate(${Math.min(W - 58, Math.max(4, selX - 26)).toFixed(1)}, 1)">
+      <rect width="54" height="14" rx="4" fill="${accentColor}" />
+      <text x="27" y="10" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-family="JetBrains Mono, monospace" font-weight="800">${formatShortM(selItem.close)}</text>
+    </g>
+  `;
+
+  const hitW = plotW / Math.max(n, 1);
+  const hitZonesSvg = series.map((s, i) => {
+    const hx = Math.max(0, getX(i) - hitW / 2);
+    return `<rect x="${hx.toFixed(1)}" y="0" width="${hitW.toFixed(1)}" height="${H}" fill="transparent"
+      onclick="selectChartDay('${s.date}')" ondblclick="jumpToLedgerDate('${s.date}')" />`;
   }).join('');
 
-  labelsEl.innerHTML = statsArr.map(st => {
-    const isSelected = st.date === activeChartDate;
-    return `<div onclick="selectChartDay('${st.date}')" class="flex-1 text-center cursor-pointer ${isSelected ? 'text-rose-600 font-extrabold' : ''}">${st.date.slice(0, 2)}</div>`;
+  svg.innerHTML = gridSvg + dataSvg + crosshairSvg + hitZonesSvg;
+
+  labelsEl.innerHTML = series.map(s => {
+    const isSelected = s.date === activeChartDate;
+    return `<div onclick="selectChartDay('${s.date}')" ondblclick="jumpToLedgerDate('${s.date}')" class="flex-1 text-center cursor-pointer ${isSelected ? 'text-rose-600 font-extrabold scale-110' : ''} transition">${s.date.slice(0, 2)}</div>`;
   }).join('');
 
-  const selSt = computeDayStats(activeChartDate);
-  if (selSt && readoutEl) {
-    readoutEl.textContent = `Ngày ${selSt.date}: Tồn ${formatVND(selSt.closing)} (Thu +${formatShortM(selSt.realIn)} / Chi -${formatShortM(selSt.realOut)})`;
+  document.getElementById('stockOhlcOpen').textContent = formatShortM(selItem.open);
+  document.getElementById('stockOhlcHigh').textContent = formatShortM(selItem.high);
+  document.getElementById('stockOhlcLow').textContent = formatShortM(selItem.low);
+  document.getElementById('stockOhlcClose').textContent = formatShortM(selItem.close);
+
+  if (readoutEl) {
+    const dayNet = selItem.close - selItem.open;
+    readoutEl.textContent = `Phiên ${selItem.date}: Tồn ${formatVND(selItem.close)} (${dayNet >= 0 ? '+' : ''}${formatShortM(dayNet)}) • Vol ${formatShortM(selItem.volume)}`;
   }
 }
 
 function selectChartDay(d) {
+  if (selectedChartDate !== d) triggerHaptic(8);
   selectedChartDate = d;
   renderCashFlowChart();
+}
+
+
+// ==================== VUỐT NGÓN TAY SOI BIỂU ĐỒ CHỨNG KHOÁN (CROSSHAIR SCRUBBING) ====================
+(function initStockChartScrubbing() {
+  window.addEventListener('DOMContentLoaded', () => {
+    const wrapper = document.getElementById('stockChartWrapper');
+    if (!wrapper) return;
+
+    const handlePointerAt = (clientX) => {
+      const rect = wrapper.getBoundingClientRect();
+      const visDates = getVisibleChartDates();
+      if (!rect.width || !visDates.length) return;
+      const ratio = Math.min(0.999, Math.max(0, (clientX - rect.left) / rect.width));
+      const idx = Math.floor(ratio * visDates.length);
+      const targetDate = visDates[idx];
+      if (targetDate && targetDate !== selectedChartDate) {
+        selectChartDay(targetDate);
+      }
+    };
+
+    wrapper.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 1) {
+        handlePointerAt(e.touches[0].clientX);
+      }
+    }, { passive: true });
+
+    wrapper.addEventListener('mousemove', (e) => {
+      if (e.buttons === 1) {
+        handlePointerAt(e.clientX);
+      }
+    });
+  });
+})();
+
+function jumpToLedgerDate(d) {
+  triggerHaptic(18);
+  appData.currentDate = d;
+  switchTab('ledger');
 }
 
 // ==================== RENDER UI ====================
@@ -3151,6 +3703,17 @@ function renderInventory() {
   const consignedCount = inStockAll.filter(i => !!i.consigned).length;
   const totalCost = inStockAll.filter(i => !i.consigned).reduce((s, i) => s + Number(i.cost || 0), 0);
   document.getElementById('invSummaryLine').textContent = `Còn ${inStockAll.length} máy (${consignedCount} ký gửi) • Vốn shop: ${formatVND(totalCost)}`;
+  const incAll = inStockAll.filter(i => !i.imei || i.imei.toLowerCase().includes('chưa') || (!i.consigned && Number(i.cost || 0) <= 0));
+  const missBanner = document.getElementById('invMissingAlertBanner');
+  const missText = document.getElementById('invMissingAlertText');
+  if (missBanner && missText) {
+    if (incAll.length > 0 && stFilter !== 'INCOMPLETE') {
+      missBanner.classList.remove('hidden');
+      missText.textContent = `⚠️ Có ${incAll.length} máy thiếu IMEI hoặc vốn 0đ`;
+    } else {
+      missBanner.classList.add('hidden');
+    }
+  }
 
   const list = (appData.inventory || []).filter(item => {
     if (stFilter === 'CONSIGNED') {
@@ -3171,6 +3734,18 @@ function renderInventory() {
     return;
   }
 
+  const detectBrandTag = (name) => {
+    const n = (name || '').toLowerCase();
+    if (n.includes('iphone') || n.includes('ip ')) return '<span class="px-1.5 py-0.5 rounded bg-slate-900 text-white text-[9px] font-extrabold">Apple</span>';
+    if (n.includes('samsung') || n.includes('s23') || n.includes('s24') || n.includes('s25')) return '<span class="px-1.5 py-0.5 rounded bg-blue-600 text-white text-[9px] font-extrabold">Samsung</span>';
+    if (n.includes('xiaomi') || n.includes('mi ') || n.includes('redmi') || n.includes('k80') || n.includes('k90') || n.includes('k100') || n.includes('turbo')) return '<span class="px-1.5 py-0.5 rounded bg-orange-500 text-white text-[9px] font-extrabold">Xiaomi</span>';
+    if (n.includes('pura') || n.includes('mate') || n.includes('huawei')) return '<span class="px-1.5 py-0.5 rounded bg-rose-700 text-white text-[9px] font-extrabold">Huawei</span>';
+    if (n.includes('vivo') || n.includes('iqoo')) return '<span class="px-1.5 py-0.5 rounded bg-sky-600 text-white text-[9px] font-extrabold">Vivo</span>';
+    if (n.includes('honor')) return '<span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px] font-extrabold">Honor</span>';
+    if (n.includes('oppo') || n.includes('find') || n.includes('realme')) return '<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-extrabold">OPPO/RM</span>';
+    return '';
+  };
+
   el.innerHTML = list.map((item, idx) => {
     const missingInfo = item.status === 'IN_STOCK' && (!item.imei || item.imei.toLowerCase().includes('chưa') || (!item.consigned && Number(item.cost || 0) <= 0));
     let statusTag = '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">Còn kho</span>';
@@ -3179,38 +3754,58 @@ function renderInventory() {
     if (item.status === 'POS_PENDING') statusTag = '<span class="px-2 py-0.5 rounded-full badge-pos text-[10px] font-bold">Chờ POS</span>';
 
     return `
-      <div style="animation-delay: ${Math.min(idx * 25, 220)}ms" class="stagger-card card-light p-3.5 flex items-center justify-between gap-2 ${missingInfo ? 'border-amber-300 bg-amber-50/20' : ''}">
-        <div class="space-y-1">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            ${statusTag}
-            ${item.consigned ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[9px] font-extrabold">🤝 Ký gửi</span>' : ''}
-            ${missingInfo ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-extrabold">⚠️ Bổ sung IMEI/Vốn</span>' : ''}
-            <span class="text-[10px] font-semibold text-slate-500">${escapeHtml(item.source || '')}</span>
+      <div style="animation-delay: ${Math.min(idx * 25, 220)}ms" onclick="toggleStockDrawer('${item.id}')" class="stagger-card card-light p-3.5 cursor-pointer ${missingInfo ? 'border-amber-300 bg-amber-50/20' : ''}">
+        <div class="flex items-center justify-between gap-2">
+          <div class="space-y-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${detectBrandTag(item.name)}
+              ${statusTag}
+              ${item.consigned ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[9px] font-extrabold">🤝 Ký gửi</span>' : ''}
+              ${missingInfo ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-extrabold">⚠️ Bổ sung IMEI/Vốn</span>' : ''}
+            </div>
+            <div class="text-xs font-extrabold text-slate-900">${escapeHtml(item.name)}</div>
+            <div class="mono-num text-[11px] text-slate-500">IMEI: <b class="text-slate-700">${escapeHtml(item.imei)}</b> • <span class="text-[10px] font-semibold">${escapeHtml(item.source || '')}</span></div>
           </div>
-          <div class="text-xs font-extrabold text-slate-900">${escapeHtml(item.name)}</div>
-          <div class="mono-num text-[11px] text-slate-500">IMEI: <b class="text-slate-700">${escapeHtml(item.imei)}</b></div>
-          ${item.note && item.note !== String(item.cost) && item.note !== '0' ? `<div class="text-[10px] text-slate-400">${escapeHtml(item.note)}</div>` : ''}
-        </div>
-        <div class="text-right shrink-0 space-y-1.5">
-          <div class="text-[10px] text-slate-400">${item.consigned ? 'Giá nhận' : 'Giá nhập'}</div>
-          <div class="mono-num text-xs font-extrabold text-slate-900">${formatVND(item.cost)}</div>
-          <div class="flex items-center justify-end gap-1">
-            <button type="button" onclick="openReceiptForStock('${item.id}', 'IMPORT')" title="Lập phiếu thu máy" class="tap-bounce px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[10px] font-bold">
-              📥 Thu
-            </button>
-            <button type="button" onclick="editStockItem('${item.id}')" class="tap-bounce admin-only px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold">
-              Sửa
-            </button>
-            ${item.status === 'IN_STOCK' ? `
-              <button type="button" onclick="quickSellStock('${item.id}')" class="tap-bounce admin-only px-2.5 py-1 rounded-lg brand-gradient text-white text-[10px] font-bold">
-                Bán →
+          <div class="text-right shrink-0 space-y-1.5">
+            <div class="text-[10px] text-slate-400">${item.consigned ? 'Giá nhận' : 'Giá nhập'}</div>
+            <div class="sensitive-num mono-num text-xs font-extrabold text-slate-900">${formatVND(item.cost)}</div>
+            <div class="flex items-center justify-end gap-1" onclick="event.stopPropagation()">
+              <button type="button" onclick="openReceiptForStock('${item.id}', 'IMPORT')" title="Lập phiếu thu máy" class="tap-bounce px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[10px] font-bold">
+                📥 Thu
               </button>
-            ` : ''}
+              <button type="button" onclick="editStockItem('${item.id}')" class="tap-bounce admin-only px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold">
+                Sửa
+              </button>
+              ${item.status === 'IN_STOCK' ? `
+                <button type="button" onclick="quickSellStock('${item.id}')" class="tap-bounce admin-only px-2.5 py-1 rounded-lg brand-gradient text-white text-[10px] font-bold">
+                  Bán →
+                </button>
+              ` : ''}
+            </div>
           </div>
+        </div>
+        <div id="drawer-${item.id}" class="card-expand-drawer border-t border-slate-100 pt-2 flex items-center justify-between gap-2 text-[10px] text-slate-500" onclick="event.stopPropagation()">
+          <div>Ghi chú: <b class="text-slate-700">${escapeHtml(item.note || 'Sẵn sàng giao dịch')}</b></div>
+          <button type="button" onclick="copyImeiQuick('${escapeHtml(item.imei)}')" class="tap-bounce px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold shrink-0">
+            📋 Copy IMEI
+          </button>
         </div>
       </div>
     `;
   }).join('');
+}
+
+
+function toggleStockDrawer(id) {
+  triggerHaptic(8);
+  const el = document.getElementById('drawer-' + id);
+  if (el) el.classList.toggle('is-expanded');
+}
+
+function copyImeiQuick(imei) {
+  triggerHaptic(15);
+  navigator.clipboard?.writeText(imei);
+  showToast('✓ Đã copy IMEI: ' + imei);
 }
 
 function renderCodPos() {
@@ -3269,6 +3864,7 @@ function renderTaxTools(m) {
 // ==================== THAO TÁC CHUYỂN TAB ĐỘNG (SLIDE + INDICATOR) ====================
 let lastViewerTabLogTs = 0;
 function switchTab(tab) {
+  triggerHaptic(10);
   const prevIdx = TAB_ORDER.indexOf(activeTab);
   const nextIdx = TAB_ORDER.indexOf(tab);
   const dirClass = nextIdx >= prevIdx ? 'tab-anim-right' : 'tab-anim-left';
@@ -3553,14 +4149,27 @@ function updateTxProfitPreview() {
   const amt = parseMoneyString(document.getElementById('txAmount')?.value || '0');
   const cost = parseMoneyString(document.getElementById('txCost')?.value || '0');
   const box = document.getElementById('txProfitPreviewBox');
+  const lblEl = document.getElementById('txProfitPreviewLabel');
   const valEl = document.getElementById('txProfitPreviewVal');
   if (!box || !valEl) return;
 
   if (type !== 'OUT' && amt > 0 && cost > 0) {
     const pf = amt - cost;
     box.classList.remove('hidden');
+    if (pf < 0) {
+      box.className = 'px-3 py-2 rounded-xl bg-rose-50 border border-rose-300 flex items-center justify-between text-xs';
+      if (lblEl) { lblEl.textContent = '⚠️ Cảnh báo bán LỖ vốn:'; lblEl.className = 'font-extrabold text-rose-700'; }
+      valEl.className = 'mono-num font-extrabold text-rose-600';
+    } else if (pf < 200000) {
+      box.className = 'px-3 py-2 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between text-xs';
+      if (lblEl) { lblEl.textContent = '⚡ Lãi mỏng (<200k):'; lblEl.className = 'font-bold text-amber-800'; }
+      valEl.className = 'mono-num font-extrabold text-amber-700';
+    } else {
+      box.className = 'px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs';
+      if (lblEl) { lblEl.textContent = 'Lãi gộp ước tính đơn này:'; lblEl.className = 'font-semibold text-emerald-800'; }
+      valEl.className = 'mono-num font-extrabold text-emerald-700';
+    }
     valEl.textContent = (pf >= 0 ? '+' : '') + formatVND(pf);
-    valEl.className = `mono-num font-extrabold ${pf >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
   } else {
     box.classList.add('hidden');
   }
