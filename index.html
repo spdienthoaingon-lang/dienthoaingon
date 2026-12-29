@@ -1044,8 +1044,11 @@
       <!-- ==================== TAB 2: SỔ THU CHI ==================== -->
       <section id="tab-ledger" class="space-y-3 hidden">
         <div class="card-light p-3.5 space-y-3">
-          <div class="flex items-center justify-between">
-            <div class="text-xs font-extrabold text-slate-700 uppercase">Chọn Ngày Làm Việc</div>
+          <div class="flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5">
+              <div class="text-xs font-extrabold text-slate-700 uppercase">Sổ Tháng</div>
+              <button type="button" onclick="openMonthManagerModal()" class="tap-bounce month-pill-label px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-extrabold mono-num">T12/2026 ▾</button>
+            </div>
             <div class="flex items-center gap-1.5">
               <button type="button" onclick="copyDailyZaloReport(appData.currentDate)" class="tap-bounce px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold">
                 📤 Gửi Zalo
@@ -1116,9 +1119,23 @@
             </button>
           </div>
 
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="openPartnerDebtModal()" class="tap-bounce py-1.5 px-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 text-[11px] font-extrabold flex items-center justify-center gap-1">
+              <span>🤝</span><span>Công nợ ĐT</span>
+            </button>
+            <button type="button" onclick="openWarrantyLookupModal()" class="tap-bounce py-1.5 px-2.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200 text-[11px] font-extrabold flex items-center justify-center gap-1">
+              <span>🛡️</span><span>Tra cứu BH</span>
+            </button>
+          </div>
+
           <div id="invMissingAlertBanner" onclick="document.getElementById('invStatusFilter').value='INCOMPLETE'; renderInventory();" class="hidden tap-bounce cursor-pointer px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between text-[11px] text-amber-800 font-bold">
             <span id="invMissingAlertText">⚠️ Có 0 máy thiếu IMEI hoặc vốn 0đ</span>
             <span class="underline">Lọc ngay →</span>
+          </div>
+
+          <div id="invAgingAlertBanner" onclick="document.getElementById('invStatusFilter').value='AGING'; renderInventory();" class="hidden tap-bounce cursor-pointer px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between text-[11px] text-rose-800 font-bold">
+            <span id="invAgingAlertText">🔥 Có 0 máy tồn lâu (&gt;15 ngày)</span>
+            <span class="underline">Xử lý ngay →</span>
           </div>
 
           <div class="flex gap-1.5">
@@ -1132,6 +1149,7 @@
             <select id="invStatusFilter" onchange="renderInventory()" class="px-2 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700">
               <option value="IN_STOCK">Còn kho</option>
               <option value="NEW_TODAY">Mới nhập hôm nay</option>
+              <option value="AGING">Tồn lâu (&gt;15 ngày)</option>
               <option value="CONSIGNED">Máy ký gửi</option>
               <option value="INCOMPLETE">Thiếu IMEI/Vốn</option>
               <option value="SOLD">Đã bán</option>
@@ -1173,6 +1191,24 @@
 
       <!-- ==================== TAB 5: THUẾ & EXCEL ==================== -->
       <section id="tab-tools" class="space-y-3 hidden">
+        <div class="card-light p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase text-slate-800">Quản Lý Mở Rộng</h3>
+            <span class="month-pill-label mono-num px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-extrabold">T12/2026</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="openMonthManagerModal()" class="tap-bounce py-2.5 px-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-extrabold flex flex-col items-center gap-0.5">
+              <span class="text-base leading-none">📅</span><span>Chọn tháng</span>
+            </button>
+            <button type="button" onclick="openPartnerDebtModal()" class="tap-bounce py-2.5 px-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 text-[10px] font-extrabold flex flex-col items-center gap-0.5">
+              <span class="text-base leading-none">🤝</span><span>Công nợ ĐT</span>
+            </button>
+            <button type="button" onclick="openWarrantyLookupModal()" class="tap-bounce py-2.5 px-1.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200 text-[10px] font-extrabold flex flex-col items-center gap-0.5">
+              <span class="text-base leading-none">🛡️</span><span>Tra cứu BH</span>
+            </button>
+          </div>
+        </div>
+
         <div class="card-light p-4 space-y-3 border-indigo-200 bg-gradient-to-br from-indigo-50/70 to-white">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-2xl bg-indigo-100 border border-indigo-200 text-indigo-700 flex items-center justify-center text-xl font-bold">
@@ -1569,7 +1605,8 @@
 
         <div class="flex gap-2 mt-4">
           <button type="button" onclick="closeReceiptModal()" class="tap-bounce py-2.5 px-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Đóng</button>
-          <button type="button" onclick="copyReceiptText()" class="tap-bounce flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Copy gửi Zalo</button>
+          <button type="button" onclick="saveWarrantyFromReceipt()" id="rcpSaveWarrantyBtn" class="tap-bounce admin-only py-2.5 px-2.5 rounded-xl bg-cyan-600 text-white text-[11px] font-extrabold" title="Lưu khách & hạn bảo hành">🛡️ Lưu BH</button>
+          <button type="button" onclick="copyReceiptText()" class="tap-bounce flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Copy Zalo</button>
           <button type="button" onclick="window.print()" class="tap-bounce flex-1 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">In Phiếu</button>
         </div>
       </div>
@@ -1669,6 +1706,96 @@
         </div>
       </div>
     </div>
+    <!-- ==================== MODAL: CHỌN THÁNG & KẾT CHUYỂN TỒN ==================== -->
+    <div id="monthManagerModal" onclick="if(event.target===this) closeMonthManagerModal()" class="modal-overlay fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs hidden flex items-end sm:items-center justify-center">
+      <div class="modal-sheet w-full max-w-[430px] max-h-[85dvh] bg-white rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="px-4 py-3.5 bg-gradient-to-r from-rose-600 to-orange-500 text-white flex items-center justify-between shrink-0">
+          <div>
+            <div class="font-extrabold text-sm">📅 Quản Lý Sổ Theo Tháng</div>
+            <div class="text-[11px] text-rose-100">Tách dữ liệu từng tháng trên Cloud Firestore</div>
+          </div>
+          <button type="button" onclick="closeMonthManagerModal()" class="tap-bounce w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/70">
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-extrabold uppercase text-slate-600 px-0.5">Các tháng đang có dữ liệu</div>
+            <div id="monthListContainer" class="space-y-1.5"></div>
+          </div>
+          <form onsubmit="createAndCarryOverMonth(event)" class="admin-only p-3.5 rounded-2xl bg-white border border-rose-200 space-y-2.5">
+            <div class="text-xs font-extrabold text-rose-700">➕ Tạo tháng mới &amp; Kết chuyển tồn</div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 mb-1">Chọn tháng mới</label>
+                <input id="newMonthInput" type="month" required class="mono-num w-full px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold" />
+              </div>
+              <div class="flex flex-col justify-end text-[10px] text-slate-500 leading-tight">
+                Tự chuyển từ <b class="month-pill-label text-slate-800">T12/2026</b> sang sổ mới.
+              </div>
+            </div>
+            <div class="space-y-1 text-[11px] font-semibold text-slate-700">
+              <label class="flex items-center gap-2 cursor-pointer"><input id="coCarryCash" type="checkbox" checked class="w-4 h-4 accent-rose-600" /> Kết chuyển tiền tồn cuối quỹ thực tế</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input id="coCarryStock" type="checkbox" checked class="w-4 h-4 accent-rose-600" /> Mang theo máy còn kho (IN_STOCK)</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input id="coCarryPending" type="checkbox" checked class="w-4 h-4 accent-rose-600" /> Mang theo đơn treo CoD / POS chưa tất toán</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input id="coCarryDebts" type="checkbox" checked class="w-4 h-4 accent-rose-600" /> Mang theo sổ công nợ đối tác &amp; lịch sử BH</label>
+            </div>
+            <button type="submit" class="tap-bounce w-full py-2.5 rounded-xl brand-gradient text-white text-xs font-extrabold shadow-sm">
+              Tạo Tháng Mới &amp; Kết Chuyển Ngay
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: CÔNG NỢ ĐỐI TÁC & MÁY KÝ GỬI ==================== -->
+    <div id="partnerDebtModal" onclick="if(event.target===this) closePartnerDebtModal()" class="modal-overlay fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs hidden flex items-end sm:items-center justify-center">
+      <div class="modal-sheet w-full max-w-[430px] h-[86dvh] bg-white rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="px-4 py-3.5 bg-gradient-to-r from-purple-700 to-indigo-600 text-white flex items-center justify-between shrink-0">
+          <div>
+            <div class="font-extrabold text-sm">🤝 Công Nợ Đối Tác &amp; Ký Gửi</div>
+            <div class="text-[11px] text-purple-100">Theo dõi lấy hàng, ký gửi đã bán &amp; CK thanh toán</div>
+          </div>
+          <button type="button" onclick="closePartnerDebtModal()" class="tap-bounce w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50/70">
+          <form onsubmit="addPartnerDebtEntry(event)" class="admin-only p-3 rounded-2xl bg-white border border-purple-200 space-y-2">
+            <div class="text-[11px] font-extrabold text-purple-800">Ghi nhận công nợ / thanh toán đối tác</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <input id="pdPartnerInput" type="text" required placeholder="Tên ĐT (Dũng, NghĩaBD...)" class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" />
+              <select id="pdTypeSelect" class="px-2 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold">
+                <option value="PAY">💸 Đã CK / Trả tiền</option>
+                <option value="DEBT">📌 Ghi nợ thêm</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <input id="pdAmountInput" type="text" inputmode="numeric" required oninput="formatMoneyInputEl(this)" placeholder="Số tiền (₫)" class="mono-num px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold" />
+              <input id="pdNoteInput" type="text" placeholder="Ghi chú (tùy chọn)" class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium" />
+            </div>
+            <button type="submit" class="tap-bounce w-full py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold">Lưu Sổ Công Nợ</button>
+          </form>
+          <div id="partnerDebtSummaryBox" class="space-y-2"></div>
+          <div id="partnerDebtHistoryBox" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: TRA CỨU BẢO HÀNH & LỊCH SỬ KHÁCH ==================== -->
+    <div id="warrantyLookupModal" onclick="if(event.target===this) closeWarrantyLookupModal()" class="modal-overlay fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs hidden flex items-end sm:items-center justify-center">
+      <div class="modal-sheet w-full max-w-[430px] h-[86dvh] bg-white rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="px-4 py-3.5 bg-gradient-to-r from-cyan-600 to-blue-600 text-white flex items-center justify-between shrink-0">
+          <div>
+            <div class="font-extrabold text-sm">🛡️ Bảo Hành &amp; Lịch Sử Khách Mua</div>
+            <div class="text-[11px] text-cyan-100">Tra cứu nhanh theo SĐT, tên khách hoặc IMEI</div>
+          </div>
+          <button type="button" onclick="closeWarrantyLookupModal()" class="tap-bounce w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+        <div class="p-3 bg-slate-50 border-b border-slate-200 space-y-2 shrink-0">
+          <input id="wlSearchInput" type="text" oninput="renderWarrantyList()" placeholder="Nhập SĐT khách, tên máy hoặc 6 số cuối IMEI..." class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold focus:outline-none focus:border-cyan-500" />
+          <div id="wlCountLabel" class="text-[10px] font-bold text-slate-500 px-0.5">0 hồ sơ bảo hành</div>
+        </div>
+        <div id="warrantyListContainer" class="flex-1 overflow-y-auto p-3.5 space-y-2 bg-slate-50/70"></div>
+      </div>
+    </div>
+
 
 
     <!-- ==================== MODAL: CHẾ ĐỘ TÍNH LÃI TRONG THÁNG (ADMIN & USER) ==================== -->
@@ -1926,13 +2053,20 @@ function updateSyncBadge(status, label) {
   }
 }
 
+const ACTIVE_MONTH_STORAGE_KEY = 'NGON_PHONE_ACTIVE_MONTH';
+let activeMonthKey = 't12_2026';
+try {
+  const savedM = localStorage.getItem(ACTIVE_MONTH_STORAGE_KEY);
+  if (savedM && /^t\d{2}_\d{4}$/.test(savedM)) activeMonthKey = savedM;
+} catch (e) {}
+
 try {
   if (typeof firebase !== 'undefined') {
     if (!firebase.apps.length) {
       firebase.initializeApp(firebaseConfig);
     }
     firestoreDb = firebase.firestore();
-    firestoreDocRef = firestoreDb.collection('ngon_phone').doc('t12_2026');
+    firestoreDocRef = firestoreDb.collection('ngon_phone').doc(activeMonthKey);
   }
 } catch (err) {
   console.error('Lỗi khởi tạo Cloud Firestore:', err);
@@ -1970,7 +2104,11 @@ function escapeHtml(str) {
 }
 
 // ==================== DỮ LIỆU CHUẨN THÁNG 12/2026 (NGON PHONE) ====================
-const STORAGE_KEY = 'NGON_PHONE_V8_MOTION_T12_DATA';
+const STORAGE_KEY_BASE = 'NGON_PHONE_V8_MOTION_DATA_';
+function getCurrentStorageKey(mKey = activeMonthKey) {
+  return mKey === 't12_2026' ? 'NGON_PHONE_V8_MOTION_T12_DATA' : (STORAGE_KEY_BASE + mKey);
+}
+const STORAGE_KEY = getCurrentStorageKey();
 const SESSION_ROLE_KEY = 'NGON_PHONE_ACTIVE_ROLE';
 
 const DEFAULT_DATA = {
@@ -3139,7 +3277,9 @@ function normalizeAppData(raw) {
     transactions: Array.isArray(raw.transactions) ? raw.transactions : [],
     inventory: Array.isArray(raw.inventory) ? raw.inventory : [],
     auditLogs: Array.isArray(raw.auditLogs) ? raw.auditLogs : base.auditLogs,
-    stockNotifications: Array.isArray(raw.stockNotifications) ? raw.stockNotifications : []
+    stockNotifications: Array.isArray(raw.stockNotifications) ? raw.stockNotifications : [],
+    partnerDebts: Array.isArray(raw.partnerDebts) ? raw.partnerDebts : [],
+    warrantyRecords: Array.isArray(raw.warrantyRecords) ? raw.warrantyRecords : []
   };
 }
 
@@ -3170,7 +3310,7 @@ function appendAuditLog(actionText) {
 
 function closeAllModals() {
   closeImeiScanner();
-  ['aiModal', 'txModal', 'stockModal', 'addDateModal', 'receiptModal', 'auditLogModal', 'scannerModal', 'newStockNotifModal', 'monthlyProfitModal', 'viewerDailyPopupModal'].forEach(id => {
+  ['aiModal', 'txModal', 'stockModal', 'addDateModal', 'receiptModal', 'auditLogModal', 'scannerModal', 'newStockNotifModal', 'monthlyProfitModal', 'viewerDailyPopupModal', 'monthManagerModal', 'partnerDebtModal', 'warrantyLookupModal'].forEach(id => {
     const el = document.getElementById(id);
     if (el) {
       el.classList.remove('is-open');
@@ -3295,7 +3435,7 @@ function applyRemoteSnapshot(remoteData, notify = false) {
   }
 
   const prevSelectedDate = appData.currentDate;
-  const openModalId = ['txModal', 'stockModal', 'addDateModal', 'aiModal', 'receiptModal', 'auditLogModal', 'newStockNotifModal', 'monthlyProfitModal', 'viewerDailyPopupModal']
+  const openModalId = ['txModal', 'stockModal', 'addDateModal', 'aiModal', 'receiptModal', 'auditLogModal', 'newStockNotifModal', 'monthlyProfitModal', 'viewerDailyPopupModal', 'monthManagerModal', 'partnerDebtModal', 'warrantyLookupModal']
     .find(id => !document.getElementById(id)?.classList.contains('hidden'));
 
   appData = normalizeAppData(remoteData);
@@ -3978,6 +4118,13 @@ function renderAll() {
   if (!document.getElementById('viewerDailyPopupModal')?.classList.contains('hidden')) {
     renderViewerDailyPopupContent();
   }
+  if (!document.getElementById('partnerDebtModal')?.classList.contains('hidden')) {
+    renderPartnerDebtModal();
+  }
+  if (!document.getElementById('warrantyLookupModal')?.classList.contains('hidden')) {
+    renderWarrantyList();
+  }
+  updateMonthPillLabels();
   applyRoleUI();
 }
 
@@ -4104,10 +4251,25 @@ function renderInventory() {
     }
   }
 
+  const agingAll = inStockAll.filter(i => getStockAgeDays(i.importDate) > 15);
+  const agingCost = agingAll.filter(i => !i.consigned).reduce((s, i) => s + Number(i.cost || 0), 0);
+  const agingBanner = document.getElementById('invAgingAlertBanner');
+  const agingText = document.getElementById('invAgingAlertText');
+  if (agingBanner && agingText) {
+    if (agingAll.length > 0 && stFilter !== 'AGING') {
+      agingBanner.classList.remove('hidden');
+      agingText.textContent = `🔥 Có ${agingAll.length} máy tồn >15 ngày (Vốn ôm ${formatShortM(agingCost)})`;
+    } else {
+      agingBanner.classList.add('hidden');
+    }
+  }
+
   const todayDmy = isoToDmy(getTodayIso());
   const list = (appData.inventory || []).filter(item => {
     if (stFilter === 'NEW_TODAY') {
       if (item.status !== 'IN_STOCK' || !isSameDayImport(item.importDate, todayDmy)) return false;
+    } else if (stFilter === 'AGING') {
+      if (item.status !== 'IN_STOCK' || getStockAgeDays(item.importDate) <= 15) return false;
     } else if (stFilter === 'CONSIGNED') {
       if (item.status !== 'IN_STOCK' || !item.consigned) return false;
     } else if (stFilter === 'INCOMPLETE') {
@@ -4162,6 +4324,13 @@ function renderInventory() {
                 ? `<span class="mono-num px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-100 text-[9px] font-bold">📅 Nhập: ${escapeHtml(item.importDate)}</span>`
                 : `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 text-[9px] font-semibold">📅 Chưa ghi ngày nhập</span>`}
               ${isSameDayImport(item.importDate, todayDmy) ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-extrabold">🆕 MỚI</span>' : ''}
+              ${(() => {
+                if (item.status !== 'IN_STOCK' || !item.importDate) return '';
+                const age = getStockAgeDays(item.importDate);
+                if (age > 30) return `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-300 text-[9px] font-extrabold animate-pulse">🔥 Tồn ${age} ngày</span>`;
+                if (age > 15) return `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 text-[9px] font-extrabold">⏰ Tồn ${age} ngày</span>`;
+                return '';
+              })()}
             </div>
           </div>
           <div class="text-right shrink-0 space-y-1.5">
@@ -4697,6 +4866,18 @@ function saveTransaction(e) {
         stItem.status = 'SOLD';
         stItem.soldDate = date;
         stItem.soldPrice = amount;
+        if (stItem.consigned && Number(stItem.cost || 0) > 0 && !editId) {
+          if (!Array.isArray(appData.partnerDebts)) appData.partnerDebts = [];
+          appData.partnerDebts.unshift({
+            id: 'pd_' + Date.now(),
+            partner: stItem.source || 'Đối tác ký gửi',
+            type: 'CONSIGN_SOLD',
+            amount: Number(stItem.cost || 0),
+            date,
+            stockId: stItem.id,
+            note: `Đã bán máy ký gửi: ${stItem.name} (IMEI ${String(stItem.imei || '').slice(-6)})`
+          });
+        }
       } else if (type === 'COD') {
         stItem.status = 'COD_PENDING';
       } else if (type === 'POS') {
@@ -6537,6 +6718,397 @@ function openInventoryFromViewerPopup() {
   if (statusEl) statusEl.value = 'IN_STOCK';
   if (searchEl) searchEl.value = targetDate || '';
   switchTab('inventory');
+}
+
+
+// ==================== TÍNH NĂNG 1: QUẢN LÝ & KẾT CHUYỂN ĐA THÁNG ====================
+const MONTHS_INDEX_KEY = 'NGON_PHONE_MONTHS_LIST';
+
+function formatMonthKeyLabel(mKey) {
+  const m = String(mKey || 't12_2026').match(/^t(\d{2})_(\d{4})$/);
+  return m ? `T${m[1]}/${m[2]}` : mKey;
+}
+
+function getKnownMonthsList() {
+  let list = ['t12_2026'];
+  try {
+    const saved = JSON.parse(localStorage.getItem(MONTHS_INDEX_KEY) || '[]');
+    if (Array.isArray(saved)) saved.forEach(k => { if (/^t\d{2}_\d{4}$/.test(k) && !list.includes(k)) list.push(k); });
+  } catch (e) {}
+  if (!list.includes(activeMonthKey)) list.push(activeMonthKey);
+  return list.sort((a, b) => {
+    const ma = a.match(/^t(\d{2})_(\d{4})$/), mb = b.match(/^t(\d{2})_(\d{4})$/);
+    if (!ma || !mb) return 0;
+    return (Number(mb[2]) * 100 + Number(mb[1])) - (Number(ma[2]) * 100 + Number(ma[1]));
+  });
+}
+
+function saveKnownMonthsList(list) {
+  try { localStorage.setItem(MONTHS_INDEX_KEY, JSON.stringify(list)); } catch (e) {}
+  if (firestoreDb && currentRole === 'admin') {
+    firestoreDb.collection('ngon_phone').doc('months_index').set({ months: list, updatedAt: Date.now() }).catch(() => {});
+  }
+}
+
+function updateMonthPillLabels() {
+  const lbl = formatMonthKeyLabel(activeMonthKey);
+  document.querySelectorAll('.month-pill-label').forEach(el => {
+    if (el.tagName === 'BUTTON') el.textContent = lbl + ' ▾';
+    else el.textContent = lbl;
+  });
+}
+
+async function openMonthManagerModal() {
+  triggerHaptic(10);
+  const inp = document.getElementById('newMonthInput');
+  if (inp) {
+    const m = activeMonthKey.match(/^t(\d{2})_(\d{4})$/);
+    if (m) {
+      let nm = Number(m[1]) + 1, ny = Number(m[2]);
+      if (nm > 12) { nm = 1; ny += 1; }
+      inp.value = `${ny}-${String(nm).padStart(2, '0')}`;
+    }
+  }
+  if (firestoreDb) {
+    try {
+      const snap = await firestoreDb.collection('ngon_phone').doc('months_index').get();
+      if (snap.exists && Array.isArray(snap.data()?.months)) {
+        const merged = Array.from(new Set([...getKnownMonthsList(), ...snap.data().months]));
+        try { localStorage.setItem(MONTHS_INDEX_KEY, JSON.stringify(merged)); } catch (e) {}
+      }
+    } catch (e) {}
+  }
+  renderMonthList();
+  openAnimatedModal('monthManagerModal');
+}
+
+function closeMonthManagerModal() {
+  closeAnimatedModal('monthManagerModal');
+}
+
+function renderMonthList() {
+  const el = document.getElementById('monthListContainer');
+  if (!el) return;
+  const list = getKnownMonthsList();
+  el.innerHTML = list.map(k => {
+    const active = k === activeMonthKey;
+    return `
+      <div onclick="switchToMonth('${k}')" class="tap-bounce cursor-pointer p-3 rounded-2xl bg-white border ${active ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200'} flex items-center justify-between">
+        <div>
+          <div class="mono-num text-xs font-extrabold text-slate-900">Sổ ${formatMonthKeyLabel(k)}</div>
+          <div class="text-[10px] text-slate-400">Firestore: ngon_phone/${k}</div>
+        </div>
+        ${active ? '<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">Đang mở</span>' : '<span class="text-[11px] font-bold text-indigo-600">Chuyển →</span>'}
+      </div>
+    `;
+  }).join('');
+}
+
+function switchToMonth(mKey) {
+  if (mKey === activeMonthKey) {
+    closeMonthManagerModal();
+    return;
+  }
+  activeMonthKey = mKey;
+  try { localStorage.setItem(ACTIVE_MONTH_STORAGE_KEY, mKey); } catch (e) {}
+  lastAppliedVersion = 0;
+
+  if (firestoreDb) {
+    firestoreDocRef = firestoreDb.collection('ngon_phone').doc(activeMonthKey);
+  }
+  try {
+    const cached = localStorage.getItem(getCurrentStorageKey(mKey));
+    if (cached) {
+      appData = normalizeAppData(JSON.parse(cached));
+    }
+  } catch (e) {}
+
+  closeMonthManagerModal();
+  updateMonthPillLabels();
+  renderAll();
+  startFirestoreListener();
+  showToast(`📅 Đã chuyển sang sổ ${formatMonthKeyLabel(mKey)}`);
+}
+
+function createAndCarryOverMonth(e) {
+  if (e) e.preventDefault();
+  if (currentRole !== 'admin') return;
+  const val = (document.getElementById('newMonthInput')?.value || '').trim();
+  const match = val.match(/^(\d{4})-(\d{2})$/);
+  if (!match) return;
+  const yy = match[1], mm = match[2];
+  const newKey = `t${mm}_${yy}`;
+  if (getKnownMonthsList().includes(newKey)) {
+    showToast(`⚠️ Tháng ${mm}/${yy} đã tồn tại, đang chuyển sang...`);
+    switchToMonth(newKey);
+    return;
+  }
+
+  const carryCash = document.getElementById('coCarryCash')?.checked;
+  const carryStock = document.getElementById('coCarryStock')?.checked;
+  const carryPending = document.getElementById('coCarryPending')?.checked;
+  const carryDebts = document.getElementById('coCarryDebts')?.checked;
+
+  const m = getGlobalMetrics();
+  const firstDay = `01/${mm}`;
+  const newData = {
+    updatedAt: Date.now(),
+    updatedBy: clientSessionId,
+    currentDate: firstDay,
+    dates: [firstDay],
+    openingBalances: { [firstDay]: carryCash ? m.realCash : 0 },
+    transactions: carryPending ? [...m.codTxs, ...m.posTxs].map(t => ({ ...t })) : [],
+    inventory: carryStock ? m.inStockItems.map(i => ({ ...i })) : [],
+    auditLogs: [{ time: formatLoginTimestamp().slice(0, 11), actor: 'ADMIN', action: `Khởi tạo & kết chuyển từ ${formatMonthKeyLabel(activeMonthKey)}` }],
+    stockNotifications: [],
+    partnerDebts: carryDebts ? [...(appData.partnerDebts || [])] : [],
+    warrantyRecords: carryDebts ? [...(appData.warrantyRecords || [])] : []
+  };
+
+  const updatedList = Array.from(new Set([...getKnownMonthsList(), newKey]));
+  saveKnownMonthsList(updatedList);
+
+  activeMonthKey = newKey;
+  try {
+    localStorage.setItem(ACTIVE_MONTH_STORAGE_KEY, newKey);
+    localStorage.setItem(getCurrentStorageKey(newKey), JSON.stringify(newData));
+  } catch (err) {}
+
+  appData = normalizeAppData(newData);
+  lastAppliedVersion = 0;
+  if (firestoreDb) {
+    firestoreDocRef = firestoreDb.collection('ngon_phone').doc(newKey);
+  }
+  closeMonthManagerModal();
+  updateMonthPillLabels();
+  renderAll();
+  saveAppData(`✓ Đã tạo & kết chuyển sổ ${mm}/${yy}!`, `Tạo tháng ${mm}/${yy} từ ${formatMonthKeyLabel(newKey)}`);
+  startFirestoreListener();
+}
+
+// ==================== TÍNH NĂNG 2: CÔNG NỢ ĐỐI TÁC & MÁY KÝ GỬI ====================
+function openPartnerDebtModal() {
+  triggerHaptic(10);
+  renderPartnerDebtModal();
+  openAnimatedModal('partnerDebtModal');
+}
+
+function closePartnerDebtModal() {
+  closeAnimatedModal('partnerDebtModal');
+}
+
+function addPartnerDebtEntry(e) {
+  if (e) e.preventDefault();
+  if (currentRole !== 'admin') return;
+  const partner = (document.getElementById('pdPartnerInput')?.value || '').trim();
+  const type = document.getElementById('pdTypeSelect')?.value || 'PAY';
+  const amount = parseMoneyString(document.getElementById('pdAmountInput')?.value || '0');
+  const note = (document.getElementById('pdNoteInput')?.value || '').trim();
+  if (!partner || amount <= 0) return;
+
+  if (!Array.isArray(appData.partnerDebts)) appData.partnerDebts = [];
+  appData.partnerDebts.unshift({
+    id: 'pd_' + Date.now(),
+    partner, type, amount,
+    date: appData.currentDate || isoToDmy(getTodayIso()).slice(0, 5),
+    note: note || (type === 'PAY' ? 'Chuyển khoản trả đối tác' : 'Ghi nhận công nợ')
+  });
+
+  document.getElementById('pdAmountInput').value = '';
+  document.getElementById('pdNoteInput').value = '';
+  renderPartnerDebtModal();
+  saveAppData(`✓ Đã lưu sổ công nợ ${partner}`, `${type === 'PAY' ? 'Trả ĐT' : 'Nợ ĐT'} ${partner}: ${formatVND(amount)}`);
+}
+
+function deletePartnerDebtEntry(id) {
+  if (currentRole !== 'admin') return;
+  appData.partnerDebts = (appData.partnerDebts || []).filter(d => d.id !== id);
+  renderPartnerDebtModal();
+  saveAppData('✓ Đã xóa dòng công nợ', 'Xóa dòng sổ công nợ đối tác');
+}
+
+function renderPartnerDebtModal() {
+  const sumEl = document.getElementById('partnerDebtSummaryBox');
+  const histEl = document.getElementById('partnerDebtHistoryBox');
+  if (!sumEl || !histEl) return;
+
+  const debts = Array.isArray(appData.partnerDebts) ? appData.partnerDebts : [];
+  const consignedStock = (appData.inventory || []).filter(i => i.consigned && i.status === 'IN_STOCK');
+
+  const pMap = {};
+  const ensureP = (name) => {
+    const k = (name || 'Khác').trim();
+    if (!pMap[k]) pMap[k] = { name: k, owed: 0, paid: 0, consignedCount: 0 };
+    return pMap[k];
+  };
+
+  consignedStock.forEach(it => { ensureP(it.source).consignedCount += 1; });
+  debts.forEach(d => {
+    const p = ensureP(d.partner);
+    if (d.type === 'PAY') p.paid += Number(d.amount || 0);
+    else p.owed += Number(d.amount || 0);
+  });
+
+  const partners = Object.values(pMap);
+  sumEl.innerHTML = partners.length
+    ? `<div class="text-[11px] font-extrabold uppercase text-slate-600 px-0.5">Tổng hợp theo đối tác</div>` +
+      partners.map(p => {
+        const net = p.owed - p.paid;
+        return `
+          <div class="p-3 rounded-2xl bg-white border border-slate-200 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="font-extrabold text-slate-900">${escapeHtml(p.name)}</div>
+              <div class="text-[10px] text-slate-500">Đang ký gửi: <b>${p.consignedCount} máy</b> • Đã trả: ${formatShortM(p.paid)}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[9px] text-slate-400 font-bold">${net > 0 ? 'Còn phải trả' : 'Dư / Đã hết nợ'}</div>
+              <div class="sensitive-num mono-num text-xs font-extrabold ${net > 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatVND(net)}</div>
+            </div>
+          </div>
+        `;
+      }).join('')
+    : `<div class="p-4 rounded-2xl bg-white border border-slate-200 text-center text-xs text-slate-400">Chưa có công nợ hay máy ký gửi nào.</div>`;
+
+  histEl.innerHTML = debts.length
+    ? `<div class="text-[11px] font-extrabold uppercase text-slate-600 px-0.5 pt-1">Lịch sử giao dịch công nợ</div>` +
+      debts.map(d => {
+        const isPay = d.type === 'PAY';
+        const badge = isPay
+          ? '<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[9px] font-extrabold">ĐÃ TRẢ</span>'
+          : (d.type === 'CONSIGN_SOLD'
+            ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[9px] font-extrabold">BÁN KÝ GỬI</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 text-[9px] font-extrabold">GHI NỢ</span>');
+        return `
+          <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">${badge}<b class="text-slate-900 truncate">${escapeHtml(d.partner)}</b><span class="text-[10px] text-slate-400">${escapeHtml(d.date || '')}</span></div>
+              <div class="text-[10px] text-slate-500 truncate mt-0.5">${escapeHtml(d.note || '')}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="sensitive-num mono-num text-xs font-extrabold ${isPay ? 'text-emerald-600' : 'text-rose-600'}">${isPay ? '-' : '+'}${formatShortM(d.amount)}</span>
+              ${currentRole === 'admin' ? `<button type="button" onclick="deletePartnerDebtEntry('${d.id}')" class="tap-bounce w-6 h-6 rounded-lg bg-slate-100 text-slate-500 text-[10px] font-bold">✕</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('')
+    : '';
+}
+
+// ==================== TÍNH NĂNG 3: BẢO HÀNH & TRA CỨU LỊCH SỬ KHÁCH ====================
+function parseWarrantyDays(wStr) {
+  const s = String(wStr || '').toLowerCase();
+  const mMonth = s.match(/(\d+)\s*tháng/);
+  if (mMonth) return Number(mMonth[1]) * 30;
+  const mDay = s.match(/(\d+)\s*ngày/);
+  if (mDay) return Number(mDay[1]);
+  return 5;
+}
+
+function getWarrantyStatus(dateDmy, wStr) {
+  if (!dateDmy) return { active: true, label: 'Không rõ ngày' };
+  const iso = dmyToIso(dateDmy);
+  const start = new Date(iso + 'T00:00:00');
+  if (isNaN(start.getTime())) return { active: true, label: 'Không rõ ngày' };
+  const days = parseWarrantyDays(wStr);
+  const end = new Date(start.getTime() + days * 86400000);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const remain = Math.ceil((end.getTime() - today.getTime()) / 86400000);
+  if (remain >= 0) return { active: true, label: `Còn ${remain} ngày BH` };
+  return { active: false, label: `Hết hạn ${Math.abs(remain)} ngày` };
+}
+
+function saveWarrantyFromReceipt() {
+  if (currentRole !== 'admin') return;
+  const customer = (document.getElementById('rcpCustInput')?.value || '').trim();
+  const date = (document.getElementById('rcpDateInput')?.value || '').trim() || isoToDmy(getTodayIso());
+  const item = (document.getElementById('rcpItemInput')?.value || '').trim();
+  const imei = (document.getElementById('rcpImeiInput')?.value || '').trim();
+  const amount = parseMoneyString(document.getElementById('rcpAmountInput')?.value || '0');
+  const warranty = document.getElementById('rcpWarrantySelect')?.value || 'Bao test 05 ngày lỗi đổi trả';
+  const condition = (document.getElementById('rcpConditionInput')?.value || '').trim();
+
+  if (!item) { showToast('⚠️ Nhập tên máy trước khi lưu bảo hành!'); return; }
+  if (!Array.isArray(appData.warrantyRecords)) appData.warrantyRecords = [];
+  appData.warrantyRecords.unshift({
+    id: 'wr_' + Date.now(),
+    date, customer: customer || 'Khách lẻ', item, imei: imei || 'Theo máy',
+    amount, warranty, condition, createdAt: Date.now()
+  });
+  if (appData.warrantyRecords.length > 200) appData.warrantyRecords = appData.warrantyRecords.slice(0, 200);
+  saveAppData('🛡️ Đã lưu hồ sơ bảo hành khách!', `Lưu BH: ${item} - ${customer || 'Khách lẻ'} (${warranty})`);
+}
+
+function openWarrantyLookupModal() {
+  triggerHaptic(10);
+  renderWarrantyList();
+  openAnimatedModal('warrantyLookupModal');
+}
+
+function closeWarrantyLookupModal() {
+  closeAnimatedModal('warrantyLookupModal');
+}
+
+function deleteWarrantyRecord(id) {
+  if (currentRole !== 'admin') return;
+  appData.warrantyRecords = (appData.warrantyRecords || []).filter(w => w.id !== id);
+  renderWarrantyList();
+  saveAppData('✓ Đã xóa hồ sơ bảo hành', 'Xóa hồ sơ BH');
+}
+
+function renderWarrantyList() {
+  const el = document.getElementById('warrantyListContainer');
+  const cntEl = document.getElementById('wlCountLabel');
+  if (!el) return;
+  const q = normalizeVietnamese((document.getElementById('wlSearchInput')?.value || '').trim());
+  const all = Array.isArray(appData.warrantyRecords) ? appData.warrantyRecords : [];
+  const filtered = q ? all.filter(w =>
+    normalizeVietnamese(w.customer || '').includes(q) ||
+    normalizeVietnamese(w.item || '').includes(q) ||
+    normalizeVietnamese(w.imei || '').includes(q) ||
+    normalizeVietnamese(w.date || '').includes(q)
+  ) : all;
+
+  if (cntEl) cntEl.textContent = `${filtered.length} / ${all.length} hồ sơ bảo hành`;
+  if (!filtered.length) {
+    el.innerHTML = `<div class="p-6 rounded-2xl bg-white border border-slate-200 text-center text-xs text-slate-400">Chưa có hồ sơ bảo hành nào khớp. Khi lập <b>Phiếu Xuất Máy</b>, bấm nút <b>🛡️ Lưu BH</b> để lưu lại thông tin khách.</div>`;
+    return;
+  }
+
+  el.innerHTML = filtered.map(w => {
+    const st = getWarrantyStatus(w.date, w.warranty);
+    return `
+      <div class="p-3 rounded-2xl bg-white border ${st.active ? 'border-cyan-200' : 'border-slate-200'} space-y-1 text-xs">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-extrabold text-slate-900 truncate">${escapeHtml(w.item)}</div>
+            <div class="text-[11px] font-semibold text-slate-700">👤 ${escapeHtml(w.customer)}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 ${st.active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500'}">${st.label}</span>
+        </div>
+        <div class="mono-num text-[10px] text-slate-500">IMEI: <b>${escapeHtml(w.imei)}</b> • Mua ngày: <b>${escapeHtml(w.date)}</b></div>
+        <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-[10px]">
+          <span class="text-cyan-700 font-semibold">${escapeHtml(w.warranty)}</span>
+          <div class="flex items-center gap-1.5">
+            <span class="mono-num font-bold text-slate-800">${formatVND(w.amount)}</span>
+            ${currentRole === 'admin' ? `<button type="button" onclick="deleteWarrantyRecord('${w.id}')" class="tap-bounce px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-bold">✕</button>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ==================== TÍNH NĂNG 4: TÍNH TUỔI HÀNG TỒN KHO ====================
+function getStockAgeDays(importDate) {
+  if (!importDate) return 0;
+  const iso = dmyToIso(importDate);
+  const start = new Date(iso + 'T00:00:00');
+  if (isNaN(start.getTime())) return 0;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const diff = Math.floor((today.getTime() - start.getTime()) / 86400000);
+  return Math.max(0, diff);
 }
 
 if (currentRole === 'admin' || currentRole === 'viewer') {
