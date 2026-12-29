@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#E11D48" />
-  <title>NGON PHONE — Hệ Thống Quản Lý Cửa Hàng (Pro Max UI v10.0)</title>
+  <title>NGON PHONE — Hệ Thống Quản Lý Cửa Hàng (Pro Max UI v11.0)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -498,6 +498,251 @@
         background: #FFF; padding: 20px;
       }
     }
+
+    /* ==================== PRO MAX UI v11.0 VISUAL POLISH ==================== */
+    .phone-viewport-wrapper {
+      background:
+        radial-gradient(circle at 18% 12%, rgba(225, 29, 72, 0.10) 0%, transparent 38%),
+        radial-gradient(circle at 82% 88%, rgba(234, 88, 12, 0.08) 0%, transparent 40%),
+        linear-gradient(180deg, #F1F5F9 0%, #E2E8F0 55%, #CBD5E1 100%);
+    }
+    html.dark-theme .phone-viewport-wrapper {
+      background:
+        radial-gradient(circle at 20% 10%, rgba(225, 29, 72, 0.18) 0%, transparent 40%),
+        radial-gradient(circle at 80% 90%, rgba(79, 70, 229, 0.14) 0%, transparent 42%),
+        #020617;
+    }
+
+    .mobile-app-shell {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 241, 242, 0.55) 0%, rgba(248, 250, 252, 0) 32%),
+        var(--bg-app);
+      box-shadow:
+        0 30px 70px -18px rgba(15, 23, 42, 0.24),
+        0 12px 28px -10px rgba(225, 29, 72, 0.10),
+        0 0 0 1px rgba(148, 163, 184, 0.30);
+    }
+    html.dark-theme .mobile-app-shell {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(225, 29, 72, 0.10) 0%, rgba(9, 13, 22, 0) 34%),
+        var(--bg-app);
+      border-color: #1E293B;
+      box-shadow: 0 32px 80px -12px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(51, 65, 85, 0.45);
+    }
+
+    /* Elevated Glass Header */
+    .glass-header {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.75);
+      padding-top: 10px;
+      padding-bottom: 10px;
+    }
+    .glass-header.scrolled {
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
+    }
+    .header-tool-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 11px;
+      background: rgba(241, 245, 249, 0.9);
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: transform 0.16s var(--spring-ease), background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .header-tool-btn:hover {
+      background: #E2E8F0;
+      border-color: #CBD5E1;
+    }
+    html.dark-theme .header-tool-btn {
+      background: rgba(30, 41, 59, 0.85);
+      border-color: rgba(51, 65, 85, 0.9);
+      color: #F8FAFC;
+    }
+    html.dark-theme .header-tool-btn:hover {
+      background: #334155;
+    }
+
+    /* Refined Cards */
+    .card-light {
+      border-radius: 22px;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow:
+        0 6px 22px -6px rgba(15, 23, 42, 0.06),
+        0 2px 6px -1px rgba(15, 23, 42, 0.03),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    html.dark-theme .card-light {
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.98) 0%, rgba(11, 17, 32, 0.98) 100%);
+      border-color: rgba(51, 65, 85, 0.65);
+      box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    /* Upgraded Carbon-Red Flagship Hero Card */
+    .carbon-hero-card {
+      border-radius: 26px;
+      background:
+        radial-gradient(circle at 96% 4%, rgba(244, 63, 94, 0.36) 0%, transparent 46%),
+        radial-gradient(circle at 8% 96%, rgba(234, 88, 12, 0.22) 0%, transparent 44%),
+        linear-gradient(145deg, #1E293B 0%, #0F172A 46%, #070B14 100%);
+      border: 1px solid rgba(251, 113, 133, 0.42);
+      box-shadow:
+        0 20px 42px -12px rgba(225, 29, 72, 0.36),
+        0 8px 20px -6px rgba(15, 23, 42, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    #heroRealCash {
+      letter-spacing: -0.03em;
+      text-shadow: 0 2px 18px rgba(255, 255, 255, 0.14);
+    }
+
+    /* Richer Brand Gradient */
+    .brand-gradient {
+      background: linear-gradient(135deg, #F43F5E 0%, #E11D48 48%, #EA580C 100%);
+      box-shadow: 0 8px 20px -6px rgba(225, 29, 72, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    /* Refined Bottom Nav Bar */
+    .bottom-nav-bar {
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border-top: 1px solid rgba(226, 232, 240, 0.8);
+      box-shadow: 0 -8px 28px -12px rgba(15, 23, 42, 0.08);
+      padding-top: 7px;
+    }
+    .nav-item {
+      position: relative;
+      transition: color 0.22s ease, transform 0.18s var(--spring-ease);
+    }
+    .nav-item.text-rose-600 span:first-child {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 228, 230, 0.95) 0%, rgba(254, 205, 211, 0.65) 100%);
+      box-shadow: 0 2px 8px -2px rgba(225, 29, 72, 0.22);
+      transform: translateY(-1px);
+      transition: all 0.25s var(--spring-ease);
+    }
+    html.dark-theme .nav-item.text-rose-600 span:first-child {
+      background: rgba(225, 29, 72, 0.22);
+      box-shadow: 0 2px 10px -2px rgba(225, 29, 72, 0.45);
+    }
+    .nav-indicator::after {
+      width: 34px;
+      height: 3.5px;
+      box-shadow: 0 2px 8px rgba(225, 29, 72, 0.45);
+    }
+
+    /* Upgraded Floating Action Button */
+    .fab-quick-add {
+      width: 52px;
+      height: 52px;
+      border-radius: 19px;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      background: linear-gradient(135deg, #F43F5E 0%, #E11D48 52%, #EA580C 100%);
+      box-shadow:
+        0 14px 28px -6px rgba(225, 29, 72, 0.58),
+        0 4px 10px -2px rgba(15, 23, 42, 0.18),
+        0 0 0 3px rgba(255, 255, 255, 0.92);
+    }
+    .fab-quick-add:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow:
+        0 18px 34px -6px rgba(225, 29, 72, 0.64),
+        0 0 0 3px rgba(255, 255, 255, 0.98);
+    }
+
+    /* Polished Modals & Toast */
+    .modal-sheet {
+      box-shadow: 0 28px 64px -16px rgba(15, 23, 42, 0.34), 0 0 0 1px rgba(255, 255, 255, 0.6);
+    }
+    #liveToast {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 14px 32px -6px rgba(15, 23, 42, 0.36);
+      letter-spacing: 0.01em;
+    }
+
+    /* Smooth Dark Theme Tinted Surfaces */
+    html.dark-theme .bg-white {
+      background-color: #111827 !important;
+    }
+    html.dark-theme .bg-rose-50,
+    html.dark-theme .bg-rose-50\/60,
+    html.dark-theme .bg-rose-50\/50,
+    html.dark-theme .bg-rose-50\/30 {
+      background-color: rgba(225, 29, 72, 0.14) !important;
+      border-color: rgba(244, 63, 94, 0.32) !important;
+    }
+    html.dark-theme .bg-emerald-50,
+    html.dark-theme .bg-emerald-50\/70 {
+      background-color: rgba(16, 185, 129, 0.14) !important;
+      border-color: rgba(52, 211, 153, 0.32) !important;
+    }
+    html.dark-theme .bg-indigo-50,
+    html.dark-theme .bg-indigo-50\/70 {
+      background-color: rgba(99, 102, 241, 0.15) !important;
+      border-color: rgba(129, 140, 248, 0.32) !important;
+    }
+    html.dark-theme .bg-amber-50,
+    html.dark-theme .bg-amber-50\/70,
+    html.dark-theme .bg-amber-50\/80 {
+      background-color: rgba(245, 158, 11, 0.14) !important;
+      border-color: rgba(251, 191, 36, 0.32) !important;
+    }
+    html.dark-theme .bg-blue-50,
+    html.dark-theme .bg-blue-50\/70,
+    html.dark-theme .bg-blue-50\/30 {
+      background-color: rgba(59, 130, 246, 0.14) !important;
+      border-color: rgba(96, 165, 250, 0.32) !important;
+    }
+    html.dark-theme .border-slate-200,
+    html.dark-theme .border-slate-100 {
+      border-color: rgba(51, 65, 85, 0.72) !important;
+    }
+    html.dark-theme #newStockAlertBanner {
+      background: linear-gradient(90deg, rgba(225, 29, 72, 0.18) 0%, rgba(245, 158, 11, 0.12) 55%, rgba(17, 24, 39, 0.95) 100%) !important;
+      border-color: rgba(244, 63, 94, 0.4) !important;
+    }
+    html.dark-theme .swipe-actions-bg {
+      background: linear-gradient(90deg, #0F172A 25%, rgba(225, 29, 72, 0.22) 100%);
+    }
+    html.dark-theme .text-slate-500 { color: #94A3B8 !important; }
+    html.dark-theme .text-slate-400 { color: #64748B !important; }
+
+    /* Polished Receipt Paper Preview keeps clean white background even in Dark Mode */
+    html.dark-theme #receiptPrintArea {
+      background-color: #FFFFFF !important;
+      color: #0F172A !important;
+    }
+    html.dark-theme #receiptPrintArea .text-slate-900 { color: #0F172A !important; }
+    html.dark-theme #receiptPrintArea .text-slate-700 { color: #334155 !important; }
+    html.dark-theme #receiptPrintArea .text-slate-600 { color: #475569 !important; }
+    html.dark-theme #receiptPrintArea .text-slate-500 { color: #64748B !important; }
+    html.dark-theme #receiptPrintArea .bg-slate-50 { background-color: #F8FAFC !important; border-color: #E2E8F0 !important; }
+
+    /* Refined Login Card */
+    #loginScreen .modal-sheet {
+      border-radius: 30px;
+      background: radial-gradient(circle at 50% 0%, rgba(255, 241, 242, 0.85) 0%, #FFFFFF 45%);
+      border: 1px solid rgba(254, 205, 211, 0.85);
+      box-shadow: 0 32px 72px -18px rgba(15, 23, 42, 0.34), 0 12px 30px -10px rgba(225, 29, 72, 0.20);
+    }
+    html.dark-theme #loginScreen .modal-sheet {
+      background: radial-gradient(circle at 50% 0%, rgba(225, 29, 72, 0.20) 0%, #0F172A 48%) !important;
+      border-color: rgba(244, 63, 94, 0.35) !important;
+    }
+
+    /* Micro interaction for section chips */
+    .stagger-card:active {
+      transform: scale(0.99);
+    }
   </style>
 </head>
 <body>
@@ -556,28 +801,32 @@
               <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping"></span>Kết nối...
             </span>
           </div>
-          <div id="lastUpdatedSubtitle" class="text-[11px] text-slate-500 font-medium mt-0.5">Firestore Live v10 • Pro Max</div>
+          <div id="lastUpdatedSubtitle" class="text-[11px] text-slate-500 font-medium mt-0.5">Firestore Live v11 • Pro Max</div>
         </div>
       </div>
 
-      <div class="flex items-center gap-1">
-        <button type="button" id="privacyToggleBtn" onclick="togglePrivacyMode()" title="Ẩn/Hiện số quỹ & giá vốn khi đưa khách xem" class="tap-bounce w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold">
+      <div class="flex items-center gap-1 shrink-0">
+        <button type="button" id="notifBellBtn" onclick="openNewStockNotifModal()" title="Thông báo hàng mới về kho" class="tap-bounce header-tool-btn relative text-slate-700 flex items-center justify-center text-[13px] font-bold">
+          <span>🔔</span>
+          <span id="notifUnreadBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-0.5 rounded-full bg-rose-600 text-white text-[9px] font-extrabold flex items-center justify-center border-2 border-white shadow-xs">0</span>
+        </button>
+        <button type="button" id="privacyToggleBtn" onclick="togglePrivacyMode()" title="Ẩn/Hiện số quỹ & giá vốn khi đưa khách xem" class="tap-bounce header-tool-btn text-slate-700 flex items-center justify-center text-xs font-bold">
           👁️
         </button>
-        <button type="button" id="soundToggleBtn" onclick="toggleSoundFx()" title="Bật/Tắt âm báo giao dịch" class="tap-bounce w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold">
-          🔔
+        <button type="button" id="soundToggleBtn" onclick="toggleSoundFx()" title="Bật/Tắt âm báo giao dịch" class="tap-bounce header-tool-btn text-slate-700 flex items-center justify-center text-xs font-bold">
+          🔊
         </button>
-        <button type="button" id="themeToggleBtn" onclick="toggleDarkMode()" title="Đổi giao diện Sáng / Tối" class="tap-bounce w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold">
+        <button type="button" id="themeToggleBtn" onclick="toggleDarkMode()" title="Đổi giao diện Sáng / Tối" class="tap-bounce header-tool-btn text-slate-700 flex items-center justify-center text-xs font-bold">
           🌙
         </button>
-        <button type="button" onclick="openAuditLogModal()" title="Nhật ký thao tác" class="tap-bounce w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold">
+        <button type="button" onclick="openAuditLogModal()" title="Nhật ký thao tác" class="tap-bounce header-tool-btn text-slate-700 flex items-center justify-center text-xs font-bold">
           🕒
         </button>
-        <button type="button" onclick="openAiModal()" class="tap-bounce px-2.5 py-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-xs font-bold shadow-sm shadow-indigo-500/25 flex items-center gap-1">
+        <button type="button" onclick="openAiModal()" class="tap-bounce h-[30px] px-2.5 rounded-[11px] bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 text-white text-[11px] font-extrabold shadow-md shadow-indigo-500/30 flex items-center gap-1 border border-white/25">
           <span>✨</span>
           <span>AI</span>
         </button>
-        <button type="button" onclick="logoutApp()" title="Đổi tài khoản" class="tap-bounce w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold">
+        <button type="button" onclick="logoutApp()" title="Đổi tài khoản" class="tap-bounce header-tool-btn text-slate-600 flex items-center justify-center text-xs font-extrabold">
           ⇄
         </button>
       </div>
@@ -599,6 +848,17 @@
 
       <!-- ==================== TAB 1: TỔNG QUAN ==================== -->
       <section id="tab-overview" class="space-y-4">
+        <div id="newStockAlertBanner" onclick="openNewStockNotifModal()" class="hidden tap-bounce cursor-pointer px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-rose-50 via-amber-50 to-white border border-rose-200 shadow-xs flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-7 h-7 rounded-xl bg-rose-600 text-white flex items-center justify-center text-xs font-extrabold shrink-0 animate-pulse">🆕</span>
+            <div class="min-w-0">
+              <div id="newStockAlertTitle" class="text-xs font-extrabold text-rose-700 truncate">Có hàng mới về kho!</div>
+              <div id="newStockAlertSub" class="text-[10px] text-slate-600 truncate">Bấm để xem chi tiết ngày nhập</div>
+            </div>
+          </div>
+          <span class="px-2 py-1 rounded-xl bg-rose-600 text-white text-[10px] font-extrabold shrink-0">Xem →</span>
+        </div>
+
         <div class="carbon-hero-card rounded-3xl p-4">
           <div class="flex items-start justify-between gap-2 relative z-10">
             <div>
@@ -629,10 +889,11 @@
               <span class="text-slate-300">Ngày <b id="briefDate" class="text-white">--/--</b>:</span>
               <span class="ml-1 font-bold text-rose-200" id="briefSoldCount">0 đơn</span>
             </div>
-            <div class="font-extrabold">
+            <button type="button" onclick="openMonthlyProfitModal()" class="tap-bounce font-extrabold text-right">
               <span class="text-slate-300 font-semibold">Lãi gộp ngày:</span>
               <span id="briefDayProfit" class="sensitive-num text-emerald-400">+0 ₫</span>
-            </div>
+              <span class="text-[10px] text-amber-300 ml-0.5">↗</span>
+            </button>
           </div>
 
           <div class="grid grid-cols-3 gap-2 mt-2.5 pt-2.5 border-t border-white/15 relative z-10">
@@ -749,9 +1010,14 @@
         </div>
 
         <div class="card-light p-4">
-          <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Phân Bổ Nguồn Khách Tháng 12</h3>
-            <span id="totalProfitBadge" class="sensitive-num px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200">Lãi gộp: 0 ₫</span>
+            <div class="flex items-center gap-1.5">
+              <span id="totalProfitBadge" class="sensitive-num px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200">Lãi gộp: 0 ₫</span>
+              <button type="button" onclick="openMonthlyProfitModal()" class="tap-bounce px-2 py-0.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-extrabold shadow-xs">
+                📈 Lãi tháng
+              </button>
+            </div>
           </div>
           <div class="grid grid-cols-2 gap-2.5" id="staffAttributionGrid"></div>
         </div>
@@ -857,7 +1123,7 @@
 
           <div class="flex gap-1.5">
             <div class="relative flex-1 min-w-0">
-              <input id="invSearchInput" type="text" oninput="renderInventory()" placeholder="Tìm máy, 6 số cuối IMEI, nguồn..."
+              <input id="invSearchInput" type="text" oninput="renderInventory()" placeholder="Tìm máy, IMEI, nguồn, ngày nhập..."
                 class="w-full pl-3 pr-8 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium focus:outline-none focus:border-rose-500" />
               <button type="button" onclick="openImeiScanner('search')" title="Quét mã vạch IMEI" class="tap-bounce absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-700 flex items-center justify-center text-xs">
                 📷
@@ -865,6 +1131,7 @@
             </div>
             <select id="invStatusFilter" onchange="renderInventory()" class="px-2 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700">
               <option value="IN_STOCK">Còn kho</option>
+              <option value="NEW_TODAY">Mới nhập hôm nay</option>
               <option value="CONSIGNED">Máy ký gửi</option>
               <option value="INCOMPLETE">Thiếu IMEI/Vốn</option>
               <option value="SOLD">Đã bán</option>
@@ -906,6 +1173,21 @@
 
       <!-- ==================== TAB 5: THUẾ & EXCEL ==================== -->
       <section id="tab-tools" class="space-y-3 hidden">
+        <div class="card-light p-4 space-y-3 border-indigo-200 bg-gradient-to-br from-indigo-50/70 to-white">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-indigo-100 border border-indigo-200 text-indigo-700 flex items-center justify-center text-xl font-bold">
+              📈
+            </div>
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Chế Độ Tính Lãi Trong Tháng</h3>
+              <p class="text-[11px] text-slate-500">Admin & User đều xem được doanh thu, giá vốn, lãi gộp & lãi ròng theo tháng</p>
+            </div>
+          </div>
+          <button type="button" onclick="openMonthlyProfitModal()" class="tap-bounce w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-md shadow-indigo-600/20">
+            📈 Mở Bảng Tính Lãi Trong Tháng
+          </button>
+        </div>
+
         <div class="card-light p-4 space-y-3">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center text-xl font-bold">
@@ -1171,19 +1453,24 @@
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Ngày nhập kho <span class="text-rose-600">*</span></label>
+              <input id="stImportDate" type="date" required class="mono-num w-full px-3 py-2 rounded-xl bg-rose-50/50 border border-rose-200 text-xs font-bold text-slate-900 focus:outline-none focus:border-rose-500" />
+            </div>
+            <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Nguồn máy / Đối tác</label>
               <input id="stSource" type="text" placeholder="VD: C Hà / Dũng / NghĩaBD" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" />
             </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Tình trạng / Ghi chú</label>
-              <input id="stNote" type="text" placeholder="Fullbox 99%" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" />
-            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Tình trạng / Ghi chú</label>
+            <input id="stNote" type="text" placeholder="Fullbox 99%" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" />
           </div>
           <label class="flex items-center gap-2 p-2.5 rounded-xl bg-purple-50/70 border border-purple-200 cursor-pointer">
             <input id="stIsConsigned" type="checkbox" class="w-4 h-4 accent-purple-600 rounded" />
             <span class="text-xs font-bold text-purple-900">Máy ký gửi / Công nợ đối tác (tách khỏi vốn tự có)</span>
           </label>
-          <button type="submit" class="tap-bounce w-full py-2.5 rounded-xl brand-gradient text-white text-xs font-extrabold mt-2">Lưu Vào Kho IMEI</button>
+          <p id="stNotifyHint" class="text-[10px] text-rose-600 font-semibold text-center">🔔 Khi lưu máy mới, hệ thống tự động gửi thông báo hàng mới kèm ngày nhập cho User.</p>
+          <button type="submit" class="tap-bounce w-full py-2.5 rounded-xl brand-gradient text-white text-xs font-extrabold mt-1">Lưu Vào Kho IMEI</button>
         </form>
       </div>
     </div>
@@ -1332,6 +1619,83 @@
         <div id="auditLogList" class="flex-1 overflow-y-auto p-4 space-y-2 bg-slate-50"></div>
       </div>
     </div>
+    <!-- ==================== MODAL: THÔNG BÁO HÀNG MỚI VỀ KHO ==================== -->
+    <div id="newStockNotifModal" onclick="if(event.target===this) closeNewStockNotifModal()" class="modal-overlay fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs hidden flex items-end sm:items-center justify-center">
+      <div class="modal-sheet w-full max-w-[430px] h-[78dvh] bg-white rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="px-4 py-3.5 bg-gradient-to-r from-rose-600 to-orange-500 text-white flex items-center justify-between shrink-0">
+          <div>
+            <div class="font-extrabold text-sm">🔔 Thông Báo Hàng Mới Về Kho</div>
+            <div class="text-[11px] text-rose-100">Cập nhật theo ngày nhập • Đồng bộ realtime</div>
+          </div>
+          <button type="button" onclick="closeNewStockNotifModal()" class="tap-bounce w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+        <div class="px-3.5 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+          <div id="notifModalSummary" class="text-[11px] font-bold text-slate-600 truncate">0 cập nhật hàng mới</div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="closeNewStockNotifModal(); openViewerDailyPopup(true);" class="tap-bounce px-2 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-extrabold">
+              📢 Popup
+            </button>
+            <button type="button" onclick="markAllStockNotifsRead()" class="tap-bounce px-2 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">
+              ✓ Đã xem
+            </button>
+          </div>
+        </div>
+        <div id="newStockNotifList" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 bg-slate-50/70"></div>
+      </div>
+    </div>
+    <!-- ==================== MODAL: POP-UP THÔNG BÁO HÀNG MỚI & TÓM TẮT NGÀY CHO USER 0906611599 ==================== -->
+    <div id="viewerDailyPopupModal" onclick="if(event.target===this) dismissViewerDailyPopup()" class="modal-overlay fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+      <div class="modal-sheet w-full max-w-[400px] max-h-[88dvh] bg-white rounded-3xl flex flex-col shadow-2xl border border-rose-200 overflow-hidden">
+        <div class="px-4 py-3.5 bg-gradient-to-r from-rose-600 via-rose-500 to-orange-500 text-white flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center text-lg shrink-0">📢</div>
+            <div class="min-w-0">
+              <div id="vpTitle" class="font-extrabold text-sm leading-tight truncate">Cập Nhật Hàng Mới & Quỹ</div>
+              <div id="vpSubtitle" class="text-[11px] text-rose-100 truncate">Thông báo tự động cho tài khoản 0906611599</div>
+            </div>
+          </div>
+          <button type="button" onclick="dismissViewerDailyPopup()" class="tap-bounce w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-sm font-bold shrink-0">✕</button>
+        </div>
+
+        <div id="viewerDailyPopupBody" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/70"></div>
+
+        <div class="p-3 bg-white border-t border-slate-200 flex gap-2 shrink-0">
+          <button type="button" onclick="openInventoryFromViewerPopup()" class="tap-bounce flex-1 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold">
+            📱 Xem Kho IMEI
+          </button>
+          <button type="button" onclick="dismissViewerDailyPopup()" class="tap-bounce flex-1 py-2.5 rounded-xl brand-gradient text-white text-xs font-extrabold shadow-sm">
+            ✓ Đã hiểu, đóng lại
+          </button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ==================== MODAL: CHẾ ĐỘ TÍNH LÃI TRONG THÁNG (ADMIN & USER) ==================== -->
+    <div id="monthlyProfitModal" onclick="if(event.target===this) closeMonthlyProfitModal()" class="modal-overlay fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden flex items-end sm:items-center justify-center">
+      <div class="modal-sheet w-full max-w-[430px] h-[88dvh] bg-white rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="px-4 py-3.5 bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 text-white flex items-center justify-between shrink-0">
+          <div>
+            <div class="font-extrabold text-sm">📈 Tính Lãi Trong Tháng</div>
+            <div class="text-[11px] text-indigo-100">Chế độ xem minh bạch cho Admin & User</div>
+          </div>
+          <button type="button" onclick="closeMonthlyProfitModal()" class="tap-bounce w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+
+        <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-bold text-slate-600">Chọn tháng:</span>
+            <select id="mpMonthSelect" onchange="renderMonthlyProfitModal()" class="mono-num px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-900"></select>
+          </div>
+          <button type="button" onclick="copyMonthlyProfitZalo()" class="tap-bounce px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold shrink-0">
+            📤 Gửi Zalo
+          </button>
+        </div>
+
+        <div id="monthlyProfitBody" class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50/60"></div>
+      </div>
+    </div>
+
 
   </div>
 </div>
@@ -1493,7 +1857,7 @@ function toggleSoundFx() {
   isSoundEnabled = !isSoundEnabled;
   localStorage.setItem('NGON_PHONE_SOUND_FX', isSoundEnabled ? '1' : '0');
   const btn = document.getElementById('soundToggleBtn');
-  if (btn) btn.textContent = isSoundEnabled ? '🔔' : '🔕';
+  if (btn) btn.textContent = isSoundEnabled ? '🔊' : '🔇';
   if (isSoundEnabled) playSuccessChime();
   showToast(isSoundEnabled ? '🔔 Đã bật âm báo giao dịch' : '🔕 Đã tắt âm báo');
 }
@@ -1521,7 +1885,7 @@ function playSuccessChime() {
 (function initSoundBtnState() {
   window.addEventListener('DOMContentLoaded', () => {
     const btn = document.getElementById('soundToggleBtn');
-    if (btn) btn.textContent = isSoundEnabled ? '🔔' : '🔕';
+    if (btn) btn.textContent = isSoundEnabled ? '🔊' : '🔇';
   });
 })();
 
@@ -2774,7 +3138,8 @@ function normalizeAppData(raw) {
     openingBalances: raw.openingBalances || base.openingBalances,
     transactions: Array.isArray(raw.transactions) ? raw.transactions : [],
     inventory: Array.isArray(raw.inventory) ? raw.inventory : [],
-    auditLogs: Array.isArray(raw.auditLogs) ? raw.auditLogs : base.auditLogs
+    auditLogs: Array.isArray(raw.auditLogs) ? raw.auditLogs : base.auditLogs,
+    stockNotifications: Array.isArray(raw.stockNotifications) ? raw.stockNotifications : []
   };
 }
 
@@ -2805,7 +3170,7 @@ function appendAuditLog(actionText) {
 
 function closeAllModals() {
   closeImeiScanner();
-  ['aiModal', 'txModal', 'stockModal', 'addDateModal', 'receiptModal', 'auditLogModal', 'scannerModal'].forEach(id => {
+  ['aiModal', 'txModal', 'stockModal', 'addDateModal', 'receiptModal', 'auditLogModal', 'scannerModal', 'newStockNotifModal', 'monthlyProfitModal', 'viewerDailyPopupModal'].forEach(id => {
     const el = document.getElementById(id);
     if (el) {
       el.classList.remove('is-open');
@@ -2819,14 +3184,14 @@ function updateLastSyncSubtitle(ts) {
   const el = document.getElementById('lastUpdatedSubtitle');
   if (!el) return;
   if (!ts) {
-    el.textContent = 'Firestore Live v10 • Pro Max';
+    el.textContent = 'Firestore Live v11 • Pro Max';
     return;
   }
   const d = new Date(ts);
   const hh = String(d.getHours()).padStart(2, '0');
   const mm = String(d.getMinutes()).padStart(2, '0');
   const ss = String(d.getSeconds()).padStart(2, '0');
-  el.textContent = `Cập nhật ${hh}:${mm}:${ss} • Firestore v10`;
+  el.textContent = `Cập nhật ${hh}:${mm}:${ss} • Firestore v11`;
 }
 
 // ==================== ĐỒNG BỘ GHI LÊN CLOUD FIRESTORE ====================
@@ -2930,7 +3295,7 @@ function applyRemoteSnapshot(remoteData, notify = false) {
   }
 
   const prevSelectedDate = appData.currentDate;
-  const openModalId = ['txModal', 'stockModal', 'addDateModal', 'aiModal', 'receiptModal', 'auditLogModal']
+  const openModalId = ['txModal', 'stockModal', 'addDateModal', 'aiModal', 'receiptModal', 'auditLogModal', 'newStockNotifModal', 'monthlyProfitModal', 'viewerDailyPopupModal']
     .find(id => !document.getElementById(id)?.classList.contains('hidden'));
 
   appData = normalizeAppData(remoteData);
@@ -2952,7 +3317,18 @@ function applyRemoteSnapshot(remoteData, notify = false) {
   }
 
   if (notify && incomingSender !== clientSessionId) {
-    showToast('🔄 Dữ liệu vừa cập nhật realtime từ Admin!');
+    const newestNotif = (appData.stockNotifications || [])[0];
+    const lastSeen = getLastSeenStockNotifTs();
+    if (newestNotif && Number(newestNotif.createdAt || 0) > lastSeen && Number(newestNotif.createdAt || 0) > lastRemoteNotifToastTs) {
+      lastRemoteNotifToastTs = Number(newestNotif.createdAt || 0);
+      showToast(`🆕 Hàng mới về kho (${newestNotif.importDate}): ${newestNotif.name}!`);
+      playSuccessChime();
+    } else {
+      showToast('🔄 Dữ liệu vừa cập nhật realtime từ Admin!');
+    }
+    if (currentRole === 'viewer') {
+      maybeShowViewerDailyPopup(350);
+    }
   }
 }
 
@@ -3028,6 +3404,9 @@ function loginWithRole(role) {
   renderAll();
   if (!unsubscribeFirestore) {
     startFirestoreListener();
+  }
+  if (role === 'viewer') {
+    maybeShowViewerDailyPopup(450);
   }
 }
 
@@ -3589,6 +3968,16 @@ function renderAll() {
   renderInventory();
   renderCodPos();
   renderTaxTools(m);
+  renderNewStockNotifIndicators();
+  if (!document.getElementById('newStockNotifModal')?.classList.contains('hidden')) {
+    renderNewStockNotifList();
+  }
+  if (!document.getElementById('monthlyProfitModal')?.classList.contains('hidden')) {
+    renderMonthlyProfitModal();
+  }
+  if (!document.getElementById('viewerDailyPopupModal')?.classList.contains('hidden')) {
+    renderViewerDailyPopupContent();
+  }
   applyRoleUI();
 }
 
@@ -3715,8 +4104,11 @@ function renderInventory() {
     }
   }
 
+  const todayDmy = isoToDmy(getTodayIso());
   const list = (appData.inventory || []).filter(item => {
-    if (stFilter === 'CONSIGNED') {
+    if (stFilter === 'NEW_TODAY') {
+      if (item.status !== 'IN_STOCK' || !isSameDayImport(item.importDate, todayDmy)) return false;
+    } else if (stFilter === 'CONSIGNED') {
       if (item.status !== 'IN_STOCK' || !item.consigned) return false;
     } else if (stFilter === 'INCOMPLETE') {
       const isInc = item.status === 'IN_STOCK' && (!item.imei || item.imei.toLowerCase().includes('chưa') || (!item.consigned && Number(item.cost || 0) <= 0));
@@ -3725,7 +4117,7 @@ function renderInventory() {
       return false;
     }
     if (!q) return true;
-    return item.name.toLowerCase().includes(q) || item.imei.toLowerCase().includes(q) || (item.source || '').toLowerCase().includes(q);
+    return item.name.toLowerCase().includes(q) || item.imei.toLowerCase().includes(q) || (item.source || '').toLowerCase().includes(q) || (item.importDate || '').toLowerCase().includes(q);
   });
 
   const el = document.getElementById('inventoryList');
@@ -3765,6 +4157,12 @@ function renderInventory() {
             </div>
             <div class="text-xs font-extrabold text-slate-900">${escapeHtml(item.name)}</div>
             <div class="mono-num text-[11px] text-slate-500">IMEI: <b class="text-slate-700">${escapeHtml(item.imei)}</b> • <span class="text-[10px] font-semibold">${escapeHtml(item.source || '')}</span></div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${item.importDate
+                ? `<span class="mono-num px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-100 text-[9px] font-bold">📅 Nhập: ${escapeHtml(item.importDate)}</span>`
+                : `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 text-[9px] font-semibold">📅 Chưa ghi ngày nhập</span>`}
+              ${isSameDayImport(item.importDate, todayDmy) ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-extrabold">🆕 MỚI</span>' : ''}
+            </div>
           </div>
           <div class="text-right shrink-0 space-y-1.5">
             <div class="text-[10px] text-slate-400">${item.consigned ? 'Giá nhận' : 'Giá nhập'}</div>
@@ -4385,6 +4783,7 @@ function returnCodToStock(id) {
       source: tx.staff || 'Hoàn CoD',
       status: 'IN_STOCK',
       consigned: false,
+      importDate: isoToDmy(getTodayIso()),
       note: `Hoàn CoD ngày ${latestDate} (kiểm tra lại vốn/IMEI)`
     });
   }
@@ -4400,9 +4799,12 @@ function openStockModal() {
   document.getElementById('stName').value = '';
   document.getElementById('stImei').value = '';
   document.getElementById('stCost').value = '';
+  document.getElementById('stImportDate').value = getTodayIso();
   document.getElementById('stSource').value = '';
   document.getElementById('stNote').value = '';
   document.getElementById('stIsConsigned').checked = false;
+  const hint = document.getElementById('stNotifyHint');
+  if (hint) hint.classList.remove('hidden');
   openAnimatedModal('stockModal');
 }
 
@@ -4415,9 +4817,12 @@ function editStockItem(id) {
   document.getElementById('stName').value = item.name;
   document.getElementById('stImei').value = item.imei;
   document.getElementById('stCost').value = item.cost ? formatMoneyString(item.cost) : '0';
+  document.getElementById('stImportDate').value = item.importDate ? dmyToIso(item.importDate) : getTodayIso();
   document.getElementById('stSource').value = item.source || '';
   document.getElementById('stNote').value = item.note || '';
   document.getElementById('stIsConsigned').checked = !!item.consigned;
+  const hint = document.getElementById('stNotifyHint');
+  if (hint) hint.classList.add('hidden');
   openAnimatedModal('stockModal');
 }
 
@@ -4432,6 +4837,12 @@ function saveNewStock(e) {
   const name = document.getElementById('stName').value.trim();
   const imei = document.getElementById('stImei').value.trim();
   const cost = parseMoneyString(document.getElementById('stCost').value);
+  const importDateIso = (document.getElementById('stImportDate')?.value || '').trim();
+  if (!importDateIso) {
+    showToast('⚠️ Vui lòng chọn ngày nhập kho!');
+    return;
+  }
+  const importDate = isoToDmy(importDateIso);
   const source = document.getElementById('stSource').value.trim() || 'Cửa hàng nhập';
   const note = document.getElementById('stNote').value.trim() || 'Sẵn sàng bán';
   const consigned = document.getElementById('stIsConsigned').checked;
@@ -4441,10 +4852,10 @@ function saveNewStock(e) {
   if (editId) {
     const idx = appData.inventory.findIndex(i => i.id === editId);
     if (idx !== -1) {
-      appData.inventory[idx] = { ...appData.inventory[idx], name, imei, cost, source, note, consigned };
+      appData.inventory[idx] = { ...appData.inventory[idx], name, imei, cost, importDate, source, note, consigned };
     }
     renderAll();
-    saveAppData('✓ Đã cập nhật thông tin máy', `Sửa kho IMEI: ${name} (${imei})`);
+    saveAppData('✓ Đã cập nhật thông tin máy', `Sửa kho IMEI: ${name} (${imei}) • Ngày nhập ${importDate}`);
   } else {
     const cleanImeiDigits = imei.replace(/\D/g, '');
     if (cleanImeiDigits.length >= 6) {
@@ -4453,14 +4864,34 @@ function saveNewStock(e) {
         showToast(`⚠️ Lưu ý: IMEI ${imei} đã tồn tại (${dup.name})`);
       }
     }
+    const nowTs = Date.now();
     const newItem = {
-      id: 'st_' + Date.now(),
-      name, imei, cost, source, note, consigned,
+      id: 'st_' + nowTs,
+      name, imei, cost, importDate, source, note, consigned,
+      createdAt: nowTs,
       status: 'IN_STOCK'
     };
     appData.inventory.unshift(newItem);
+
+    if (!Array.isArray(appData.stockNotifications)) appData.stockNotifications = [];
+    appData.stockNotifications.unshift({
+      id: 'notif_' + nowTs + '_' + Math.random().toString(36).slice(2, 5),
+      stockId: newItem.id,
+      name: newItem.name,
+      imeiLast6: String(imei || '').slice(-6),
+      importDate,
+      note,
+      consigned,
+      createdAt: nowTs,
+      timeText: formatLoginTimestamp(new Date(nowTs)),
+      by: 'ADMIN'
+    });
+    if (appData.stockNotifications.length > 60) {
+      appData.stockNotifications = appData.stockNotifications.slice(0, 60);
+    }
+
     renderAll();
-    saveAppData('✓ Đã nhập máy mới vào kho', `Nhập kho: ${name} (Vốn ${formatVND(cost)})`);
+    saveAppData(`✓ Đã nhập & báo User hàng mới (${importDate})`, `Nhập kho [${importDate}]: ${name} (Vốn ${formatVND(cost)})`);
   }
 }
 
@@ -5303,6 +5734,7 @@ function exportFullExcel() {
     'STT': i + 1,
     'Tên máy': item.name,
     'IMEI / Serial': item.imei,
+    'Ngày nhập': item.importDate || '',
     'Giá vốn nhập': Number(item.cost || 0),
     'Nguồn hàng': item.source || '',
     'Ký gửi': item.consigned ? 'Có' : 'Không',
@@ -5355,6 +5787,7 @@ function handleImportDataFile(e) {
           id: 'imp_' + Date.now() + '_' + idx,
           name: String(r['Tên máy'] || 'Chưa rõ tên'),
           imei: String(r['IMEI / Serial'] || 'Chưa ghi IMEI'),
+          importDate: String(r['Ngày nhập'] || '').trim(),
           cost: Number(r['Giá vốn nhập'] || 0),
           source: String(r['Nguồn hàng'] || 'Nhập Excel'),
           consigned: String(r['Ký gửi'] || '').toLowerCase() === 'có',
@@ -5390,12 +5823,729 @@ function resetDemoData() {
   saveAppData('✓ Đã khôi phục dữ liệu gốc lên Firestore', 'Khôi phục dữ liệu gốc ban đầu');
 }
 
+
+// ==================== HELPER NGÀY NHẬP KHO & THÔNG BÁO HÀNG MỚI ====================
+const LAST_SEEN_STOCK_NOTIF_KEY = 'NGON_PHONE_LAST_SEEN_STOCK_NOTIF';
+let lastRemoteNotifToastTs = 0;
+
+function getTodayIso() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function isoToDmy(iso) {
+  if (!iso) return '';
+  const parts = String(iso).split('-');
+  if (parts.length !== 3) return iso;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+function dmyToIso(dmy) {
+  if (!dmy) return getTodayIso();
+  const clean = String(dmy).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) return clean;
+  const parts = clean.split('/');
+  if (parts.length === 3) {
+    return `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+  }
+  if (parts.length === 2) {
+    const y = new Date().getFullYear();
+    return `${y}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+  }
+  return getTodayIso();
+}
+
+function isSameDayImport(itemImportDate, targetDmy) {
+  if (!itemImportDate || !targetDmy) return false;
+  const a = String(itemImportDate).trim().split('/');
+  const b = String(targetDmy).trim().split('/');
+  if (a.length >= 2 && b.length >= 2) {
+    const sameDayMonth = Number(a[0]) === Number(b[0]) && Number(a[1]) === Number(b[1]);
+    if (!sameDayMonth) return false;
+    if (a.length === 3 && b.length === 3) return Number(a[2]) === Number(b[2]);
+    return true;
+  }
+  return String(itemImportDate).trim() === String(targetDmy).trim();
+}
+
+function getLastSeenStockNotifTs() {
+  try {
+    return Number(localStorage.getItem(LAST_SEEN_STOCK_NOTIF_KEY) || 0);
+  } catch (e) {
+    return 0;
+  }
+}
+
+function setLastSeenStockNotifTs(ts) {
+  try {
+    localStorage.setItem(LAST_SEEN_STOCK_NOTIF_KEY, String(ts));
+  } catch (e) {}
+}
+
+function renderNewStockNotifIndicators() {
+  const notifs = Array.isArray(appData.stockNotifications) ? appData.stockNotifications : [];
+  const lastSeen = getLastSeenStockNotifTs();
+  const unreadNotifs = notifs.filter(n => Number(n.createdAt || 0) > lastSeen);
+
+  const badge = document.getElementById('notifUnreadBadge');
+  if (badge) {
+    if (unreadNotifs.length > 0) {
+      badge.textContent = unreadNotifs.length > 99 ? '99+' : String(unreadNotifs.length);
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+  }
+
+  const banner = document.getElementById('newStockAlertBanner');
+  const titleEl = document.getElementById('newStockAlertTitle');
+  const subEl = document.getElementById('newStockAlertSub');
+  if (banner && titleEl && subEl) {
+    const todayDmy = isoToDmy(getTodayIso());
+    const todayNotifs = notifs.filter(n => isSameDayImport(n.importDate, todayDmy));
+    if (unreadNotifs.length > 0) {
+      const latest = unreadNotifs[0];
+      banner.classList.remove('hidden');
+      titleEl.textContent = `🆕 Có ${unreadNotifs.length} cập nhật hàng mới chưa xem!`;
+      subEl.textContent = `Mới nhất (${latest.importDate}): ${latest.name}`;
+    } else if (todayNotifs.length > 0) {
+      banner.classList.remove('hidden');
+      titleEl.textContent = `📦 Hôm nay (${todayDmy}) về ${todayNotifs.length} máy mới`;
+      subEl.textContent = `Mới nhất: ${todayNotifs[0].name} • Bấm để xem danh sách`;
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+}
+
+function openNewStockNotifModal() {
+  triggerHaptic(10);
+  renderNewStockNotifList();
+  openAnimatedModal('newStockNotifModal');
+}
+
+function closeNewStockNotifModal() {
+  closeAnimatedModal('newStockNotifModal');
+}
+
+function markAllStockNotifsRead() {
+  const notifs = Array.isArray(appData.stockNotifications) ? appData.stockNotifications : [];
+  const newestTs = notifs.reduce((mx, n) => Math.max(mx, Number(n.createdAt || 0)), Date.now());
+  setLastSeenStockNotifTs(newestTs);
+  renderNewStockNotifIndicators();
+  renderNewStockNotifList();
+  showToast('✓ Đã đánh dấu đã xem tất cả thông báo hàng mới');
+}
+
+function jumpToNotifStock(nameOrImei) {
+  closeNewStockNotifModal();
+  const statusEl = document.getElementById('invStatusFilter');
+  const searchEl = document.getElementById('invSearchInput');
+  if (statusEl) statusEl.value = 'ALL';
+  if (searchEl) searchEl.value = nameOrImei || '';
+  switchTab('inventory');
+}
+
+function renderNewStockNotifList() {
+  const listEl = document.getElementById('newStockNotifList');
+  const sumEl = document.getElementById('notifModalSummary');
+  if (!listEl) return;
+
+  const notifs = Array.isArray(appData.stockNotifications) ? appData.stockNotifications : [];
+  const lastSeen = getLastSeenStockNotifTs();
+  const unreadCount = notifs.filter(n => Number(n.createdAt || 0) > lastSeen).length;
+
+  if (sumEl) {
+    sumEl.textContent = notifs.length
+      ? `${notifs.length} lượt nhập mới • ${unreadCount} chưa xem`
+      : 'Chưa có thông báo hàng mới';
+  }
+
+  if (notifs.length === 0) {
+    listEl.innerHTML = `
+      <div class="p-6 rounded-2xl bg-white border border-slate-200 text-center space-y-1.5">
+        <div class="text-2xl">📦</div>
+        <div class="text-xs font-extrabold text-slate-700">Chưa có cập nhật hàng mới nào</div>
+        <div class="text-[11px] text-slate-400">Khi Admin thêm máy mới vào Kho IMEI (có ghi ngày nhập), thông báo sẽ tự động hiện tại đây cho cả User & Admin.</div>
+      </div>
+    `;
+    return;
+  }
+
+  // Group by importDate preserving newest-first order
+  const groups = [];
+  const map = new Map();
+  notifs.forEach(n => {
+    const key = n.importDate || 'Không rõ ngày';
+    if (!map.has(key)) {
+      const grp = { date: key, items: [] };
+      map.set(key, grp);
+      groups.push(grp);
+    }
+    map.get(key).items.push(n);
+  });
+
+  listEl.innerHTML = groups.map(grp => {
+    const cards = grp.items.map((n, idx) => {
+      const isUnread = Number(n.createdAt || 0) > lastSeen;
+      const queryTarget = n.imeiLast6 || n.name || '';
+      return `
+        <div style="animation-delay: ${Math.min(idx * 25, 180)}ms" onclick="jumpToNotifStock('${escapeHtml(queryTarget)}')"
+          class="stagger-card tap-bounce cursor-pointer p-3 rounded-2xl bg-white border ${isUnread ? 'border-rose-300 bg-rose-50/30' : 'border-slate-200'} flex items-start justify-between gap-2">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${isUnread ? '<span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>' : ''}
+              <span class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(n.name)}</span>
+              ${n.consigned ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[9px] font-extrabold">Ký gửi</span>' : ''}
+            </div>
+            <div class="mono-num text-[10px] text-slate-500">IMEI cuối: <b class="text-slate-700">${escapeHtml(n.imeiLast6 || '------')}</b>${n.note ? ` • ${escapeHtml(n.note)}` : ''}</div>
+            <div class="text-[9px] text-slate-400">Đăng lúc: ${escapeHtml(n.timeText || '')}</div>
+          </div>
+          <span class="shrink-0 px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold">Xem →</span>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="mono-num text-[11px] font-extrabold text-rose-700">📅 Ngày nhập: ${escapeHtml(grp.date)}</span>
+          <span class="text-[10px] font-bold text-slate-500">${grp.items.length} máy</span>
+        </div>
+        <div class="space-y-1.5">${cards}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ==================== CHẾ ĐỘ TÍNH LÃI TRONG THÁNG (CHO ADMIN & USER) ====================
+let mpDetailFilter = 'ALL'; // ALL | PROFIT | LOSS | NOCOST
+
+function isOperatingExpenseTx(t) {
+  if (!t || t.type !== 'OUT') return false;
+  const d = normalizeVietnamese(String(t.desc || ''));
+  if (d.includes('nhap may') || d.includes('thu may') || d.includes('ck ') || d.includes('chuyen khoan') || d.includes('doi tac')) {
+    return false;
+  }
+  return d.includes('luong') || d.includes('sua') || d.includes('chi phi') || d.includes('mat bang') || d.includes('dien') || d.includes('nuoc') || d.includes('ship') || d.includes('phu kien') || d.includes('an uong');
+}
+
+function getAvailableProfitMonths() {
+  const set = new Set();
+  const curYear = new Date().getFullYear();
+  (appData.dates || []).forEach(d => {
+    const parts = String(d).split('/');
+    if (parts.length >= 2) {
+      const mm = parts[1].padStart(2, '0');
+      const yy = parts.length === 3 ? parts[2] : String(curYear);
+      set.add(`${mm}/${yy}`);
+    }
+  });
+  if (set.size === 0) set.add('12/' + curYear);
+  return Array.from(set).sort((a, b) => {
+    const [am, ay] = a.split('/').map(Number);
+    const [bm, by] = b.split('/').map(Number);
+    return (by * 100 + bm) - (ay * 100 + am);
+  });
+}
+
+function computeMonthlyProfitReport(monthYear) {
+  const [targetMm, targetYy] = String(monthYear).split('/');
+  const datesInMonth = (appData.dates || []).filter(d => {
+    const parts = String(d).split('/');
+    return parts.length >= 2 && Number(parts[1]) === Number(targetMm);
+  });
+  const dateSet = new Set(datesInMonth);
+  const txs = (appData.transactions || []).filter(t => dateSet.has(t.date));
+
+  let totalRevenue = 0;
+  let revenueWithCost = 0;
+  let totalCost = 0;
+  let grossProfit = 0;
+  let soldCount = 0;
+  let noCostCount = 0;
+  let operatingExpense = 0;
+  const expenseItems = [];
+  const saleItems = [];
+
+  const staffMap = {};
+  ['Khách Tuấn', 'Khách C Hà', 'Khách Khang', 'Cửa hàng'].forEach(s => {
+    staffMap[s] = { count: 0, revenue: 0, cost: 0, profit: 0 };
+  });
+
+  const dayMap = {};
+  datesInMonth.forEach(d => {
+    dayMap[d] = { date: d, count: 0, revenue: 0, profit: 0 };
+  });
+
+  txs.forEach(t => {
+    const amt = Number(t.amount || 0);
+    const cost = Number(t.cost || 0);
+    if (isSaleRevenueTx(t)) {
+      soldCount += 1;
+      totalRevenue += amt;
+      const hasCost = cost > 0;
+      const pf = hasCost ? (amt - cost) : 0;
+      if (hasCost) {
+        revenueWithCost += amt;
+        totalCost += cost;
+        grossProfit += pf;
+      } else {
+        noCostCount += 1;
+      }
+      const stKey = staffMap[t.staff] ? t.staff : 'Cửa hàng';
+      staffMap[stKey].count += 1;
+      staffMap[stKey].revenue += amt;
+      staffMap[stKey].cost += cost;
+      staffMap[stKey].profit += pf;
+
+      if (!dayMap[t.date]) dayMap[t.date] = { date: t.date, count: 0, revenue: 0, profit: 0 };
+      dayMap[t.date].count += 1;
+      dayMap[t.date].revenue += amt;
+      dayMap[t.date].profit += pf;
+
+      saleItems.push({ ...t, amt, cost, hasCost, profit: pf });
+    } else if (isOperatingExpenseTx(t)) {
+      operatingExpense += amt;
+      expenseItems.push(t);
+    }
+  });
+
+  const netProfit = grossProfit - operatingExpense;
+  const marginPct = revenueWithCost > 0 ? ((grossProfit / revenueWithCost) * 100) : 0;
+
+  return {
+    monthYear,
+    totalRevenue,
+    revenueWithCost,
+    totalCost,
+    grossProfit,
+    operatingExpense,
+    netProfit,
+    marginPct,
+    soldCount,
+    noCostCount,
+    staffMap,
+    dailyRows: Object.values(dayMap),
+    saleItems,
+    expenseItems
+  };
+}
+
+function openMonthlyProfitModal() {
+  triggerHaptic(10);
+  const sel = document.getElementById('mpMonthSelect');
+  if (sel) {
+    const months = getAvailableProfitMonths();
+    const prev = sel.value;
+    sel.innerHTML = months.map(m => `<option value="${m}">Tháng ${m}</option>`).join('');
+    if (prev && months.includes(prev)) sel.value = prev;
+  }
+  renderMonthlyProfitModal();
+  openAnimatedModal('monthlyProfitModal');
+}
+
+function closeMonthlyProfitModal() {
+  closeAnimatedModal('monthlyProfitModal');
+}
+
+function setMpDetailFilter(f) {
+  mpDetailFilter = f;
+  renderMonthlyProfitModal();
+}
+
+function renderMonthlyProfitModal() {
+  const sel = document.getElementById('mpMonthSelect');
+  const body = document.getElementById('monthlyProfitBody');
+  if (!sel || !body) return;
+
+  const monthYear = sel.value || getAvailableProfitMonths()[0];
+  const rep = computeMonthlyProfitReport(monthYear);
+
+  const staffHtml = ['Khách Tuấn', 'Khách C Hà', 'Khách Khang', 'Cửa hàng'].map(name => {
+    const s = rep.staffMap[name];
+    return `
+      <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between text-xs">
+        <div>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${getStaffBadgeClass(name)}">${name}</span>
+          <span class="text-[10px] text-slate-400 ml-1">${s.count} đơn</span>
+          <div class="mono-num text-[10px] text-slate-500 mt-0.5">DT: ${formatShortM(s.revenue)} • Vốn: ${formatShortM(s.cost)}</div>
+        </div>
+        <div class="sensitive-num mono-num text-xs font-extrabold ${s.profit >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+          ${s.profit >= 0 ? '+' : ''}${formatVND(s.profit)}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const maxAbsDayPf = Math.max(...rep.dailyRows.map(r => Math.abs(r.profit)), 1);
+  const dailyHtml = rep.dailyRows.map(r => {
+    const pct = Math.min(100, Math.round((Math.abs(r.profit) / maxAbsDayPf) * 100));
+    const isNeg = r.profit < 0;
+    return `
+      <div class="flex items-center gap-2 text-[11px]">
+        <span class="mono-num w-11 font-extrabold text-slate-700 shrink-0">${r.date}</span>
+        <div class="flex-1 h-4 bg-slate-100 rounded-md overflow-hidden relative">
+          <div style="width:${r.profit === 0 ? 0 : Math.max(pct, 6)}%" class="h-full rounded-md ${isNeg ? 'bg-rose-500' : 'bg-emerald-500'}"></div>
+          <span class="absolute inset-y-0 left-1.5 flex items-center text-[9px] font-bold text-slate-700">${r.count} đơn</span>
+        </div>
+        <span class="sensitive-num mono-num w-24 text-right font-extrabold ${isNeg ? 'text-rose-600' : (r.profit > 0 ? 'text-emerald-600' : 'text-slate-400')} shrink-0">
+          ${r.profit > 0 ? '+' : ''}${formatShortM(r.profit)}
+        </span>
+      </div>
+    `;
+  }).join('');
+
+  const filteredSales = rep.saleItems.filter(it => {
+    if (mpDetailFilter === 'PROFIT') return it.hasCost && it.profit > 0;
+    if (mpDetailFilter === 'LOSS') return it.hasCost && it.profit <= 0;
+    if (mpDetailFilter === 'NOCOST') return !it.hasCost;
+    return true;
+  }).slice().reverse();
+
+  const salesHtml = filteredSales.length ? filteredSales.map(it => {
+    const pfBadge = !it.hasCost
+      ? '<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 text-[9px] font-bold">Chưa ghi vốn</span>'
+      : `<span class="sensitive-num mono-num px-1.5 py-0.5 rounded ${it.profit > 0 ? 'bg-emerald-50 text-emerald-700' : (it.profit < 0 ? 'bg-rose-50 text-rose-600' : 'bg-slate-100 text-slate-600')} text-[10px] font-extrabold">${it.profit > 0 ? '+' : ''}${formatVND(it.profit)}</span>`;
+    return `
+      <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-start justify-between gap-2 text-xs">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="mono-num text-[10px] font-extrabold text-slate-500">${it.date}</span>
+            <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${getStaffBadgeClass(it.staff)}">${escapeHtml(it.staff)}</span>
+          </div>
+          <div class="font-bold text-slate-900 mt-0.5 truncate">${escapeHtml(it.desc)}</div>
+          <div class="sensitive-num mono-num text-[10px] text-slate-500">Bán: <b>${formatShortM(it.amt)}</b>${it.hasCost ? ` • Vốn: ${formatShortM(it.cost)}` : ''}</div>
+        </div>
+        <div class="shrink-0 text-right">${pfBadge}</div>
+      </div>
+    `;
+  }).join('') : `<div class="p-4 text-center text-xs text-slate-400">Không có giao dịch nào trong nhóm lọc này.</div>`;
+
+  const fBtn = (key, label) => {
+    const active = mpDetailFilter === key;
+    return `<button type="button" onclick="setMpDetailFilter('${key}')" class="tap-bounce px-2 py-1 rounded-lg text-[10px] font-extrabold ${active ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">${label}</button>`;
+  };
+
+  body.innerHTML = `
+    <div class="grid grid-cols-2 gap-2">
+      <div class="p-3 rounded-2xl bg-white border border-slate-200">
+        <div class="text-[10px] font-bold text-slate-500">Doanh thu tháng ${monthYear}</div>
+        <div class="sensitive-num mono-num text-sm font-extrabold text-slate-900 mt-0.5">${formatVND(rep.totalRevenue)}</div>
+        <div class="text-[10px] text-slate-400">${rep.soldCount} đơn bán hàng</div>
+      </div>
+      <div class="p-3 rounded-2xl bg-white border border-slate-200">
+        <div class="text-[10px] font-bold text-slate-500">Giá vốn (đơn có ghi vốn)</div>
+        <div class="sensitive-num mono-num text-sm font-extrabold text-slate-700 mt-0.5">${formatVND(rep.totalCost)}</div>
+        <div class="text-[10px] text-amber-600 font-semibold">${rep.noCostCount} đơn chưa ghi vốn</div>
+      </div>
+      <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+        <div class="text-[10px] font-bold text-emerald-700">Tổng lãi gộp tháng</div>
+        <div class="sensitive-num mono-num text-base font-extrabold text-emerald-700 mt-0.5">${rep.grossProfit >= 0 ? '+' : ''}${formatVND(rep.grossProfit)}</div>
+        <div class="text-[10px] font-bold text-emerald-600">Biên lãi: ${rep.marginPct.toFixed(1)}%</div>
+      </div>
+      <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200">
+        <div class="text-[10px] font-bold text-indigo-700">Lãi ròng ước tính</div>
+        <div class="sensitive-num mono-num text-base font-extrabold ${rep.netProfit >= 0 ? 'text-indigo-700' : 'text-rose-600'} mt-0.5">${rep.netProfit >= 0 ? '+' : ''}${formatVND(rep.netProfit)}</div>
+        <div class="text-[10px] text-indigo-600 font-semibold">Trừ chi phí VH: -${formatShortM(rep.operatingExpense)}</div>
+      </div>
+    </div>
+
+    <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 text-[10px] text-amber-900 leading-relaxed">
+      <b>Cách tính:</b> Lãi gộp = Giá bán − Giá vốn (trên các đơn có nhập vốn). Lãi ròng ước tính = Lãi gộp − Chi phí vận hành (lương, sửa chữa, chi phí khác; không trừ tiền nhập máy hay CK đối tác).
+    </div>
+
+    <div class="space-y-1.5">
+      <div class="text-[11px] font-extrabold uppercase text-slate-700 px-0.5">Lãi gộp theo nguồn khách</div>
+      <div class="space-y-1.5">${staffHtml}</div>
+    </div>
+
+    <div class="p-3 rounded-2xl bg-white border border-slate-200 space-y-2">
+      <div class="text-[11px] font-extrabold uppercase text-slate-700">Lãi gộp từng ngày trong tháng ${monthYear}</div>
+      <div class="space-y-1.5">${dailyHtml}</div>
+    </div>
+
+    <div class="space-y-2">
+      <div class="flex items-center justify-between gap-1.5 flex-wrap px-0.5">
+        <div class="text-[11px] font-extrabold uppercase text-slate-700">Chi tiết đơn (${filteredSales.length})</div>
+        <div class="flex gap-1">
+          ${fBtn('ALL', 'Tất cả')}
+          ${fBtn('PROFIT', 'Có lãi')}
+          ${fBtn('LOSS', 'Hòa/Lỗ')}
+          ${fBtn('NOCOST', 'Thiếu vốn')}
+        </div>
+      </div>
+      <div class="space-y-1.5">${salesHtml}</div>
+    </div>
+  `;
+}
+
+function copyMonthlyProfitZalo() {
+  const sel = document.getElementById('mpMonthSelect');
+  const monthYear = (sel && sel.value) || getAvailableProfitMonths()[0];
+  const rep = computeMonthlyProfitReport(monthYear);
+  const staffLines = ['Khách Tuấn', 'Khách C Hà', 'Khách Khang', 'Cửa hàng'].map(n => {
+    const s = rep.staffMap[n];
+    return `• ${n}: ${s.count} đơn | DT ${formatVND(s.revenue)} | Lãi ${s.profit >= 0 ? '+' : ''}${formatVND(s.profit)}`;
+  }).join('\n');
+
+  const txt = `📈 BÁO CÁO LÃI THÁNG ${monthYear} — NGON PHONE
+• Tổng doanh thu bán hàng: ${formatVND(rep.totalRevenue)} (${rep.soldCount} đơn)
+• Giá vốn (đơn có ghi vốn): ${formatVND(rep.totalCost)}
+• Tổng lãi gộp tháng: ${rep.grossProfit >= 0 ? '+' : ''}${formatVND(rep.grossProfit)} (biên ${rep.marginPct.toFixed(1)}%)
+• Chi phí vận hành (lương/sửa chữa): -${formatVND(rep.operatingExpense)}
+• Lãi ròng ước tính: ${rep.netProfit >= 0 ? '+' : ''}${formatVND(rep.netProfit)}
+--------------------------
+Chi tiết theo nguồn khách:
+${staffLines}`;
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).catch(() => {});
+  } else {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    } catch (e) {}
+  }
+  showToast(`✓ Đã copy báo cáo lãi tháng ${monthYear} gửi Zalo`);
+}
+
+
+// ==================== POP-UP TÓM TẮT HÀNG MỚI & BÁN / TỒN CHO USER 0906611599 ====================
+const VIEWER_POPUP_SEEN_SIG_KEY = 'NGON_PHONE_VIEWER_POPUP_SEEN_SIG';
+let currentViewerPopupDate = '';
+let viewerPopupTimer = null;
+
+function buildViewerDailyPopupData() {
+  const notifs = Array.isArray(appData.stockNotifications) ? appData.stockNotifications : [];
+  const inv = Array.isArray(appData.inventory) ? appData.inventory : [];
+  const m = getGlobalMetrics();
+
+  // Xác định ngày nhập mới nhất ưu tiên từ thông báo hàng mới -> kho có ghi ngày nhập -> ngày mới nhất trong sổ
+  let targetImportDate = '';
+  if (notifs.length > 0 && notifs[0].importDate) {
+    targetImportDate = notifs[0].importDate;
+  } else {
+    const datedInv = inv.filter(i => i.importDate).slice().sort((a, b) => {
+      return dmyToIso(b.importDate).localeCompare(dmyToIso(a.importDate));
+    });
+    if (datedInv.length > 0) targetImportDate = datedInv[0].importDate;
+  }
+
+  let importedItems = [];
+  if (targetImportDate) {
+    const invMatches = inv.filter(i => i.importDate && isSameDayImport(i.importDate, targetImportDate));
+    if (invMatches.length > 0) {
+      importedItems = invMatches.map(i => ({
+        id: i.id,
+        name: i.name,
+        imeiLast6: String(i.imei || '').slice(-6),
+        consigned: !!i.consigned,
+        note: (i.note && i.note !== String(i.cost) && i.note !== '0') ? i.note : ''
+      }));
+    } else {
+      importedItems = notifs.filter(n => isSameDayImport(n.importDate, targetImportDate)).map(n => ({
+        id: n.stockId || n.id,
+        name: n.name,
+        imeiLast6: n.imeiLast6 || '',
+        consigned: !!n.consigned,
+        note: n.note || ''
+      }));
+    }
+  }
+
+  // Tìm ngày bán hàng tương ứng (DD/MM). Nếu ngày nhập chưa có sổ thu chi, lấy ngày làm việc gần nhất.
+  const shortImportDate = targetImportDate ? targetImportDate.split('/').slice(0, 2).map(s => s.padStart(2, '0')).join('/') : '';
+  const salesDate = (shortImportDate && (appData.dates || []).includes(shortImportDate))
+    ? shortImportDate
+    : m.latestDate;
+  const salesStats = computeDayStats(salesDate);
+  const soldTxs = (salesStats.txs || []).filter(t => isSaleRevenueTx(t));
+
+  const newestNotifTs = notifs.reduce((mx, n) => Math.max(mx, Number(n.createdAt || 0)), 0);
+  const sig = [
+    targetImportDate || salesDate,
+    importedItems.map(i => i.id).join(','),
+    soldTxs.map(t => t.id).join(','),
+    newestNotifTs,
+    m.realCash
+  ].join('|');
+
+  return {
+    targetImportDate: targetImportDate || `${salesDate}/${new Date().getFullYear()}`,
+    importedItems,
+    salesDate,
+    soldTxs,
+    daySalesTotal: soldTxs.reduce((s, t) => s + Number(t.amount || 0), 0),
+    realCash: m.realCash,
+    totalCod: m.totalCod,
+    codCount: m.codTxs.length,
+    totalPos: m.totalPos,
+    posCount: m.posTxs.length,
+    inStockCount: m.inStockItems.length,
+    sig
+  };
+}
+
+function getSeenViewerPopupSig() {
+  try {
+    return localStorage.getItem(VIEWER_POPUP_SEEN_SIG_KEY) || '';
+  } catch (e) {
+    return '';
+  }
+}
+
+function setSeenViewerPopupSig(sig) {
+  try {
+    localStorage.setItem(VIEWER_POPUP_SEEN_SIG_KEY, sig);
+  } catch (e) {}
+}
+
+function renderViewerDailyPopupContent() {
+  const body = document.getElementById('viewerDailyPopupBody');
+  const titleEl = document.getElementById('vpTitle');
+  const subEl = document.getElementById('vpSubtitle');
+  if (!body) return;
+
+  const data = buildViewerDailyPopupData();
+  currentViewerPopupDate = data.targetImportDate;
+
+  if (titleEl) {
+    titleEl.textContent = data.importedItems.length > 0
+      ? `Ngày ${data.targetImportDate} nhập ${data.importedItems.length} máy`
+      : `Tóm Tắt Ngày ${data.salesDate}`;
+  }
+  if (subEl) {
+    subEl.textContent = currentRole === 'admin'
+      ? 'Bản xem trước Popup gửi cho tài khoản 0906611599'
+      : 'Thông báo tự động cho tài khoản 0906611599';
+  }
+
+  const importedHtml = data.importedItems.length > 0
+    ? data.importedItems.map((it, idx) => `
+        <div class="flex items-start justify-between gap-2 py-1.5 ${idx > 0 ? 'border-t border-slate-100' : ''}">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900">
+              ${idx + 1}. ${escapeHtml(it.name)}
+              ${it.consigned ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[9px] font-extrabold">Ký gửi</span>' : ''}
+            </div>
+            <div class="mono-num text-[10px] text-slate-500">IMEI cuối: <b class="text-slate-700">${escapeHtml(it.imeiLast6 || '------')}</b>${it.note ? ` • ${escapeHtml(it.note)}` : ''}</div>
+          </div>
+          <span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 text-[9px] font-extrabold shrink-0">MỚI</span>
+        </div>
+      `).join('')
+    : `<div class="text-xs text-slate-500 py-1">Chưa có máy mới ghi ngày nhập. Khi Admin nhập máy mới có ngày nhập, danh sách sẽ hiện ngay tại đây.</div>`;
+
+  const soldHtml = data.soldTxs.length > 0
+    ? data.soldTxs.map((t, idx) => {
+        const tag = t.type === 'COD'
+          ? '<span class="px-1.5 py-0.5 rounded badge-cod text-[9px] font-extrabold">CoD</span>'
+          : (t.type === 'POS'
+            ? '<span class="px-1.5 py-0.5 rounded badge-pos text-[9px] font-extrabold">POS</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[9px] font-extrabold">Đã thu</span>');
+        return `
+          <div class="flex items-start justify-between gap-2 py-1.5 ${idx > 0 ? 'border-t border-slate-100' : ''}">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-800 truncate">${idx + 1}. ${escapeHtml(sanitizeMachineTitleForSlip(t.desc) || t.desc)}</div>
+              <div class="flex items-center gap-1 mt-0.5">${tag}<span class="text-[10px] text-slate-500">${escapeHtml(t.staff || '')}</span></div>
+            </div>
+            <div class="mono-num text-xs font-extrabold text-emerald-700 shrink-0">${formatVND(t.amount)}</div>
+          </div>
+        `;
+      }).join('')
+    : `<div class="text-xs text-slate-500 py-1">Chưa ghi nhận đơn bán nào trong ngày ${escapeHtml(data.salesDate)}.</div>`;
+
+  body.innerHTML = `
+    <div class="p-3.5 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 text-white space-y-1.5 shadow-sm">
+      <div class="flex items-center justify-between text-[10px] font-bold text-rose-300 uppercase tracking-wider">
+        <span>💰 Tiền Tồn Thực Tế Hiện Tại</span>
+        <span class="text-slate-300 normal-case">Kho: ${data.inStockCount} máy</span>
+      </div>
+      <div class="sensitive-num mono-num text-2xl font-extrabold text-white">${formatVND(data.realCash)}</div>
+      ${(data.totalCod > 0 || data.totalPos > 0) ? `
+        <div class="flex items-center gap-3 pt-1.5 border-t border-white/15 text-[10px] text-slate-200">
+          ${data.totalCod > 0 ? `<span>🚚 CoD: <b class="mono-num text-amber-300">${formatShortM(data.totalCod)}</b> (${data.codCount})</span>` : ''}
+          ${data.totalPos > 0 ? `<span>💳 POS: <b class="mono-num text-cyan-300">${formatShortM(data.totalPos)}</b> (${data.posCount})</span>` : ''}
+        </div>
+      ` : ''}
+    </div>
+
+    <div class="p-3 rounded-2xl bg-white border border-rose-200 space-y-1.5">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold text-rose-700">📥 Đã nhập ngày ${escapeHtml(data.targetImportDate)}</span>
+        <span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">${data.importedItems.length} máy</span>
+      </div>
+      <div>${importedHtml}</div>
+    </div>
+
+    <div class="p-3 rounded-2xl bg-white border border-emerald-200 space-y-1.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-extrabold text-emerald-700">📤 Tóm tắt bán ngày ${escapeHtml(data.salesDate)}</span>
+        <span class="mono-num text-[10px] font-extrabold text-emerald-700">${data.soldTxs.length} đơn • ${formatShortM(data.daySalesTotal)}</span>
+      </div>
+      <div>${soldHtml}</div>
+    </div>
+  `;
+}
+
+function openViewerDailyPopup(forceOpen = false) {
+  const data = buildViewerDailyPopupData();
+  if (!forceOpen && data.sig === getSeenViewerPopupSig()) return;
+  renderViewerDailyPopupContent();
+  openAnimatedModal('viewerDailyPopupModal');
+}
+
+function maybeShowViewerDailyPopup(delayMs = 350) {
+  if (currentRole !== 'viewer') return;
+  clearTimeout(viewerPopupTimer);
+  viewerPopupTimer = setTimeout(() => {
+    const data = buildViewerDailyPopupData();
+    if (data.importedItems.length === 0 && data.soldTxs.length === 0) return;
+    if (data.sig !== getSeenViewerPopupSig()) {
+      renderViewerDailyPopupContent();
+      openAnimatedModal('viewerDailyPopupModal');
+    }
+  }, delayMs);
+}
+
+function dismissViewerDailyPopup() {
+  if (currentRole === 'viewer') {
+    const data = buildViewerDailyPopupData();
+    setSeenViewerPopupSig(data.sig);
+    const notifs = Array.isArray(appData.stockNotifications) ? appData.stockNotifications : [];
+    const newestTs = notifs.reduce((mx, n) => Math.max(mx, Number(n.createdAt || 0)), 0);
+    if (newestTs > getLastSeenStockNotifTs()) {
+      setLastSeenStockNotifTs(newestTs);
+      renderNewStockNotifIndicators();
+    }
+  }
+  closeAnimatedModal('viewerDailyPopupModal');
+}
+
+function openInventoryFromViewerPopup() {
+  const targetDate = currentViewerPopupDate;
+  dismissViewerDailyPopup();
+  const statusEl = document.getElementById('invStatusFilter');
+  const searchEl = document.getElementById('invSearchInput');
+  if (statusEl) statusEl.value = 'IN_STOCK';
+  if (searchEl) searchEl.value = targetDate || '';
+  switchTab('inventory');
+}
+
 if (currentRole === 'admin' || currentRole === 'viewer') {
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('loginScreen').classList.remove('is-open');
   applyRoleUI();
   if (currentRole === 'viewer') {
     recordUserLogin({ id: '0906611599', role: 'viewer', label: 'VIEWER (CHỈ XEM)' }, 'SESSION_OPEN');
+    maybeShowViewerDailyPopup(500);
   }
 }
 renderAll();
